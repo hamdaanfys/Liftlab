@@ -1,0 +1,15 @@
+# Gold-standard papers that a claim's search should find.
+# Used by `python -m liftlab eval search <claim>`. DOIs are matched case-insensitively.
+
+N13:
+  - doi: 10.1111/sms.14075
+    label: Murphy & Koehler 2022, meta-analysis
+  - doi: 10.1186/s40798-023-00651-y
+    label: Helms et al. 2023, RCT, trained lifters
+  - doi: 10.1519/SSC.0000000000000584
+    label: Barakat et al. 2020, narrative review
+  - doi: 10.3945/ajcn.115.119339
+    label: Longland et al. 2016, RCT
+    also_relevant_to: [N2]
+  - doi: 10.3389/fnut.2019.00131
+    label: Slater et al. 2019, review ("Is an Energy Surplus Required to Maximize Skeletal Muscle Hypertrophy...")

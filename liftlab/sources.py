@@ -182,3 +182,37 @@ def search_pubmed(query: str, limit: int = 10) -> list[Paper]:
 
 
 SOURCES = {"openalex": search_openalex, "pubmed": search_pubmed}
+
+
+# ── single-paper lookups (used by evals) ────────────────────────────────────
+
+OPENALEX_SEARCH_TYPES = {"article", "review"}   # mirrors the type filter in search_openalex
+
+
+def lookup_openalex_doi(doi: str) -> dict | None:
+    """Return {id, title, type, has_abstract} for a DOI, or None if OpenAlex doesn't have it."""
+    params = {"select": "id,display_name,type,abstract_inverted_index"}
+    if config.CONTACT_EMAIL:
+        params["mailto"] = config.CONTACT_EMAIL
+    if config.OPENALEX_API_KEY:
+        params["api_key"] = config.OPENALEX_API_KEY
+    try:
+        w = _get(f"https://api.openalex.org/works/doi:{normalize_doi(doi)}", params).json()
+    except httpx.HTTPStatusError as e:
+        if e.response.status_code == 404:
+            return None
+        raise
+    return {
+        "id": w["id"].rsplit("/", 1)[-1],
+        "title": w.get("display_name"),
+        "type": w.get("type"),
+        "has_abstract": bool(w.get("abstract_inverted_index")),
+    }
+
+
+def lookup_pubmed_doi(doi: str) -> str | None:
+    """Return the PMID for a DOI, or None if PubMed doesn't index it."""
+    ids = _ncbi_get("esearch.fcgi", {
+        "db": "pubmed", "term": f"{normalize_doi(doi)}[doi]", "retmax": 1, "retmode": "json",
+    }).json()["esearchresult"]["idlist"]
+    return ids[0] if ids else None

@@ -19,6 +19,11 @@ def main() -> None:
     t.add_argument("claim_id")
     t.add_argument("-n", type=int, default=10)
 
+    e = sub.add_parser("eval", help="evaluate pipeline output against gold data in evals/")
+    esub = e.add_subparsers(dest="eval_command", required=True)
+    es = esub.add_parser("search", help="recall of a claim's linked papers vs. evals/gold_papers.yaml")
+    es.add_argument("claim_id")
+
     args = parser.parse_args()
 
     if args.command == "init-db":
@@ -38,6 +43,10 @@ def main() -> None:
         print_top(claim_id, args.top)
     elif args.command == "top":
         print_top(args.claim_id.upper(), args.n)
+    elif args.command == "eval" and args.eval_command == "search":
+        from liftlab.evals import eval_search, print_report
+
+        print_report(eval_search(args.claim_id.upper()))
 
 
 def print_top(claim_id: str, n: int) -> None:
