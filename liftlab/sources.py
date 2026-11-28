@@ -34,15 +34,27 @@ def normalize_doi(doi: str | None) -> str | None:
     return doi.lower() or None
 
 
+def _redact(text: str) -> str:
+    return re.sub(r"(api_key=)[^&'\"\s]+", r"\1***", text)
+
+
+def _raise_for_status(resp: httpx.Response) -> None:
+    # httpx puts the full URL in the message; keep the API key out of logs and saved results.
+    try:
+        resp.raise_for_status()
+    except httpx.HTTPStatusError as e:
+        raise httpx.HTTPStatusError(_redact(str(e)), request=e.request, response=e.response) from None
+
+
 def _get(url: str, params: dict, retries: int = 3) -> httpx.Response:
     for attempt in range(retries):
         resp = _http.get(url, params=params)
         if resp.status_code == 429 or resp.status_code >= 500:
             time.sleep(2**attempt)
             continue
-        resp.raise_for_status()
+        _raise_for_status(resp)
         return resp
-    resp.raise_for_status()
+    _raise_for_status(resp)
     return resp
 
 
@@ -87,22 +99,21 @@ def _parse_openalex_work(w: dict) -> Paper | None:
 
 
 def openalex_works(filter: str, search: str | None = None, limit: int = 200) -> list[Paper]:
-    """Works matching an OpenAlex filter (articles and reviews only), following cursors up to `limit`."""
-    # Page-number paging: OpenAlex requires an API key for cursor paging past page 1,
-    # and page= works without one for the first 10,000 results.
+    """Works matching an OpenAlex filter (articles and reviews only), following cursors up to `limit`.
+
+    Cursor paging past the first page needs LIFTLAB_OPENALEX_API_KEY.
+    """
     papers: list[Paper] = []
     per_page = min(200, limit)
-    page = 1
-    while len(papers) < limit:
+    cursor = "*"
+    while cursor and len(papers) < limit:
         params = _openalex_params(filter=f"{filter},type:article|review", select=OPENALEX_SELECT,
-                                  page=page, **{"per-page": per_page})
+                                  cursor=cursor, **{"per-page": per_page})
         if search:
             params["search"] = search
-        results = _get("https://api.openalex.org/works", params).json()["results"]
-        papers += [p for w in results if (p := _parse_openalex_work(w))]
-        if len(results) < per_page:
-            break
-        page += 1
+        data = _get("https://api.openalex.org/works", params).json()
+        papers += [p for w in data["results"] if (p := _parse_openalex_work(w))]
+        cursor = data["meta"].get("next_cursor") if data["results"] else None
     return papers[:limit]
 
 

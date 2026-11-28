@@ -30,8 +30,8 @@ A run on one claim takes ~7 minutes with qwen2.5:7b; most of that is relevance r
 
 ## Configuration
 
-Set environment variables to override the defaults (see `.env.example`; values are
-read from the environment, `.env` is not loaded automatically):
+Copy `.env.example` to `.env` (git-ignored) or set environment variables; real environment
+variables take precedence over `.env`:
 
 | variable | default |
 |---|---|
@@ -39,6 +39,7 @@ read from the environment, `.env` is not loaded automatically):
 | `LIFTLAB_DB_PORT` | `5433` (host port docker compose publishes) |
 | `OLLAMA_URL` | `http://localhost:11434` |
 | `LIFTLAB_LLM_MODEL` | `qwen2.5:7b` |
+| `LIFTLAB_OPENALEX_API_KEY` | unset. Free OpenAlex key, sent as `api_key` on every OpenAlex request; required for citation chaining past 200 results |
 | `LIFTLAB_CONTACT_EMAIL` | unset. Recommended: sent to OpenAlex/PubMed as a courtesy |
 
 ## Inspecting the data
