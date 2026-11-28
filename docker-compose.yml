@@ -1,6 +1,10 @@
 services:
   db:
     image: postgres:18
+    # Run an init as PID 1. Otherwise Postgres reaps orphaned healthcheck processes itself,
+    # and one that timed out (exit 2, e.g. under memory pressure) triggers crash recovery,
+    # dropping every connection.
+    init: true
     environment:
       POSTGRES_USER: liftlab
       POSTGRES_PASSWORD: liftlab
