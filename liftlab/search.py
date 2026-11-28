@@ -14,28 +14,16 @@ from liftlab.sources import (SOURCES, Paper, fetch_pubmed, lookup_openalex_doi, 
                              openalex_references, pubmed_ids_for_dois)
 
 QUERY_SYSTEM = """You are a research librarian for exercise science and nutrition.
-You plan literature searches in PubMed and OpenAlex that find the strongest studies on a claim.
+You write search queries for PubMed and OpenAlex that find the strongest studies on a claim.
+Queries are short keyword phrases (3-8 words) using the terms researchers actually use
+(e.g. "resistance training", "hypertrophy", "energy deficit", "lean mass"), not questions.
+Cover different angles of the claim and aim to surface evidence both FOR and AGAINST it.
+Favor wording that will find meta-analyses, systematic reviews, and controlled trials.
 
-First break the claim into the 2-4 distinct sub-questions a researcher would test separately.
-Vary the conditions the claim depends on (e.g. different doses or levels of the intervention,
-different populations such as trained vs. untrained), so that each sub-question would be answered
-by a different set of studies. For each sub-question write two queries:
-  - broad: 2-4 keywords, the general topic only (finds reviews and many studies)
-  - specific: 5-9 keywords naming the exact comparison, population, or outcome
-Use standard scientific terminology and spell it correctly. Standard terms in this field include:
-energy deficit, energy surplus, energy balance, body recomposition, fat-free mass, lean body mass,
-muscle protein synthesis, training volume, training frequency, proximity to failure, repetition
-range, one-repetition maximum, rest interval, periodization, trained vs. untrained participants.
-Queries are keyword phrases, not questions, using the terms researchers actually use.
-Aim to surface evidence both FOR and AGAINST the claim.{context}
-
-Example. Claim: "Training each muscle 3x/week beats 2x"
-  sub-question: Does higher frequency increase hypertrophy when weekly volume is equal?
-    broad: resistance training frequency hypertrophy
-    specific: volume-equated resistance training frequency muscle hypertrophy meta-analysis
-  sub-question: Does training frequency affect strength gains?
-    broad: resistance training frequency strength
-    specific: weekly training frequency maximal strength gains resistance-trained"""
+Translate casual gym language into research vocabulary: a cut or calorie deficit is an
+"energy deficit"; a bulk or calorie surplus is an "energy surplus"; eating at maintenance is
+"energy balance"; experienced lifters are "resistance-trained" individuals; a recomp is
+"body recomposition"; muscle growth is "hypertrophy" or "lean mass" gain.{context}"""
 
 LIFTING_CONTEXT = """
 Every query must include resistance-training context: one of "resistance training",
@@ -47,34 +35,33 @@ CONTEXT_RE = re.compile(r"resistance[- ]?(training|trained|exercise)|hypertroph|
 
 QUERY_SCHEMA = {
     "type": "object",
-    "properties": {"subquestions": {
-        "type": "array", "minItems": 2, "maxItems": 4,
-        "items": {
-            "type": "object",
-            "properties": {"question": {"type": "string"}, "broad": {"type": "string"},
-                           "specific": {"type": "string"}},
-            "required": ["question", "broad", "specific"],
-        },
-    }},
-    "required": ["subquestions"],
+    "properties": {"queries": {"type": "array", "items": {"type": "string"}, "minItems": 3, "maxItems": 5}},
+    "required": ["queries"],
 }
 
-RELEVANCE_SYSTEM = """You screen scientific papers for an evidence review.
-Score how useful a paper is as evidence about a specific claim, from 0 to 100.
-A paper that CONTRADICTS the claim is just as relevant as one that supports it.
-  90-100  directly tests the claim's exact question; meta-analyses/systematic reviews of it score highest
-  65-89   tests a closely related question; findings clearly bear on the claim
-  35-64   indirectly related (adjacent population, outcome, or intervention)
-  10-34   same general topic, but says little about the claim
-  0-9     unrelated
-Use the full range and any integer, not just round numbers. First write a one-line reason
-(max ~25 words) naming what the paper studied, then give the score."""
+# Casual ↔ research wording: (casual pattern, research term, casual phrase for the reverse twin).
+# A query using either side also gets a twin using the other, so we match papers written
+# either way; entries without a casual phrase only translate casual → research.
+TERM_TWINS = [
+    (r"\bcalori(e|c) deficit", "energy deficit", "calorie deficit"),
+    (r"\bcalori(e|c) surplus", "energy surplus", "calorie surplus"),
+    (r"\bcalori(e|c) (balance|maintenance)|\bmaintenance calories", "energy balance", None),
+    (r"\bbulk(ing)?\b", "energy surplus", None),
+    (r"\bcut(ting)?\b", "energy deficit", None),
+    (r"\brecomp\b", "body recomposition", None),
+    (r"\b(trained|experienced) lifters\b", "resistance-trained individuals", None),
+]
 
-RELEVANCE_SCHEMA = {
-    "type": "object",
-    "properties": {"reason": {"type": "string"}, "score": {"type": "integer"}},
-    "required": ["reason", "score"],
-}
+
+def add_term_twins(queries: list[str]) -> list[str]:
+    out = list(queries)
+    for q in queries:
+        for casual, research, casual_phrase in TERM_TWINS:
+            if re.search(casual, q, re.I):
+                out.append(re.sub(casual, research, q, flags=re.I))
+            elif casual_phrase and research in q.lower():
+                out.append(re.sub(research, casual_phrase, q, flags=re.I))
+    return out
 
 
 def generate_queries(llm: LLMClient, claim: dict, log=print) -> list[str]:
@@ -82,21 +69,17 @@ def generate_queries(llm: LLMClient, claim: dict, log=print) -> list[str]:
     prompt = f"Claim: {claim['statement']}\n"
     if claim.get("initial_note"):
         prompt += f"Background (a first-pass take, may be wrong): {claim['initial_note']}\n"
-    prompt += "\nBreak it into sub-questions and write a broad and a specific query for each."
-    subqs = complete_json(llm, prompt, QUERY_SCHEMA, system=system)["subquestions"]
-
+    prompt += "\nWrite 3 to 5 search queries."
+    queries = complete_json(llm, prompt, QUERY_SCHEMA, system=system)["queries"][:5]
     seen, out = set(), []
-    log("Sub-questions:")
-    for sq in subqs:
-        log(f"  ? {sq['question']}")
-        for q in (sq["broad"].strip(), sq["specific"].strip()):
-            if claim["lifting_context"] and q and not CONTEXT_RE.search(q):
-                q += " resistance training"  # the model doesn't always follow the rule
-            if q and q.lower() not in seen:
-                seen.add(q.lower())
-                out.append(q)
+    for q in add_term_twins([q.strip() for q in queries if q.strip()]):
+        if claim["lifting_context"] and not CONTEXT_RE.search(q):
+            q += " resistance training"  # the model doesn't always follow the rule
+        if q.lower() not in seen:
+            seen.add(q.lower())
+            out.append(q)
     if len(out) < 3:
-        raise RuntimeError(f"LLM returned too few queries: {subqs!r}")
+        raise RuntimeError(f"LLM returned too few queries: {queries!r}")
     return out
 
 
@@ -328,7 +311,7 @@ def chain_citations(conn: psycopg.Connection, claim: dict, run_id: int, log=prin
         known |= {p.doi for p, _ in papers if p.doi} | {p.openalex_id for p, _ in papers if p.openalex_id}
 
 
-def run_search(claim_id: str, per_query: int = 20, rerate: bool = False, fresh: bool = False,
+def run_search(claim_id: str, per_query: int = 10, rerate: bool = False, fresh: bool = False,
                chain: bool = True, log=print) -> None:
     started = time.monotonic()
     llm = get_client()
