@@ -11,16 +11,49 @@ from liftlab.llm import LLMClient, complete_json, get_client
 from liftlab.sources import SOURCES, Paper, fetch_pubmed, pubmed_ids_for_dois
 
 QUERY_SYSTEM = """You are a research librarian for exercise science and nutrition.
-You write search queries for PubMed and OpenAlex that find the strongest studies on a claim.
-Queries are short keyword phrases (3-8 words) using the terms researchers actually use
-(e.g. "resistance training", "hypertrophy", "energy deficit", "lean mass"), not questions.
-Cover different angles of the claim and aim to surface evidence both FOR and AGAINST it.
-Favor wording that will find meta-analyses, systematic reviews, and controlled trials."""
+You plan literature searches in PubMed and OpenAlex that find the strongest studies on a claim.
+
+First break the claim into the 2-4 distinct sub-questions a researcher would test separately.
+Vary the conditions the claim depends on (e.g. different doses or levels of the intervention,
+different populations such as trained vs. untrained), so that each sub-question would be answered
+by a different set of studies. For each sub-question write two queries:
+  - broad: 2-4 keywords, the general topic only (finds reviews and many studies)
+  - specific: 5-9 keywords naming the exact comparison, population, or outcome
+Use standard scientific terminology and spell it correctly. Standard terms in this field include:
+energy deficit, energy surplus, energy balance, body recomposition, fat-free mass, lean body mass,
+muscle protein synthesis, training volume, training frequency, proximity to failure, repetition
+range, one-repetition maximum, rest interval, periodization, trained vs. untrained participants.
+Queries are keyword phrases, not questions, using the terms researchers actually use.
+Aim to surface evidence both FOR and AGAINST the claim.{context}
+
+Example. Claim: "Training each muscle 3x/week beats 2x"
+  sub-question: Does higher frequency increase hypertrophy when weekly volume is equal?
+    broad: resistance training frequency hypertrophy
+    specific: volume-equated resistance training frequency muscle hypertrophy meta-analysis
+  sub-question: Does training frequency affect strength gains?
+    broad: resistance training frequency strength
+    specific: weekly training frequency maximal strength gains resistance-trained"""
+
+LIFTING_CONTEXT = """
+Every query must include resistance-training context: one of "resistance training",
+"resistance-trained", "hypertrophy", "lean mass", or "strength training"."""
+
+# Any of these in a query counts as resistance-training context.
+CONTEXT_RE = re.compile(r"resistance[- ]?(training|trained|exercise)|hypertroph|lean (body )?mass|fat-free mass|"
+                        r"strength training|weight training|weightlifting|powerlifting", re.I)
 
 QUERY_SCHEMA = {
     "type": "object",
-    "properties": {"queries": {"type": "array", "items": {"type": "string"}, "minItems": 3, "maxItems": 5}},
-    "required": ["queries"],
+    "properties": {"subquestions": {
+        "type": "array", "minItems": 2, "maxItems": 4,
+        "items": {
+            "type": "object",
+            "properties": {"question": {"type": "string"}, "broad": {"type": "string"},
+                           "specific": {"type": "string"}},
+            "required": ["question", "broad", "specific"],
+        },
+    }},
+    "required": ["subquestions"],
 }
 
 RELEVANCE_SYSTEM = """You screen scientific papers for an evidence review.
@@ -41,20 +74,27 @@ RELEVANCE_SCHEMA = {
 }
 
 
-def generate_queries(llm: LLMClient, claim: dict) -> list[str]:
+def generate_queries(llm: LLMClient, claim: dict, log=print) -> list[str]:
+    system = QUERY_SYSTEM.format(context=LIFTING_CONTEXT if claim["lifting_context"] else "")
     prompt = f"Claim: {claim['statement']}\n"
     if claim.get("initial_note"):
         prompt += f"Background (a first-pass take, may be wrong): {claim['initial_note']}\n"
-    prompt += "\nWrite 3 to 5 search queries."
-    queries = complete_json(llm, prompt, QUERY_SCHEMA, system=QUERY_SYSTEM)["queries"]
+    prompt += "\nBreak it into sub-questions and write a broad and a specific query for each."
+    subqs = complete_json(llm, prompt, QUERY_SCHEMA, system=system)["subquestions"]
+
     seen, out = set(), []
-    for q in (q.strip() for q in queries):
-        if q and q.lower() not in seen:
-            seen.add(q.lower())
-            out.append(q)
+    log("Sub-questions:")
+    for sq in subqs:
+        log(f"  ? {sq['question']}")
+        for q in (sq["broad"].strip(), sq["specific"].strip()):
+            if claim["lifting_context"] and q and not CONTEXT_RE.search(q):
+                q += " resistance training"  # the model doesn't always follow the rule
+            if q and q.lower() not in seen:
+                seen.add(q.lower())
+                out.append(q)
     if len(out) < 3:
-        raise RuntimeError(f"LLM returned too few queries: {queries!r}")
-    return out[:5]
+        raise RuntimeError(f"LLM returned too few queries: {subqs!r}")
+    return out
 
 
 # ── dedupe ──────────────────────────────────────────────────────────────────
@@ -228,7 +268,7 @@ def rate_links(conn: psycopg.Connection, llm: LLMClient, claim: dict, rerate: bo
                 log(f"  {i}/{len(to_rate)}")
 
 
-def run_search(claim_id: str, per_query: int = 10, rerate: bool = False, fresh: bool = False,
+def run_search(claim_id: str, per_query: int = 20, rerate: bool = False, fresh: bool = False,
                log=print) -> None:
     started = time.monotonic()
     llm = get_client()
@@ -245,7 +285,7 @@ def run_search(claim_id: str, per_query: int = 10, rerate: bool = False, fresh: 
             conn.commit()
             log(f"--fresh: removed {n} unreviewed links\n")
 
-        queries = generate_queries(llm, claim)
+        queries = generate_queries(llm, claim, log)
         log("Queries:")
         for q in queries:
             log(f"  • {q}")

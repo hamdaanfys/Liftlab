@@ -3,6 +3,8 @@
 #
 # read: supported (✅) | mixed (🟡) | unsupported (❌) | unclear (❓) | omit if not yet assessed
 # reasoning: why *I* believe the claim — fill in over time.
+# lifting_context: keep searches within resistance-training research
+#   (default true for T claims, false otherwise).
 
 # ── Training ────────────────────────────────────────────────────────────────
 
@@ -124,6 +126,7 @@ note = "Reasonable; very low fat can lower testosterone. Benefits above the mini
 
 [[claims]]
 id = "N2"
+lifting_context = true
 statement = "Protein at 0.8–1.0 g per lb"
 read = "supported"
 note = "Matches the research: benefits largely plateau around 1.6 g/kg (~0.7 g/lb). (I assumed your “0.8–0.1” meant 0.8–1.0.)"
@@ -136,12 +139,14 @@ note = "Fine for lifting; the exact split matters less than total calories and p
 
 [[claims]]
 id = "N4"
+lifting_context = true
 statement = "Carb timing doesn’t matter in a surplus"
 read = "supported"
 note = "Largely correct for lifters training once a day."
 
 [[claims]]
 id = "N5"
+lifting_context = true
 statement = "A pre-workout meal matters for lifting well"
 read = "mixed"
 note = "Matters more after long fasts or for long sessions; effect is modest otherwise."
@@ -190,6 +195,7 @@ note = "A useful rule of thumb. It’s a heuristic rather than a research claim,
 
 [[claims]]
 id = "N13"
+lifting_context = true
 statement = "You don’t need a bulk to build muscle"
 read = "mixed"
 note = "Building muscle while losing fat (recomp) works, especially for newer lifters or at higher body fat. But meta-analyses show a calorie deficit reduces muscle gain, so “eating doesn’t affect muscle built” is too strong. A great flagship entry."
@@ -246,5 +252,6 @@ note = "Many are unapproved research chemicals with little human safety data. A 
 
 [[claims]]
 id = "S9"
+lifting_context = true
 statement = "Creatine monohydrate improves strength and muscle gain"
 note = "Not on the original list, but it’s the most evidence-backed supplement for lifting. Worth adding."

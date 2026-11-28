@@ -14,14 +14,16 @@ def seed_claims(path: Path = CLAIMS_PATH) -> int:
             # Text fields follow the file; status and pipeline output are owned by the DB.
             conn.execute(
                 """
-                INSERT INTO claims (id, category, statement, reasoning, initial_read, initial_note)
-                VALUES (%(id)s, %(category)s, %(statement)s, %(reasoning)s, %(read)s, %(note)s)
+                INSERT INTO claims (id, category, statement, reasoning, initial_read, initial_note, lifting_context)
+                VALUES (%(id)s, %(category)s, %(statement)s, %(reasoning)s, %(read)s, %(note)s,
+                        %(lifting_context)s)
                 ON CONFLICT (id) DO UPDATE SET
                     category     = EXCLUDED.category,
                     statement    = EXCLUDED.statement,
                     reasoning    = EXCLUDED.reasoning,
                     initial_read = EXCLUDED.initial_read,
                     initial_note = EXCLUDED.initial_note,
+                    lifting_context = EXCLUDED.lifting_context,
                     updated_at   = now()
                 """,
                 {
@@ -31,6 +33,8 @@ def seed_claims(path: Path = CLAIMS_PATH) -> int:
                     "reasoning": c.get("reasoning"),
                     "read": c.get("read"),
                     "note": c.get("note"),
+                    # Training claims are about lifting by definition; others opt in.
+                    "lifting_context": c.get("lifting_context", c["id"].startswith("T")),
                 },
             )
     return len(claims)

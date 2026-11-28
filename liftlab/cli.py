@@ -11,7 +11,7 @@ def main() -> None:
 
     s = sub.add_parser("search", help="find and relevance-screen papers for a claim")
     s.add_argument("claim_id")
-    s.add_argument("--per-query", type=int, default=10, help="results per query per source (default 10)")
+    s.add_argument("--per-query", type=int, default=20, help="results per query per source (default 20)")
     s.add_argument("--top", type=int, default=10, help="how many top papers to print (default 10)")
     s.add_argument("--rerate", action="store_true", help="re-rate papers that already have a score")
     s.add_argument("--fresh", action="store_true",

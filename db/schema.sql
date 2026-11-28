@@ -18,6 +18,9 @@ CREATE TABLE IF NOT EXISTS claims (
     )
 );
 
+-- Searches for these claims must stay within resistance-training research.
+ALTER TABLE claims ADD COLUMN IF NOT EXISTS lifting_context boolean NOT NULL DEFAULT false;
+
 CREATE TABLE IF NOT EXISTS papers (
     id           bigserial PRIMARY KEY,
     doi          text,              -- stored lowercase, without https://doi.org/
