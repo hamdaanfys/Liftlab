@@ -88,16 +88,21 @@ def _parse_openalex_work(w: dict) -> Paper | None:
 
 def openalex_works(filter: str, search: str | None = None, limit: int = 200) -> list[Paper]:
     """Works matching an OpenAlex filter (articles and reviews only), following cursors up to `limit`."""
+    # Page-number paging: OpenAlex requires an API key for cursor paging past page 1,
+    # and page= works without one for the first 10,000 results.
     papers: list[Paper] = []
-    cursor = "*"
-    while cursor and len(papers) < limit:
+    per_page = min(200, limit)
+    page = 1
+    while len(papers) < limit:
         params = _openalex_params(filter=f"{filter},type:article|review", select=OPENALEX_SELECT,
-                                  cursor=cursor, **{"per-page": min(200, limit - len(papers))})
+                                  page=page, **{"per-page": per_page})
         if search:
             params["search"] = search
-        data = _get("https://api.openalex.org/works", params).json()
-        papers += [p for w in data["results"] if (p := _parse_openalex_work(w))]
-        cursor = data["meta"].get("next_cursor") if data["results"] else None
+        results = _get("https://api.openalex.org/works", params).json()["results"]
+        papers += [p for w in results if (p := _parse_openalex_work(w))]
+        if len(results) < per_page:
+            break
+        page += 1
     return papers[:limit]
 
 
