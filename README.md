@@ -1,0 +1,50 @@
+# LiftLab
+
+A personal evidence engine for lifting and nutrition claims. See `CLAUDE.md` for the
+full picture and roadmap.
+
+## Requirements
+- Docker
+- [uv](https://docs.astral.sh/uv/)
+- [Ollama](https://ollama.com) running locally with the model pulled: `ollama pull qwen2.5:7b`
+
+## Setup
+
+```sh
+uv sync                              # install Python deps
+docker compose up -d --wait          # start Postgres on localhost:5433
+uv run python -m liftlab init-db     # create tables (safe to re-run)
+uv run python -m liftlab seed        # load claims from data/claims.toml (safe to re-run)
+```
+
+## Usage
+
+```sh
+uv run python -m liftlab search N13      # find papers, rate relevance, print top 10
+uv run python -m liftlab top N13 -n 20   # show top papers again without searching
+```
+
+`search` options: `--per-query N` (results per query per source, default 10),
+`--top N`, `--rerate` (re-score papers that already have a relevance score).
+A run on one claim takes ~7 minutes with qwen2.5:7b; most of that is relevance rating.
+
+## Configuration
+
+Set environment variables to override the defaults (see `.env.example`; values are
+read from the environment, `.env` is not loaded automatically):
+
+| variable | default |
+|---|---|
+| `DATABASE_URL` | `postgresql://liftlab:liftlab@localhost:5433/liftlab` |
+| `LIFTLAB_DB_PORT` | `5433` (host port docker compose publishes) |
+| `OLLAMA_URL` | `http://localhost:11434` |
+| `LIFTLAB_LLM_MODEL` | `qwen2.5:7b` |
+| `LIFTLAB_CONTACT_EMAIL` | unset. Recommended: sent to OpenAlex/PubMed as a courtesy |
+
+## Inspecting the data
+
+```sh
+docker compose exec db psql -U liftlab
+```
+
+To wipe everything and start over: `docker compose down -v`.

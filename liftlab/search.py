@@ -1,0 +1,235 @@
+"""`liftlab search <claim>`: find candidate papers for a claim and screen them for relevance."""
+
+import re
+
+import psycopg
+
+from liftlab.db import connect
+from liftlab.llm import LLMClient, complete_json, get_client
+from liftlab.sources import SOURCES, Paper
+
+QUERY_SYSTEM = """You are a research librarian for exercise science and nutrition.
+You write search queries for PubMed and OpenAlex that find the strongest studies on a claim.
+Queries are short keyword phrases (3-8 words) using the terms researchers actually use
+(e.g. "resistance training", "hypertrophy", "energy deficit", "lean mass"), not questions.
+Cover different angles of the claim and aim to surface evidence both FOR and AGAINST it.
+Favor wording that will find meta-analyses, systematic reviews, and controlled trials."""
+
+QUERY_SCHEMA = {
+    "type": "object",
+    "properties": {"queries": {"type": "array", "items": {"type": "string"}, "minItems": 3, "maxItems": 5}},
+    "required": ["queries"],
+}
+
+RELEVANCE_SYSTEM = """You screen scientific papers for an evidence review.
+Score how useful a paper is as evidence about a specific claim, from 0 to 100.
+A paper that CONTRADICTS the claim is just as relevant as one that supports it.
+  90-100  directly tests the claim's exact question; meta-analyses/systematic reviews of it score highest
+  65-89   tests a closely related question; findings clearly bear on the claim
+  35-64   indirectly related (adjacent population, outcome, or intervention)
+  10-34   same general topic, but says little about the claim
+  0-9     unrelated
+Use the full range and any integer, not just round numbers. First write a one-line reason
+(max ~25 words) naming what the paper studied, then give the score."""
+
+RELEVANCE_SCHEMA = {
+    "type": "object",
+    "properties": {"reason": {"type": "string"}, "score": {"type": "integer"}},
+    "required": ["reason", "score"],
+}
+
+
+def generate_queries(llm: LLMClient, claim: dict) -> list[str]:
+    prompt = f"Claim: {claim['statement']}\n"
+    if claim.get("initial_note"):
+        prompt += f"Background (a first-pass take, may be wrong): {claim['initial_note']}\n"
+    prompt += "\nWrite 3 to 5 search queries."
+    queries = complete_json(llm, prompt, QUERY_SCHEMA, system=QUERY_SYSTEM)["queries"]
+    seen, out = set(), []
+    for q in (q.strip() for q in queries):
+        if q and q.lower() not in seen:
+            seen.add(q.lower())
+            out.append(q)
+    if len(out) < 3:
+        raise RuntimeError(f"LLM returned too few queries: {queries!r}")
+    return out[:5]
+
+
+# ── dedupe ──────────────────────────────────────────────────────────────────
+
+def _title_key(title: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", title.lower())
+
+
+def _merge(into: Paper, other: Paper) -> None:
+    for f in ("doi", "pmid", "openalex_id", "year", "journal", "url"):
+        if getattr(into, f) is None:
+            setattr(into, f, getattr(other, f))
+    if other.abstract and len(other.abstract) > len(into.abstract or ""):
+        into.abstract = other.abstract
+    if not into.authors:
+        into.authors = other.authors
+
+
+def dedupe(papers: list[Paper]) -> list[tuple[Paper, set[str]]]:
+    """Merge records of the same paper (matched by DOI, then PMID, then title)."""
+    merged: list[tuple[Paper, set[str]]] = []
+    index: dict[str, int] = {}
+    for p in papers:
+        keys = [k for k in (p.doi and f"doi:{p.doi}", p.pmid and f"pmid:{p.pmid}",
+                            f"title:{_title_key(p.title)}") if k]
+        hit = next((index[k] for k in keys if k in index), None)
+        if hit is None:
+            hit = len(merged)
+            merged.append((p, {p.source}))
+        else:
+            _merge(merged[hit][0], p)
+            merged[hit][1].add(p.source)
+        base = merged[hit][0]
+        for k in (base.doi and f"doi:{base.doi}", base.pmid and f"pmid:{base.pmid}",
+                  f"title:{_title_key(base.title)}"):
+            if k:
+                index[k] = hit
+    return merged
+
+
+# ── persistence ─────────────────────────────────────────────────────────────
+
+def save_paper(conn: psycopg.Connection, p: Paper, sources: set[str]) -> int:
+    existing = conn.execute(
+        """SELECT id FROM papers
+           WHERE (%(doi)s::text IS NOT NULL AND lower(doi) = %(doi)s)
+              OR (%(pmid)s::text IS NOT NULL AND pmid = %(pmid)s)
+              OR (%(oa)s::text IS NOT NULL AND openalex_id = %(oa)s)
+           ORDER BY id LIMIT 1""",
+        {"doi": p.doi, "pmid": p.pmid, "oa": p.openalex_id},
+    ).fetchone()
+    params = {
+        "doi": p.doi, "pmid": p.pmid, "oa": p.openalex_id, "title": p.title, "year": p.year,
+        "abstract": p.abstract, "journal": p.journal, "authors": p.authors or None,
+        "url": p.url, "sources": sorted(sources),
+    }
+    if existing:
+        conn.execute(
+            """UPDATE papers SET
+                   doi = COALESCE(doi, %(doi)s), pmid = COALESCE(pmid, %(pmid)s),
+                   openalex_id = COALESCE(openalex_id, %(oa)s), year = COALESCE(year, %(year)s),
+                   abstract = CASE WHEN length(coalesce(%(abstract)s, '')) > length(coalesce(abstract, ''))
+                                   THEN %(abstract)s ELSE abstract END,
+                   journal = COALESCE(journal, %(journal)s), authors = COALESCE(authors, %(authors)s),
+                   url = COALESCE(url, %(url)s),
+                   sources = ARRAY(SELECT DISTINCT unnest(sources || %(sources)s::text[]) ORDER BY 1)
+               WHERE id = %(id)s""",
+            {**params, "id": existing["id"]},
+        )
+        return existing["id"]
+    return conn.execute(
+        """INSERT INTO papers (doi, pmid, openalex_id, title, year, abstract, journal, authors, url, sources)
+           VALUES (%(doi)s, %(pmid)s, %(oa)s, %(title)s, %(year)s, %(abstract)s, %(journal)s,
+                   %(authors)s, %(url)s, %(sources)s)
+           RETURNING id""",
+        params,
+    ).fetchone()["id"]
+
+
+# ── relevance ───────────────────────────────────────────────────────────────
+
+def rate_relevance(llm: LLMClient, claim: dict, paper: dict) -> tuple[float, str]:
+    abstract = (paper["abstract"] or "(no abstract available; judge from the title)")[:4000]
+    prompt = (
+        f"Claim: {claim['statement']}\n\n"
+        f"Paper title: {paper['title']}\n"
+        f"Year: {paper['year'] or 'unknown'}\n"
+        f"Abstract: {abstract}"
+    )
+    out = complete_json(llm, prompt, RELEVANCE_SCHEMA, system=RELEVANCE_SYSTEM)
+    score = round(min(100, max(0, int(out["score"]))) / 100, 2)
+    return score, out["reason"].strip()
+
+
+# ── command ─────────────────────────────────────────────────────────────────
+
+def run_search(claim_id: str, per_query: int = 10, rerate: bool = False, log=print) -> None:
+    llm = get_client()
+    with connect() as conn:
+        claim = conn.execute("SELECT * FROM claims WHERE id = %s", (claim_id,)).fetchone()
+        if not claim:
+            raise SystemExit(f"No claim with id {claim_id!r}. Did you run `python -m liftlab seed`?")
+        log(f"{claim['id']}: {claim['statement']}\n")
+
+        queries = generate_queries(llm, claim)
+        log("Queries:")
+        for q in queries:
+            log(f"  • {q}")
+
+        raw: list[Paper] = []
+        for q in queries:
+            for name, search in SOURCES.items():
+                try:
+                    hits = search(q, per_query)
+                except Exception as e:  # one flaky API shouldn't sink the run
+                    log(f"  ! {name} failed for {q!r}: {e}")
+                    continue
+                raw.extend(hits)
+        papers = dedupe(raw)
+        log(f"\nFetched {len(raw)} records → {len(papers)} unique papers")
+
+        run_id = conn.execute(
+            "INSERT INTO search_runs (claim_id, queries, model, n_found) VALUES (%s, %s, %s, %s) RETURNING id",
+            (claim_id, queries, llm.model, len(papers)),
+        ).fetchone()["id"]
+        new_links = 0
+        for p, srcs in papers:
+            try:
+                with conn.transaction():
+                    paper_id = save_paper(conn, p, srcs)
+                    cur = conn.execute(
+                        """INSERT INTO claim_papers (claim_id, paper_id, search_run_id) VALUES (%s, %s, %s)
+                           ON CONFLICT DO NOTHING""",
+                        (claim_id, paper_id, run_id),
+                    )
+                    new_links += cur.rowcount
+            except psycopg.errors.UniqueViolation as e:
+                # Two existing rows hold this paper's DOI and PMID separately; skip rather than guess.
+                log(f"  ! skipped {p.title[:60]!r}: {e.diag.message_primary}")
+        conn.execute(
+            "UPDATE claims SET status = 'researching', updated_at = now() WHERE id = %s AND status = 'draft'",
+            (claim_id,),
+        )
+        conn.commit()
+        log(f"Linked {new_links} new papers to {claim_id}")
+
+        to_rate = conn.execute(
+            f"""SELECT p.id, p.title, p.year, p.abstract FROM claim_papers cp
+                JOIN papers p ON p.id = cp.paper_id
+                WHERE cp.claim_id = %s {'' if rerate else 'AND cp.relevance IS NULL'}
+                ORDER BY p.id""",
+            (claim_id,),
+        ).fetchall()
+        log(f"\nRating relevance of {len(to_rate)} papers with {llm.model}…")
+        for i, paper in enumerate(to_rate, 1):
+            try:
+                score, reason = rate_relevance(llm, claim, paper)
+            except Exception as e:
+                log(f"  ! could not rate paper {paper['id']}: {e}")
+                continue
+            conn.execute(
+                """UPDATE claim_papers SET relevance = %s, relevance_reason = %s, model = %s
+                   WHERE claim_id = %s AND paper_id = %s""",
+                (score, reason, llm.model, claim_id, paper["id"]),
+            )
+            conn.commit()
+            if i % 10 == 0 or i == len(to_rate):
+                log(f"  {i}/{len(to_rate)}")
+
+
+def top_papers(claim_id: str, limit: int = 10) -> list[dict]:
+    with connect() as conn:
+        return conn.execute(
+            """SELECT cp.relevance, cp.relevance_reason, p.title, p.year, p.doi, p.journal, p.sources
+               FROM claim_papers cp JOIN papers p ON p.id = cp.paper_id
+               WHERE cp.claim_id = %s AND cp.relevance IS NOT NULL
+               ORDER BY cp.relevance DESC, p.year DESC NULLS LAST
+               LIMIT %s""",
+            (claim_id, limit),
+        ).fetchall()

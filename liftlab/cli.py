@@ -1,0 +1,53 @@
+import argparse
+import textwrap
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(prog="liftlab", description="LiftLab evidence engine")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    sub.add_parser("init-db", help="create or update the database schema")
+    sub.add_parser("seed", help="load claims from data/claims.toml")
+
+    s = sub.add_parser("search", help="find and relevance-screen papers for a claim")
+    s.add_argument("claim_id")
+    s.add_argument("--per-query", type=int, default=10, help="results per query per source (default 10)")
+    s.add_argument("--top", type=int, default=10, help="how many top papers to print (default 10)")
+    s.add_argument("--rerate", action="store_true", help="re-rate papers that already have a score")
+
+    t = sub.add_parser("top", help="show the highest-relevance papers for a claim")
+    t.add_argument("claim_id")
+    t.add_argument("-n", type=int, default=10)
+
+    args = parser.parse_args()
+
+    if args.command == "init-db":
+        from liftlab.db import init_db
+
+        init_db()
+        print("Schema applied.")
+    elif args.command == "seed":
+        from liftlab.seed import seed_claims
+
+        print(f"Seeded {seed_claims()} claims.")
+    elif args.command == "search":
+        from liftlab.search import run_search
+
+        claim_id = args.claim_id.upper()
+        run_search(claim_id, per_query=args.per_query, rerate=args.rerate)
+        print_top(claim_id, args.top)
+    elif args.command == "top":
+        print_top(args.claim_id.upper(), args.n)
+
+
+def print_top(claim_id: str, n: int) -> None:
+    from liftlab.search import top_papers
+
+    rows = top_papers(claim_id, n)
+    print(f"\nTop {len(rows)} papers for {claim_id}:\n")
+    for i, r in enumerate(rows, 1):
+        print(f"{i:>2}. [{r['relevance']:.2f}] {r['title']} ({r['year'] or 'n.d.'})")
+        meta = " · ".join(x for x in (r["journal"], r["doi"] and f"doi:{r['doi']}", "+".join(r["sources"])) if x)
+        print(textwrap.indent(meta, "    "))
+        print(textwrap.fill(r["relevance_reason"], width=96, initial_indent="    → ", subsequent_indent="      "))
+        print()

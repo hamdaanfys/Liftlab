@@ -1,0 +1,77 @@
+-- LiftLab schema. Idempotent: safe to re-run via `python -m liftlab init-db`.
+
+CREATE TABLE IF NOT EXISTS claims (
+    id            text PRIMARY KEY CHECK (id ~ '^[TNS][0-9]+$'),
+    category      text NOT NULL CHECK (category IN ('training', 'nutrition', 'supplements')),
+    statement     text NOT NULL,
+    reasoning     text,             -- why I believe it (my own words)
+    initial_read  text CHECK (initial_read IN ('supported', 'mixed', 'unsupported', 'unclear')),
+    initial_note  text,             -- the first-pass assessment that came with the claim
+    status        text NOT NULL DEFAULT 'draft'
+                  CHECK (status IN ('draft', 'researching', 'in_review', 'approved', 'archived')),
+    created_at    timestamptz NOT NULL DEFAULT now(),
+    updated_at    timestamptz NOT NULL DEFAULT now(),
+    CONSTRAINT category_matches_prefix CHECK (
+        (category = 'training'    AND id LIKE 'T%') OR
+        (category = 'nutrition'   AND id LIKE 'N%') OR
+        (category = 'supplements' AND id LIKE 'S%')
+    )
+);
+
+CREATE TABLE IF NOT EXISTS papers (
+    id           bigserial PRIMARY KEY,
+    doi          text,              -- stored lowercase, without https://doi.org/
+    pmid         text UNIQUE,
+    openalex_id  text UNIQUE,
+    title        text NOT NULL,
+    year         int,
+    abstract     text,
+    journal      text,
+    authors      text[],
+    url          text,
+    sources      text[] NOT NULL DEFAULT '{}',   -- where we found it: openalex, pubmed, manual
+    created_at   timestamptz NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS papers_doi_key ON papers (lower(doi));
+
+-- One row per `liftlab search` run, so later steps (and the weekly watcher)
+-- know which queries were used and when.
+CREATE TABLE IF NOT EXISTS search_runs (
+    id          bigserial PRIMARY KEY,
+    claim_id    text NOT NULL REFERENCES claims (id) ON DELETE CASCADE,
+    queries     text[] NOT NULL,
+    model       text,
+    n_found     int,
+    run_at      timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS claim_papers (
+    claim_id          text   NOT NULL REFERENCES claims (id) ON DELETE CASCADE,
+    paper_id          bigint NOT NULL REFERENCES papers (id) ON DELETE CASCADE,
+    search_run_id     bigint REFERENCES search_runs (id) ON DELETE SET NULL,  -- run that first found it
+
+    -- relevance screening (filled by `liftlab search`)
+    relevance         numeric(3, 2) CHECK (relevance BETWEEN 0 AND 1),
+    relevance_reason  text,
+
+    -- evidence extraction (filled by a later pipeline step)
+    stance            text CHECK (stance IN ('supports', 'contradicts', 'neutral')),
+    study_design      text CHECK (study_design IN (
+                          'meta_analysis', 'systematic_review', 'rct', 'crossover',
+                          'cohort', 'cross_sectional', 'case_control', 'narrative_review', 'other')),
+    sample_size       int CHECK (sample_size > 0),
+    participants      text CHECK (participants IN ('trained', 'untrained', 'mixed', 'not_reported')),
+    duration_weeks    numeric CHECK (duration_weeks >= 0),   -- 0 = single session
+    main_finding      text,
+    summary           text,
+
+    -- human review
+    review_status     text NOT NULL DEFAULT 'pending'
+                      CHECK (review_status IN ('pending', 'approved', 'rejected')),
+    reviewed_at       timestamptz,
+    model             text,             -- LLM that produced the AI-filled fields
+
+    created_at        timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (claim_id, paper_id)
+);
+CREATE INDEX IF NOT EXISTS claim_papers_paper_idx ON claim_papers (paper_id);

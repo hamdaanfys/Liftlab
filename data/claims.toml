@@ -1,0 +1,250 @@
+# Source of truth for claim text. Edit here, then run `python -m liftlab seed`.
+# Re-seeding updates text fields but never touches status or pipeline output.
+#
+# read: supported (✅) | mixed (🟡) | unsupported (❌) | unclear (❓) | omit if not yet assessed
+# reasoning: why *I* believe the claim — fill in over time.
+
+# ── Training ────────────────────────────────────────────────────────────────
+
+[[claims]]
+id = "T1"
+statement = "Training each muscle 3x/week beats 2x"
+read = "mixed"
+note = "When weekly sets are equal, frequency barely matters. 3x mainly helps by letting you fit more quality sets."
+
+[[claims]]
+id = "T2"
+statement = "1–2 sets to failure per exercise is enough"
+read = "mixed"
+note = "Low volume works, but meta-analyses show more weekly sets → more growth, with diminishing returns. A great entry, because it questions your own approach."
+
+[[claims]]
+id = "T3"
+statement = "3–7 reps beats higher reps for size"
+read = "mixed"
+note = "Growth is similar from roughly 5 to 30 reps when sets go close to failure. Heavy is clearly better for strength."
+
+[[claims]]
+id = "T4"
+statement = "Breathing focus during sets helps performance"
+read = "mixed"
+note = "Bracing and breath-holding on heavy lifts is well supported for strength; “focus” itself is under-studied."
+
+[[claims]]
+id = "T5"
+statement = "Meditation outside lifting helps training"
+read = "unclear"
+note = "Some support for stress and recovery; little direct evidence on gains."
+
+[[claims]]
+id = "T6"
+statement = "HRV/RHR should guide training intensity"
+read = "mixed"
+note = "HRV-guided programs show modest benefits in some studies, mostly in endurance athletes."
+
+[[claims]]
+id = "T7"
+statement = "Some exercises are better than others for each muscle"
+read = "supported"
+note = "Real differences exist; for example, training a muscle at long lengths (deep stretch) looks favorable."
+
+[[claims]]
+id = "T8"
+statement = "Anterior/posterior split beats other splits"
+read = "mixed"
+note = "Splits matter little once volume and frequency are equal. Pick what you’ll stick with."
+
+[[claims]]
+id = "T9"
+statement = "Training arms first makes them grow more"
+read = "mixed"
+note = "Exercises done first get slightly larger strength gains; the effect on size is small."
+
+[[claims]]
+id = "T10"
+statement = "Isolation exercises are needed"
+read = "mixed"
+note = "Compounds alone undertrain some muscles (e.g., biceps, side delts); isolation fills gaps."
+
+[[claims]]
+id = "T11"
+statement = "Abs should be trained like other muscles"
+read = "supported"
+note = "Abs respond to load and progression like any muscle."
+
+[[claims]]
+id = "T12"
+statement = "Training legs boosts strength everywhere else"
+read = "unsupported"
+note = "The “leg day hormone spike” idea doesn’t hold up: short-term hormone spikes don’t drive growth elsewhere. A good debunk entry."
+
+[[claims]]
+id = "T13"
+statement = "~2 exercises per muscle, 1–2 sets each"
+read = "mixed"
+note = "Same question as T2, for your weekly totals. Worth computing your actual sets per muscle per week."
+
+[[claims]]
+id = "T14"
+statement = "No real warm-up sets, just one half-weight set"
+read = "mixed"
+note = "Probably fine for many lifts; for heavy compounds, more gradual warm-ups improve performance."
+
+[[claims]]
+id = "T15"
+statement = "A pump cover keeps muscles warm and less stiff"
+read = "mixed"
+note = "Warmer muscles do perform slightly better; an active warm-up does more."
+
+[[claims]]
+id = "T16"
+statement = "Sweating out excess water is good"
+read = "unsupported"
+note = "Sweating doesn’t improve training, and losing ~2%+ body water hurts performance. Your electrolyte habit is the right instinct."
+
+[[claims]]
+id = "T17"
+statement = "Music and stimulation improve training"
+read = "supported"
+note = "Music has solid evidence for improving effort and performance."
+
+[[claims]]
+id = "T18"
+statement = "A gym “cue” puts you in training mode"
+read = "mixed"
+note = "Supported by habit and context-cue psychology; not studied directly for lifting."
+
+# ── Nutrition ───────────────────────────────────────────────────────────────
+
+[[claims]]
+id = "N1"
+statement = "Fat at 0.3–0.5 g per lb"
+read = "mixed"
+note = "Reasonable; very low fat can lower testosterone. Benefits above the minimum are unclear."
+
+[[claims]]
+id = "N2"
+statement = "Protein at 0.8–1.0 g per lb"
+read = "supported"
+note = "Matches the research: benefits largely plateau around 1.6 g/kg (~0.7 g/lb). (I assumed your “0.8–0.1” meant 0.8–1.0.)"
+
+[[claims]]
+id = "N3"
+statement = "Rest of calories from carbs"
+read = "mixed"
+note = "Fine for lifting; the exact split matters less than total calories and protein."
+
+[[claims]]
+id = "N4"
+statement = "Carb timing doesn’t matter in a surplus"
+read = "supported"
+note = "Largely correct for lifters training once a day."
+
+[[claims]]
+id = "N5"
+statement = "A pre-workout meal matters for lifting well"
+read = "mixed"
+note = "Matters more after long fasts or for long sessions; effect is modest otherwise."
+
+[[claims]]
+id = "N6"
+statement = "Unsaturated fats are healthier than saturated"
+read = "supported"
+note = "Replacing saturated with unsaturated fat lowers LDL and heart-disease risk."
+
+[[claims]]
+id = "N7"
+statement = "Refined vs. unrefined carbs"
+read = "supported"
+note = "Unrefined: more fiber, more filling, better for health. For lifting performance, little difference."
+
+[[claims]]
+id = "N8"
+statement = "Fat → hormones, protein → muscle, carbs → energy"
+read = "mixed"
+note = "A useful simplification, but oversimplified (e.g., carbs also help preserve muscle)."
+
+[[claims]]
+id = "N9"
+statement = "Filling vs. unfilling foods"
+read = "supported"
+note = "Strong research on what makes food filling: protein, fiber, water content, processing."
+
+[[claims]]
+id = "N10"
+statement = "Butter and oil are only for taste"
+read = "mixed"
+note = "They add calories fast; some oils (like olive oil) have health benefits."
+
+[[claims]]
+id = "N11"
+statement = "Sugar in general isn’t that bad"
+read = "mixed"
+note = "In context of total calories and an active lifestyle, mostly true; high added-sugar intake is linked to worse health. A nuanced, interesting entry."
+
+[[claims]]
+id = "N12"
+statement = "Good lean protein ≈ 10 calories per gram"
+read = "supported"
+note = "A useful rule of thumb. It’s a heuristic rather than a research claim, so it’s a “tool” entry."
+
+[[claims]]
+id = "N13"
+statement = "You don’t need a bulk to build muscle"
+read = "mixed"
+note = "Building muscle while losing fat (recomp) works, especially for newer lifters or at higher body fat. But meta-analyses show a calorie deficit reduces muscle gain, so “eating doesn’t affect muscle built” is too strong. A great flagship entry."
+
+# ── Supplements ─────────────────────────────────────────────────────────────
+
+[[claims]]
+id = "S1"
+statement = "Magnesium glycinate helps sleep and recovery"
+read = "mixed"
+note = "Clearer benefit if you’re low in magnesium; weaker evidence otherwise."
+
+[[claims]]
+id = "S2"
+statement = "Protein bars/Fairlife for easy protein"
+read = "supported"
+note = "Convenience: protein is protein."
+
+[[claims]]
+id = "S3"
+statement = "A multivitamin covers gaps"
+read = "mixed"
+note = "Little benefit if your diet is decent; harmless insurance."
+
+[[claims]]
+id = "S4"
+statement = "Vitamin D2 + K2 for bones"
+read = "mixed"
+note = "D3 raises vitamin D levels more effectively than D2. K2’s benefit for bones in humans is mixed."
+
+[[claims]]
+id = "S5"
+statement = "Omega-3s clear brain fog"
+read = "mixed"
+note = "Real heart and brain-health research exists; “brain fog” specifically is weakly supported."
+
+[[claims]]
+id = "S6"
+statement = "Electrolytes when sweating heavily"
+read = "supported"
+note = "Sensible for heavy sweaters; unnecessary otherwise."
+
+[[claims]]
+id = "S7"
+statement = "Zinc daily long-term is risky"
+read = "mixed"
+note = "One correction: zinc doesn’t cause mercury poisoning. The real risk of high-dose zinc over months is copper deficiency. Stopping was reasonable; worth an entry."
+
+[[claims]]
+id = "S8"
+statement = "Peptides are worth considering"
+read = "unclear"
+note = "Many are unapproved research chemicals with little human safety data. A good “what we actually know” entry."
+
+[[claims]]
+id = "S9"
+statement = "Creatine monohydrate improves strength and muscle gain"
+note = "Not on the original list, but it’s the most evidence-backed supplement for lifting. Worth adding."
