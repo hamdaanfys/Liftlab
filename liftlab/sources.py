@@ -55,40 +55,68 @@ def _abstract_from_inverted_index(index: dict | None) -> str | None:
     return " ".join(word for _, word in words)
 
 
-def search_openalex(query: str, limit: int = 10) -> list[Paper]:
-    params = {
-        "search": query,
-        "per-page": limit,
-        # No has_abstract filter: missing abstracts are backfilled from PubMed after dedupe.
-        "filter": "type:article|review",
-        "select": "id,doi,display_name,publication_year,abstract_inverted_index,"
-        "primary_location,authorships,ids",
-    }
+OPENALEX_SELECT = ("id,doi,display_name,publication_year,abstract_inverted_index,"
+                   "primary_location,authorships,ids,type")
+
+
+def _openalex_params(**params) -> dict:
     if config.CONTACT_EMAIL:
         params["mailto"] = config.CONTACT_EMAIL
     if config.OPENALEX_API_KEY:
         params["api_key"] = config.OPENALEX_API_KEY
-    results = _get("https://api.openalex.org/works", params).json()["results"]
+    return params
 
-    papers = []
-    for w in results:
-        if not w.get("display_name"):
-            continue
-        pmid = (w.get("ids") or {}).get("pmid")
-        source = ((w.get("primary_location") or {}).get("source") or {})
-        papers.append(Paper(
-            title=w["display_name"],
-            source="openalex",
-            doi=normalize_doi(w.get("doi")),
-            pmid=pmid.rstrip("/").rsplit("/", 1)[-1] if pmid else None,
-            openalex_id=w["id"].rsplit("/", 1)[-1],
-            year=w.get("publication_year"),
-            abstract=_abstract_from_inverted_index(w.get("abstract_inverted_index")),
-            journal=source.get("display_name"),
-            authors=[a["author"]["display_name"] for a in w.get("authorships") or [] if a.get("author")],
-            url=w.get("doi") or w["id"],
-        ))
-    return papers
+
+def _parse_openalex_work(w: dict) -> Paper | None:
+    if not w.get("display_name"):
+        return None
+    pmid = (w.get("ids") or {}).get("pmid")
+    source = ((w.get("primary_location") or {}).get("source") or {})
+    return Paper(
+        title=w["display_name"],
+        source="openalex",
+        doi=normalize_doi(w.get("doi")),
+        pmid=pmid.rstrip("/").rsplit("/", 1)[-1] if pmid else None,
+        openalex_id=w["id"].rsplit("/", 1)[-1],
+        year=w.get("publication_year"),
+        abstract=_abstract_from_inverted_index(w.get("abstract_inverted_index")),
+        journal=source.get("display_name"),
+        authors=[a["author"]["display_name"] for a in w.get("authorships") or [] if a.get("author")],
+        url=w.get("doi") or w["id"],
+    )
+
+
+def openalex_works(filter: str, search: str | None = None, limit: int = 200) -> list[Paper]:
+    """Works matching an OpenAlex filter (articles and reviews only), following cursors up to `limit`."""
+    papers: list[Paper] = []
+    cursor = "*"
+    while cursor and len(papers) < limit:
+        params = _openalex_params(filter=f"{filter},type:article|review", select=OPENALEX_SELECT,
+                                  cursor=cursor, **{"per-page": min(200, limit - len(papers))})
+        if search:
+            params["search"] = search
+        data = _get("https://api.openalex.org/works", params).json()
+        papers += [p for w in data["results"] if (p := _parse_openalex_work(w))]
+        cursor = data["meta"].get("next_cursor") if data["results"] else None
+    return papers[:limit]
+
+
+def search_openalex(query: str, limit: int = 10) -> list[Paper]:
+    # No has_abstract filter: missing abstracts are backfilled from PubMed after dedupe.
+    params = _openalex_params(search=query, filter="type:article|review", select=OPENALEX_SELECT,
+                              **{"per-page": limit})
+    results = _get("https://api.openalex.org/works", params).json()["results"]
+    return [p for w in results if (p := _parse_openalex_work(w))]
+
+
+def openalex_references(work_id: str, limit: int = 300) -> list[Paper]:
+    """Papers that `work_id` cites."""
+    return openalex_works(f"cited_by:{work_id}", limit=limit)
+
+
+def openalex_citing(work_id: str, search: str | None = None, limit: int = 50) -> list[Paper]:
+    """Papers that cite `work_id`, optionally narrowed by a search, most relevant first."""
+    return openalex_works(f"cites:{work_id}", search=search, limit=limit)
 
 
 # ── PubMed (NCBI E-utilities) ───────────────────────────────────────────────
@@ -207,11 +235,7 @@ OPENALEX_SEARCH_TYPES = {"article", "review"}   # mirrors the type filter in sea
 
 def lookup_openalex_doi(doi: str) -> dict | None:
     """Return {id, title, type, has_abstract} for a DOI, or None if OpenAlex doesn't have it."""
-    params = {"select": "id,display_name,type,abstract_inverted_index"}
-    if config.CONTACT_EMAIL:
-        params["mailto"] = config.CONTACT_EMAIL
-    if config.OPENALEX_API_KEY:
-        params["api_key"] = config.OPENALEX_API_KEY
+    params = _openalex_params(select="id,display_name,type,abstract_inverted_index")
     try:
         w = _get(f"https://api.openalex.org/works/doi:{normalize_doi(doi)}", params).json()
     except httpx.HTTPStatusError as e:

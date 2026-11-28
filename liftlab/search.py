@@ -8,7 +8,8 @@ import psycopg
 
 from liftlab.db import connect
 from liftlab.llm import LLMClient, complete_json, get_client
-from liftlab.sources import SOURCES, Paper, fetch_pubmed, pubmed_ids_for_dois
+from liftlab.sources import (SOURCES, Paper, fetch_pubmed, lookup_openalex_doi, openalex_citing,
+                             openalex_references, pubmed_ids_for_dois)
 
 QUERY_SYSTEM = """You are a research librarian for exercise science and nutrition.
 You plan literature searches in PubMed and OpenAlex that find the strongest studies on a claim.
@@ -220,16 +221,16 @@ RATING_WORKERS = 4  # concurrent LLM requests; ~2x throughput on a local Ollama
 
 
 def link_papers(conn: psycopg.Connection, claim_id: str, run_id: int,
-                papers: list[tuple[Paper, set[str]]], log=print) -> int:
+                papers: list[tuple[Paper, set[str]]], log=print, found_via: str = "search") -> int:
     new_links = 0
     for p, srcs in papers:
         try:
             with conn.transaction():
                 paper_id = save_paper(conn, p, srcs)
                 cur = conn.execute(
-                    """INSERT INTO claim_papers (claim_id, paper_id, search_run_id) VALUES (%s, %s, %s)
-                       ON CONFLICT DO NOTHING""",
-                    (claim_id, paper_id, run_id),
+                    """INSERT INTO claim_papers (claim_id, paper_id, search_run_id, found_via)
+                       VALUES (%s, %s, %s, %s) ON CONFLICT DO NOTHING""",
+                    (claim_id, paper_id, run_id, found_via),
                 )
                 new_links += cur.rowcount
         except psycopg.errors.UniqueViolation as e:
@@ -268,8 +269,65 @@ def rate_links(conn: psycopg.Connection, llm: LLMClient, claim: dict, rerate: bo
                 log(f"  {i}/{len(to_rate)}")
 
 
+CHAIN_MIN_RELEVANCE = 0.8
+CHAIN_MAX_CITING = 50  # per seed; references are taken in full (up to 300)
+REVIEW_RE = re.compile(r"meta-?analy|systematic(ally)? review|umbrella review|\breview\b|position stand", re.I)
+OPENALEX_CONTEXT_SEARCH = ('"resistance training" OR "resistance trained" OR hypertrophy OR "lean mass" '
+                           'OR "strength training"')
+
+
+def chain_citations(conn: psycopg.Connection, claim: dict, run_id: int, log=print) -> None:
+    """Add the references and citers of every highly relevant review found by the search."""
+    candidates = conn.execute(
+        """SELECT p.id, p.doi, p.openalex_id, p.title, p.abstract, cp.relevance
+           FROM claim_papers cp JOIN papers p ON p.id = cp.paper_id
+           WHERE cp.claim_id = %s AND cp.found_via = 'search' AND cp.relevance >= %s
+           ORDER BY cp.relevance DESC""",
+        (claim["id"], CHAIN_MIN_RELEVANCE),
+    ).fetchall()
+    seeds = []
+    for c in candidates:
+        oa_id, oa_type = c["openalex_id"], None
+        if c["doi"]:
+            try:
+                info = lookup_openalex_doi(c["doi"])
+                if info:
+                    oa_id, oa_type = info["id"], info["type"]
+            except Exception as e:
+                log(f"  ! OpenAlex lookup failed for {c['doi']}: {e}")
+        # OpenAlex types many reviews as plain "article", so also check the text.
+        if oa_id and (oa_type == "review" or REVIEW_RE.search(f"{c['title']} {c['abstract'] or ''}")):
+            seeds.append({**c, "openalex_id": oa_id})
+    log(f"\nCitation chaining from {len(seeds)} reviews rated ≥ {CHAIN_MIN_RELEVANCE}:")
+
+    linked = conn.execute(
+        """SELECT lower(p.doi) AS doi, p.openalex_id FROM claim_papers cp JOIN papers p ON p.id = cp.paper_id
+           WHERE cp.claim_id = %s""", (claim["id"],)).fetchall()
+    known = {r["doi"] for r in linked if r["doi"]} | {r["openalex_id"] for r in linked if r["openalex_id"]}
+    search = OPENALEX_CONTEXT_SEARCH if claim["lifting_context"] else None
+
+    gathered: dict[str, list[Paper]] = {"references": [], "cited_by": []}
+    for seed in seeds:
+        try:
+            refs = openalex_references(seed["openalex_id"])
+            cites = openalex_citing(seed["openalex_id"], search=search, limit=CHAIN_MAX_CITING)
+        except Exception as e:
+            log(f"  ! chaining failed for {seed['title'][:60]!r}: {e}")
+            continue
+        log(f"  {len(refs):>3} refs, {len(cites):>3} citers · [{seed['relevance']:.2f}] {seed['title'][:70]}")
+        gathered["references"] += refs
+        gathered["cited_by"] += cites
+
+    for via, raw in gathered.items():
+        new = [p for p in raw if p.doi not in known and p.openalex_id not in known]
+        papers = backfill_abstracts(dedupe(new), log)
+        n = link_papers(conn, claim["id"], run_id, papers, log, found_via=via)
+        log(f"  {via}: {len(raw)} records → {n} new papers linked")
+        known |= {p.doi for p, _ in papers if p.doi} | {p.openalex_id for p, _ in papers if p.openalex_id}
+
+
 def run_search(claim_id: str, per_query: int = 20, rerate: bool = False, fresh: bool = False,
-               log=print) -> None:
+               chain: bool = True, log=print) -> None:
     started = time.monotonic()
     llm = get_client()
     with connect() as conn:
@@ -313,6 +371,9 @@ def run_search(claim_id: str, per_query: int = 20, rerate: bool = False, fresh: 
             (claim_id,),
         )
         rate_links(conn, llm, claim, rerate, log)
+        if chain:
+            chain_citations(conn, claim, run_id, log)
+            rate_links(conn, llm, claim, log=log)
 
         n_linked = conn.execute("SELECT count(*) AS n FROM claim_papers WHERE claim_id = %s",
                                 (claim_id,)).fetchone()["n"]

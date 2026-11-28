@@ -29,7 +29,7 @@ def load_gold(claim_id: str) -> list[dict]:
 def ranked_links(conn, claim_id: str) -> list[dict]:
     # Same ordering as `liftlab top`; unrated papers go last.
     return conn.execute(
-        """SELECT p.id, lower(p.doi) AS doi, p.title, cp.relevance
+        """SELECT p.id, lower(p.doi) AS doi, p.title, cp.relevance, cp.found_via
            FROM claim_papers cp JOIN papers p ON p.id = cp.paper_id
            WHERE cp.claim_id = %s
            ORDER BY cp.relevance DESC NULLS LAST, p.year DESC NULLS LAST, p.id""",
@@ -105,7 +105,7 @@ def eval_search(claim_id: str, label: str | None = None) -> dict:
         r = {"doi": g["doi"], "label": g.get("label")}
         if g["doi"] in by_doi:
             rank, link = by_doi[g["doi"]]
-            r.update(found=True, rank=rank, title=link["title"],
+            r.update(found=True, rank=rank, title=link["title"], found_via=link["found_via"],
                      relevance=float(link["relevance"]) if link["relevance"] is not None else None)
             if link["relevance"] is not None:
                 tied = [i for i, l in enumerate(links, 1) if l["relevance"] == link["relevance"]]
@@ -158,7 +158,8 @@ def print_report(rep: dict) -> None:
             tie = r.get("tied_ranks")
             tie_note = f", tied with ranks {tie[0]}–{tie[1]}" if tie and tie[0] != tie[1] else ""
             score = f"{r['relevance']:.2f}" if r["relevance"] is not None else "unrated"
-            print(f"  ✓ rank {r['rank']:>3}  ({score}{tie_note})  {r['label']}")
+            via = f", via {r['found_via']}" if r.get("found_via") else ""
+            print(f"  ✓ rank {r['rank']:>3}  ({score}{tie_note}{via})  {r['label']}")
         else:
             where = "+".join(r["reachable_via"]) or "neither source"
             verdict = (f"MISSED: reachable via {where}" if r["reachable"]

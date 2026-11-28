@@ -16,6 +16,8 @@ def main() -> None:
     s.add_argument("--rerate", action="store_true", help="re-rate papers that already have a score")
     s.add_argument("--fresh", action="store_true",
                    help="first remove this claim's unreviewed links, so results reflect this run only")
+    s.add_argument("--no-chain", action="store_true",
+                   help="skip citation chaining from highly relevant reviews")
 
     t = sub.add_parser("top", help="show the highest-relevance papers for a claim")
     t.add_argument("claim_id")
@@ -44,7 +46,8 @@ def main() -> None:
         from liftlab.search import run_search
 
         claim_id = args.claim_id.upper()
-        run_search(claim_id, per_query=args.per_query, rerate=args.rerate, fresh=args.fresh)
+        run_search(claim_id, per_query=args.per_query, rerate=args.rerate, fresh=args.fresh,
+                   chain=not args.no_chain)
         print_top(claim_id, args.top)
     elif args.command == "top":
         print_top(args.claim_id.upper(), args.n)

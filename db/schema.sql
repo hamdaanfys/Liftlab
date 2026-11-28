@@ -80,3 +80,6 @@ CREATE TABLE IF NOT EXISTS claim_papers (
     PRIMARY KEY (claim_id, paper_id)
 );
 CREATE INDEX IF NOT EXISTS claim_papers_paper_idx ON claim_papers (paper_id);
+-- How the link was made: 'search' (a query hit), 'references' (cited by a seed review),
+-- or 'cited_by' (cites a seed review).
+ALTER TABLE claim_papers ADD COLUMN IF NOT EXISTS found_via text NOT NULL DEFAULT 'search';
