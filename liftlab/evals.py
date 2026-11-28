@@ -169,7 +169,7 @@ def print_report(rep: dict) -> None:
             if r["pubmed_pmid"]:
                 print(f"        - PubMed PMID {r['pubmed_pmid']}")
             if r["in_db_other_claim"]:
-                print("        - already in papers table (linked to another claim)")
+                print("        - in papers table, but not linked to this claim")
     n = rep["n_gold"]
     found = sum(r["found"] for r in rep["gold"])
     print()
