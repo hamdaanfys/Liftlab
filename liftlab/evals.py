@@ -80,7 +80,7 @@ def _git_state() -> dict:
         return {"commit": None, "dirty": None}
 
 
-def eval_search(claim_id: str) -> dict:
+def eval_search(claim_id: str, label: str | None = None) -> dict:
     gold = load_gold(claim_id)
     with connect() as conn:
         claim = conn.execute("SELECT id, statement FROM claims WHERE id = %s", (claim_id,)).fetchone()
@@ -88,7 +88,7 @@ def eval_search(claim_id: str) -> dict:
             raise SystemExit(f"No claim with id {claim_id!r}")
         links = ranked_links(conn, claim_id)
         last_run = conn.execute(
-            "SELECT id, queries, model, n_found, run_at FROM search_runs WHERE claim_id = %s "
+            "SELECT id, queries, model, per_query, n_found, duration_s, run_at FROM search_runs WHERE claim_id = %s "
             "ORDER BY run_at DESC LIMIT 1",
             (claim_id,),
         ).fetchone()
@@ -120,7 +120,12 @@ def eval_search(claim_id: str) -> dict:
         "claim": claim["statement"],
         "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "git": _git_state(),
-        "search_run": {**last_run, "run_at": last_run["run_at"].isoformat()} if last_run else None,
+        "label": label,
+        "search_run": {
+            **last_run,
+            "run_at": last_run["run_at"].isoformat(),
+            "duration_s": float(last_run["duration_s"]) if last_run["duration_s"] is not None else None,
+        } if last_run else None,
         "n_linked": len(links),
         "n_rated": sum(l["relevance"] is not None for l in links),
         "n_gold": n,
@@ -142,8 +147,9 @@ def print_report(rep: dict) -> None:
     print(f"Search eval: {rep['claim_id']}: {rep['claim']}")
     run = rep["search_run"]
     if run:
+        runtime = f" · took {run['duration_s'] / 60:.1f} min" if run.get("duration_s") else ""
         print(f"{rep['n_linked']} papers linked ({rep['n_rated']} rated) · last search {run['run_at'][:16]} "
-              f"· model {run['model']}")
+              f"· model {run['model']}{runtime}")
     print()
     for r in rep["gold"]:
         if r["found"]:
@@ -169,3 +175,19 @@ def print_report(rep: dict) -> None:
     for k in K_VALUES:
         print(f"  Recall@{k:<3} {round(rep[f'recall_at_{k}'] * n)}/{n}  ({rep[f'recall_at_{k}']:.0%})")
     print(f"\nSaved {rep['path']}")
+
+
+def print_history(claim_id: str) -> None:
+    rows = [json.loads(f.read_text()) for f in sorted(RESULTS_DIR.glob(f"search_{claim_id}_*.json"))]
+    if not rows:
+        raise SystemExit(f"No saved eval results for {claim_id}")
+    head = f"{'when (UTC)':<17} {'label':<22} {'commit':<8} {'recall':>6} {'@10':>5} {'@20':>5} {'cands':>6} {'runtime':>8}"
+    print(head)
+    print("-" * len(head))
+    for r in rows:
+        run = r.get("search_run") or {}
+        dur = run.get("duration_s")
+        commit = (r["git"]["commit"] or "?") + ("*" if r["git"]["dirty"] else "")
+        print(f"{r['timestamp'][:16].replace('T', ' '):<17} {(r.get('label') or ''):<22} {commit:<8} "
+              f"{r['recall']:>6.0%} {r['recall_at_10']:>5.0%} {r['recall_at_20']:>5.0%} {r['n_linked']:>6} "
+              f"{(f'{dur / 60:.1f} min' if dur else '—'):>8}")

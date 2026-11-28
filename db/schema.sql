@@ -41,9 +41,11 @@ CREATE TABLE IF NOT EXISTS search_runs (
     claim_id    text NOT NULL REFERENCES claims (id) ON DELETE CASCADE,
     queries     text[] NOT NULL,
     model       text,
-    n_found     int,
+    n_found     int,              -- candidate papers linked to the claim after the run
     run_at      timestamptz NOT NULL DEFAULT now()
 );
+ALTER TABLE search_runs ADD COLUMN IF NOT EXISTS per_query int;
+ALTER TABLE search_runs ADD COLUMN IF NOT EXISTS duration_s numeric;
 
 CREATE TABLE IF NOT EXISTS claim_papers (
     claim_id          text   NOT NULL REFERENCES claims (id) ON DELETE CASCADE,

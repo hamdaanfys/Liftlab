@@ -1,6 +1,8 @@
 """`liftlab search <claim>`: find candidate papers for a claim and screen them for relevance."""
 
 import re
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import psycopg
 
@@ -149,13 +151,74 @@ def rate_relevance(llm: LLMClient, claim: dict, paper: dict) -> tuple[float, str
 
 # ── command ─────────────────────────────────────────────────────────────────
 
-def run_search(claim_id: str, per_query: int = 10, rerate: bool = False, log=print) -> None:
+RATING_WORKERS = 4  # concurrent LLM requests; ~2x throughput on a local Ollama
+
+
+def link_papers(conn: psycopg.Connection, claim_id: str, run_id: int,
+                papers: list[tuple[Paper, set[str]]], log=print) -> int:
+    new_links = 0
+    for p, srcs in papers:
+        try:
+            with conn.transaction():
+                paper_id = save_paper(conn, p, srcs)
+                cur = conn.execute(
+                    """INSERT INTO claim_papers (claim_id, paper_id, search_run_id) VALUES (%s, %s, %s)
+                       ON CONFLICT DO NOTHING""",
+                    (claim_id, paper_id, run_id),
+                )
+                new_links += cur.rowcount
+        except psycopg.errors.UniqueViolation as e:
+            # Two existing rows hold this paper's DOI and PMID separately; skip rather than guess.
+            log(f"  ! skipped {p.title[:60]!r}: {e.diag.message_primary}")
+    conn.commit()
+    return new_links
+
+
+def rate_links(conn: psycopg.Connection, llm: LLMClient, claim: dict, rerate: bool = False, log=print) -> None:
+    to_rate = conn.execute(
+        f"""SELECT p.id, p.title, p.year, p.abstract FROM claim_papers cp
+            JOIN papers p ON p.id = cp.paper_id
+            WHERE cp.claim_id = %s {'' if rerate else 'AND cp.relevance IS NULL'}
+            ORDER BY p.id""",
+        (claim["id"],),
+    ).fetchall()
+    log(f"Rating relevance of {len(to_rate)} papers with {llm.model}…")
+    # LLM calls run in threads; all DB writes stay on this thread.
+    with ThreadPoolExecutor(RATING_WORKERS) as pool:
+        futures = {pool.submit(rate_relevance, llm, claim, paper): paper for paper in to_rate}
+        for i, fut in enumerate(as_completed(futures), 1):
+            paper = futures[fut]
+            try:
+                score, reason = fut.result()
+            except Exception as e:
+                log(f"  ! could not rate paper {paper['id']}: {e}")
+                continue
+            conn.execute(
+                """UPDATE claim_papers SET relevance = %s, relevance_reason = %s, model = %s
+                   WHERE claim_id = %s AND paper_id = %s""",
+                (score, reason, llm.model, claim["id"], paper["id"]),
+            )
+            conn.commit()
+            if i % 25 == 0 or i == len(to_rate):
+                log(f"  {i}/{len(to_rate)}")
+
+
+def run_search(claim_id: str, per_query: int = 10, rerate: bool = False, fresh: bool = False,
+               log=print) -> None:
+    started = time.monotonic()
     llm = get_client()
     with connect() as conn:
         claim = conn.execute("SELECT * FROM claims WHERE id = %s", (claim_id,)).fetchone()
         if not claim:
             raise SystemExit(f"No claim with id {claim_id!r}. Did you run `python -m liftlab seed`?")
         log(f"{claim['id']}: {claim['statement']}\n")
+
+        if fresh:
+            n = conn.execute(
+                "DELETE FROM claim_papers WHERE claim_id = %s AND review_status = 'pending'", (claim_id,)
+            ).rowcount
+            conn.commit()
+            log(f"--fresh: removed {n} unreviewed links\n")
 
         queries = generate_queries(llm, claim)
         log("Queries:")
@@ -175,52 +238,23 @@ def run_search(claim_id: str, per_query: int = 10, rerate: bool = False, log=pri
         log(f"\nFetched {len(raw)} records → {len(papers)} unique papers")
 
         run_id = conn.execute(
-            "INSERT INTO search_runs (claim_id, queries, model, n_found) VALUES (%s, %s, %s, %s) RETURNING id",
-            (claim_id, queries, llm.model, len(papers)),
+            "INSERT INTO search_runs (claim_id, queries, model, per_query) VALUES (%s, %s, %s, %s) RETURNING id",
+            (claim_id, queries, llm.model, per_query),
         ).fetchone()["id"]
-        new_links = 0
-        for p, srcs in papers:
-            try:
-                with conn.transaction():
-                    paper_id = save_paper(conn, p, srcs)
-                    cur = conn.execute(
-                        """INSERT INTO claim_papers (claim_id, paper_id, search_run_id) VALUES (%s, %s, %s)
-                           ON CONFLICT DO NOTHING""",
-                        (claim_id, paper_id, run_id),
-                    )
-                    new_links += cur.rowcount
-            except psycopg.errors.UniqueViolation as e:
-                # Two existing rows hold this paper's DOI and PMID separately; skip rather than guess.
-                log(f"  ! skipped {p.title[:60]!r}: {e.diag.message_primary}")
+        log(f"Linked {link_papers(conn, claim_id, run_id, papers, log)} new papers to {claim_id}\n")
         conn.execute(
             "UPDATE claims SET status = 'researching', updated_at = now() WHERE id = %s AND status = 'draft'",
             (claim_id,),
         )
-        conn.commit()
-        log(f"Linked {new_links} new papers to {claim_id}")
+        rate_links(conn, llm, claim, rerate, log)
 
-        to_rate = conn.execute(
-            f"""SELECT p.id, p.title, p.year, p.abstract FROM claim_papers cp
-                JOIN papers p ON p.id = cp.paper_id
-                WHERE cp.claim_id = %s {'' if rerate else 'AND cp.relevance IS NULL'}
-                ORDER BY p.id""",
-            (claim_id,),
-        ).fetchall()
-        log(f"\nRating relevance of {len(to_rate)} papers with {llm.model}…")
-        for i, paper in enumerate(to_rate, 1):
-            try:
-                score, reason = rate_relevance(llm, claim, paper)
-            except Exception as e:
-                log(f"  ! could not rate paper {paper['id']}: {e}")
-                continue
-            conn.execute(
-                """UPDATE claim_papers SET relevance = %s, relevance_reason = %s, model = %s
-                   WHERE claim_id = %s AND paper_id = %s""",
-                (score, reason, llm.model, claim_id, paper["id"]),
-            )
-            conn.commit()
-            if i % 10 == 0 or i == len(to_rate):
-                log(f"  {i}/{len(to_rate)}")
+        n_linked = conn.execute("SELECT count(*) AS n FROM claim_papers WHERE claim_id = %s",
+                                (claim_id,)).fetchone()["n"]
+        duration = time.monotonic() - started
+        conn.execute("UPDATE search_runs SET n_found = %s, duration_s = %s WHERE id = %s",
+                     (n_linked, round(duration, 1), run_id))
+        conn.commit()
+        log(f"\nDone in {duration / 60:.1f} min · {n_linked} candidate papers linked to {claim_id}")
 
 
 def top_papers(claim_id: str, limit: int = 10) -> list[dict]:

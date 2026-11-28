@@ -14,6 +14,8 @@ def main() -> None:
     s.add_argument("--per-query", type=int, default=10, help="results per query per source (default 10)")
     s.add_argument("--top", type=int, default=10, help="how many top papers to print (default 10)")
     s.add_argument("--rerate", action="store_true", help="re-rate papers that already have a score")
+    s.add_argument("--fresh", action="store_true",
+                   help="first remove this claim's unreviewed links, so results reflect this run only")
 
     t = sub.add_parser("top", help="show the highest-relevance papers for a claim")
     t.add_argument("claim_id")
@@ -23,6 +25,9 @@ def main() -> None:
     esub = e.add_subparsers(dest="eval_command", required=True)
     es = esub.add_parser("search", help="recall of a claim's linked papers vs. evals/gold_papers.yaml")
     es.add_argument("claim_id")
+    es.add_argument("--label", help="tag this run in the saved results, e.g. 'baseline'")
+    eh = esub.add_parser("history", help="table of saved search eval results for a claim")
+    eh.add_argument("claim_id")
 
     args = parser.parse_args()
 
@@ -39,14 +44,18 @@ def main() -> None:
         from liftlab.search import run_search
 
         claim_id = args.claim_id.upper()
-        run_search(claim_id, per_query=args.per_query, rerate=args.rerate)
+        run_search(claim_id, per_query=args.per_query, rerate=args.rerate, fresh=args.fresh)
         print_top(claim_id, args.top)
     elif args.command == "top":
         print_top(args.claim_id.upper(), args.n)
     elif args.command == "eval" and args.eval_command == "search":
         from liftlab.evals import eval_search, print_report
 
-        print_report(eval_search(args.claim_id.upper()))
+        print_report(eval_search(args.claim_id.upper(), label=args.label))
+    elif args.command == "eval" and args.eval_command == "history":
+        from liftlab.evals import print_history
+
+        print_history(args.claim_id.upper())
 
 
 def print_top(claim_id: str, n: int) -> None:
