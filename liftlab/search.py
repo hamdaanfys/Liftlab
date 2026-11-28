@@ -64,6 +64,24 @@ def add_term_twins(queries: list[str]) -> list[str]:
     return out
 
 
+RELEVANCE_SYSTEM = """You screen scientific papers for an evidence review.
+Score how useful a paper is as evidence about a specific claim, from 0 to 100.
+A paper that CONTRADICTS the claim is just as relevant as one that supports it.
+  90-100  directly tests the claim's exact question; meta-analyses/systematic reviews of it score highest
+  65-89   tests a closely related question; findings clearly bear on the claim
+  35-64   indirectly related (adjacent population, outcome, or intervention)
+  10-34   same general topic, but says little about the claim
+  0-9     unrelated
+Use the full range and any integer, not just round numbers. First write a one-line reason
+(max ~25 words) naming what the paper studied, then give the score."""
+
+RELEVANCE_SCHEMA = {
+    "type": "object",
+    "properties": {"reason": {"type": "string"}, "score": {"type": "integer"}},
+    "required": ["reason", "score"],
+}
+
+
 def generate_queries(llm: LLMClient, claim: dict, log=print) -> list[str]:
     system = QUERY_SYSTEM.format(context=LIFTING_CONTEXT if claim["lifting_context"] else "")
     prompt = f"Claim: {claim['statement']}\n"
