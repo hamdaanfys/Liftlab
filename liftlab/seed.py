@@ -1,3 +1,4 @@
+import json
 import tomllib
 from pathlib import Path
 
@@ -14,9 +15,10 @@ def seed_claims(path: Path = CLAIMS_PATH) -> int:
             # Text fields follow the file; status and pipeline output are owned by the DB.
             conn.execute(
                 """
-                INSERT INTO claims (id, category, statement, reasoning, initial_read, initial_note, lifting_context)
+                INSERT INTO claims (id, category, statement, reasoning, initial_read, initial_note, lifting_context,
+                                    criteria)
                 VALUES (%(id)s, %(category)s, %(statement)s, %(reasoning)s, %(read)s, %(note)s,
-                        %(lifting_context)s)
+                        %(lifting_context)s, %(criteria)s)
                 ON CONFLICT (id) DO UPDATE SET
                     category     = EXCLUDED.category,
                     statement    = EXCLUDED.statement,
@@ -24,6 +26,7 @@ def seed_claims(path: Path = CLAIMS_PATH) -> int:
                     initial_read = EXCLUDED.initial_read,
                     initial_note = EXCLUDED.initial_note,
                     lifting_context = EXCLUDED.lifting_context,
+                    criteria     = EXCLUDED.criteria,
                     updated_at   = now()
                 """,
                 {
@@ -35,6 +38,7 @@ def seed_claims(path: Path = CLAIMS_PATH) -> int:
                     "note": c.get("note"),
                     # Training claims are about lifting by definition; others opt in.
                     "lifting_context": c.get("lifting_context", c["id"].startswith("T")),
+                    "criteria": json.dumps(c["criteria"]) if c.get("criteria") else None,
                 },
             )
     return len(claims)

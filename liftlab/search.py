@@ -1,5 +1,6 @@
 """`liftlab search <claim>`: find candidate papers for a claim and screen them for relevance."""
 
+import json
 import re
 import resource
 import sys
@@ -99,6 +100,86 @@ def generate_queries(llm: LLMClient, claim: dict, log=print) -> list[str]:
     if len(out) < 3:
         raise RuntimeError(f"LLM returned too few queries: {queries!r}")
     return out
+
+
+# ── criteria + structured judgment ───────────────────────────────────────────
+
+CRITERIA_SYSTEM = """You plan an evidence review in exercise science and nutrition.
+List the 2-4 conditions a study must meet to be direct evidence on the claim. Each is a
+yes/no question about what the study does (population/intervention, exposure, outcome),
+with 5-12 short keywords or word prefixes that would appear in such a study's title."""
+
+CRITERIA_SCHEMA = {
+    "type": "object",
+    "properties": {"criteria": {
+        "type": "array", "minItems": 2, "maxItems": 4,
+        "items": {"type": "object",
+                  "properties": {"name": {"type": "string"}, "question": {"type": "string"},
+                                 "terms": {"type": "array", "items": {"type": "string"}}},
+                  "required": ["name", "question", "terms"]},
+    }},
+    "required": ["criteria"],
+}
+
+JUDGE_SYSTEM = """You screen scientific papers for an evidence review. Answer from the title and
+abstract only. Answer yes to a question only if the paper itself does it; a review or
+meta-analysis counts if the studies it synthesizes do. When the abstract doesn't say, answer no.
+Study type: meta_analysis (incl. systematic reviews with meta-analysis), rct (randomized or
+controlled trial, incl. crossover), review (narrative or systematic review without meta-analysis),
+other (observational, cross-sectional, commentary, protocol, ...).
+First write a one-line reason (max ~25 words) naming what the paper studied."""
+
+STUDY_TYPES = ["meta_analysis", "rct", "review", "other"]
+
+
+def claim_criteria(llm: LLMClient, claim: dict, log=print) -> list[dict]:
+    if claim.get("criteria"):
+        return claim["criteria"]
+    prompt = f"Claim: {claim['statement']}\n"
+    if claim.get("initial_note"):
+        prompt += f"Background (a first-pass take, may be wrong): {claim['initial_note']}\n"
+    criteria = complete_json(llm, prompt, CRITERIA_SCHEMA, system=CRITERIA_SYSTEM)["criteria"]
+    for c in criteria:
+        c["name"] = re.sub(r"\W+", "_", c["name"].lower()).strip("_") or "criterion"
+    log("Drafted criteria (add `criteria` to data/claims.toml to fix them):")
+    for c in criteria:
+        log(f"  ? {c['question']}")
+    return criteria
+
+
+def judge_schema(criteria: list[dict]) -> dict:
+    return {
+        "type": "object",
+        "properties": {
+            "reason": {"type": "string"},
+            **{c["name"]: {"type": "boolean"} for c in criteria},
+            "study_type": {"type": "string", "enum": STUDY_TYPES},
+        },
+        "required": ["reason", *(c["name"] for c in criteria), "study_type"],
+    }
+
+
+def judge_paper(llm: LLMClient, claim: dict, criteria: list[dict], paper: dict) -> dict:
+    """{'met': {criterion: bool}, 'study_type': str, 'reason': str}"""
+    abstract = (paper["abstract"] or "(no abstract available; judge from the title)")[:4000]
+    questions = "\n".join(f"- {c['name']}: {c['question']}" for c in criteria)
+    prompt = (
+        f"Claim under review: {claim['statement']}\n\n"
+        f"Questions (answer each true/false):\n{questions}\n\n"
+        f"Paper title: {paper['title']}\n"
+        f"Year: {paper['year'] or 'unknown'}\n"
+        f"Abstract: {abstract}"
+    )
+    out = complete_json(llm, prompt, judge_schema(criteria), system=JUDGE_SYSTEM)
+    study_type = out.get("study_type") if out.get("study_type") in STUDY_TYPES else "other"
+    return {"met": {c["name"]: bool(out.get(c["name"])) for c in criteria},
+            "study_type": study_type, "reason": out["reason"].strip()}
+
+
+def title_matches(criteria: list[dict], title: str) -> int:
+    """How many criteria have at least one keyword in the title."""
+    t = title.lower()
+    return sum(any(re.search(rf"\b{re.escape(term.lower())}", t) for term in c["terms"]) for c in criteria)
 
 
 # ── dedupe ──────────────────────────────────────────────────────────────────
@@ -273,16 +354,19 @@ def rate_links(conn: psycopg.Connection, llm: LLMClient, claim: dict, rerate: bo
 
 
 CHAIN_MIN_RELEVANCE = 0.8
-CHAIN_MAX_CITING = 50  # per seed; references are taken in full (up to 300)
+CHAIN_PER_SEED = 50    # chained papers kept per seed, after the title pre-filter
+CHAIN_MAX_CITING = 200  # citing papers fetched per seed before filtering
 REVIEW_RE = re.compile(r"meta-?analy|systematic(ally)? review|umbrella review|\breview\b|position stand", re.I)
 OPENALEX_CONTEXT_SEARCH = ('"resistance training" OR "resistance trained" OR hypertrophy OR "lean mass" '
                            'OR "strength training"')
 
 
-def chain_citations(conn: psycopg.Connection, claim: dict, run_id: int, log=print) -> None:
-    """Add the references and citers of every highly relevant review found by the search."""
+def chain_citations(conn: psycopg.Connection, llm: LLMClient, claim: dict, criteria: list[dict],
+                    run_id: int, log=print) -> None:
+    """Add references and citers of highly relevant reviews that pass every criterion."""
     candidates = conn.execute(
-        """SELECT p.id, p.doi, p.openalex_id, p.title, p.abstract, cp.relevance
+        """SELECT p.id, p.doi, p.openalex_id, p.title, p.year, p.abstract, cp.relevance,
+                  cp.criteria_met, cp.study_type
            FROM claim_papers cp JOIN papers p ON p.id = cp.paper_id
            WHERE cp.claim_id = %s AND cp.found_via = 'search' AND cp.relevance >= %s
            ORDER BY cp.relevance DESC""",
@@ -290,18 +374,32 @@ def chain_citations(conn: psycopg.Connection, claim: dict, run_id: int, log=prin
     ).fetchall()
     seeds = []
     for c in candidates:
-        oa_id, oa_type = c["openalex_id"], None
+        if c["criteria_met"] is None:  # not judged yet: run the structured check now
+            try:
+                j = judge_paper(llm, claim, criteria, c)
+            except Exception as e:
+                log(f"  ! could not judge seed candidate {c['id']}: {e}")
+                continue
+            c["criteria_met"], c["study_type"] = j["met"], j["study_type"]
+            conn.execute("UPDATE claim_papers SET criteria_met = %s, study_type = %s "
+                         "WHERE claim_id = %s AND paper_id = %s",
+                         (json.dumps(j["met"]), j["study_type"], claim["id"], c["id"]))
+        is_review = c["study_type"] in ("meta_analysis", "review") or REVIEW_RE.search(
+            f"{c['title']} {c['abstract'] or ''}")
+        if not (is_review and all(c["criteria_met"].get(k["name"]) for k in criteria)):
+            continue
+        oa_id = c["openalex_id"]
         if c["doi"]:
             try:
                 info = lookup_openalex_doi(c["doi"])
-                if info:
-                    oa_id, oa_type = info["id"], info["type"]
+                oa_id = info["id"] if info else oa_id
             except Exception as e:
                 log(f"  ! OpenAlex lookup failed for {c['doi']}: {e}")
-        # OpenAlex types many reviews as plain "article", so also check the text.
-        if oa_id and (oa_type == "review" or REVIEW_RE.search(f"{c['title']} {c['abstract'] or ''}")):
+        if oa_id:
             seeds.append({**c, "openalex_id": oa_id})
-    log(f"\nCitation chaining from {len(seeds)} reviews rated ≥ {CHAIN_MIN_RELEVANCE}:")
+    conn.commit()
+    log(f"\nCitation chaining from {len(seeds)} of {len(candidates)} candidates "
+        f"(reviews rated ≥ {CHAIN_MIN_RELEVANCE} meeting all {len(criteria)} criteria):")
 
     linked = conn.execute(
         """SELECT lower(p.doi) AS doi, p.openalex_id FROM claim_papers cp JOIN papers p ON p.id = cp.paper_id
@@ -309,24 +407,37 @@ def chain_citations(conn: psycopg.Connection, claim: dict, run_id: int, log=prin
     known = {r["doi"] for r in linked if r["doi"]} | {r["openalex_id"] for r in linked if r["openalex_id"]}
     search = OPENALEX_CONTEXT_SEARCH if claim["lifting_context"] else None
 
-    gathered: dict[str, list[Paper]] = {"references": [], "cited_by": []}
     for seed in seeds:
         try:
-            refs = openalex_references(seed["openalex_id"])
-            cites = openalex_citing(seed["openalex_id"], search=search, limit=CHAIN_MAX_CITING)
+            pool = [(p, "references") for p in openalex_references(seed["openalex_id"])]
+            pool += [(p, "cited_by") for p in openalex_citing(seed["openalex_id"], search=search,
+                                                              limit=CHAIN_MAX_CITING)]
         except Exception as e:
             log(f"  ! chaining failed for {seed['title'][:60]!r}: {e}")
             continue
-        log(f"  {len(refs):>3} refs, {len(cites):>3} citers · [{seed['relevance']:.2f}] {seed['title'][:70]}")
-        gathered["references"] += refs
-        gathered["cited_by"] += cites
-
-    for via, raw in gathered.items():
-        new = [p for p in raw if p.doi not in known and p.openalex_id not in known]
-        papers = backfill_abstracts(dedupe(new), log)
-        n = link_papers(conn, claim["id"], run_id, papers, log, found_via=via)
-        log(f"  {via}: {len(raw)} records → {n} new papers linked")
-        known |= {p.doi for p, _ in papers if p.doi} | {p.openalex_id for p, _ in papers if p.openalex_id}
+        scored = []
+        for p, via in pool:
+            if p.doi in known or p.openalex_id in known:
+                continue
+            hits = title_matches(criteria, p.title)
+            if hits:
+                scored.append((hits, p.cited_by_count or 0, p, via))
+        scored.sort(key=lambda x: (x[0], x[1]), reverse=True)
+        kept, seen = [], set()
+        for _, _, p, via in scored:
+            key = p.doi or p.openalex_id
+            if key not in seen:
+                seen.add(key)
+                kept.append((p, via))
+            if len(kept) == CHAIN_PER_SEED:
+                break
+        added = 0
+        for via in ("references", "cited_by"):
+            papers = backfill_abstracts(dedupe([p for p, v in kept if v == via]), log=lambda *_: None)
+            added += link_papers(conn, claim["id"], run_id, papers, log, found_via=via)
+            known |= {p.doi for p, _ in papers if p.doi} | {p.openalex_id for p, _ in papers if p.openalex_id}
+        log(f"  {len(pool):>3} cited/citing → {len(scored):>3} pass title filter → {added:>2} added · "
+            f"{seed['title'][:60]}")
 
 
 def run_search(claim_id: str, per_query: int = 10, rerate: bool = False, fresh: bool = False,
@@ -373,9 +484,11 @@ def run_search(claim_id: str, per_query: int = 10, rerate: bool = False, fresh: 
             "UPDATE claims SET status = 'researching', updated_at = now() WHERE id = %s AND status = 'draft'",
             (claim_id,),
         )
+        criteria = claim_criteria(llm, claim, log)
+        conn.execute("UPDATE search_runs SET criteria = %s WHERE id = %s", (json.dumps(criteria), run_id))
         rate_links(conn, llm, claim, rerate, log)
         if chain:
-            chain_citations(conn, claim, run_id, log)
+            chain_citations(conn, llm, claim, criteria, run_id, log)
             rate_links(conn, llm, claim, log=log)
 
         n_linked = conn.execute("SELECT count(*) AS n FROM claim_papers WHERE claim_id = %s",

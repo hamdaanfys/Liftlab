@@ -5,6 +5,9 @@
 # reasoning: why *I* believe the claim — fill in over time.
 # lifting_context: keep searches within resistance-training research
 #   (default true for T claims, false otherwise).
+# criteria: what a study must do to be direct evidence on the claim. Each has a yes/no
+#   question for the LLM and title keywords for cheap pre-filtering (case-insensitive
+#   prefixes, so "calori" matches caloric/calorie). Without them, search drafts its own.
 
 # ── Training ────────────────────────────────────────────────────────────────
 
@@ -199,6 +202,25 @@ lifting_context = true
 statement = "You don’t need a bulk to build muscle"
 read = "mixed"
 note = "Building muscle while losing fat (recomp) works, especially for newer lifters or at higher body fat. But meta-analyses show a calorie deficit reduces muscle gain, so “eating doesn’t affect muscle built” is too strong. A great flagship entry."
+
+[[claims.criteria]]
+name = "resistance_training"
+question = "Does it study resistance training (or resistance-trained people)?"
+terms = ["resistance train", "resistance-train", "resistance exercise", "strength train", "weight train",
+         "trained individuals", "trained men", "trained women", "lifters", "bodybuilder", "powerlift"]
+
+[[claims.criteria]]
+name = "energy_intake"
+question = "Does it manipulate or measure energy intake (an energy deficit, maintenance, or surplus)?"
+terms = ["energy defic", "energy surplus", "energy balance", "energy intake", "energy restrict",
+         "energy availab", "calori", "hypocalori", "hypercalori", "weight loss", "fat loss",
+         "recomposition", "bulking", "dieting", "overfeeding"]
+
+[[claims.criteria]]
+name = "muscle_mass"
+question = "Does it measure muscle mass or lean mass (e.g. lean/fat-free mass, muscle thickness, CSA)?"
+terms = ["muscle mass", "lean mass", "lean body mass", "fat-free mass", "hypertroph", "muscle thickness",
+         "cross-sectional area", "body composition", "build muscle", "muscle gain", "muscle growth"]
 
 # ── Supplements ─────────────────────────────────────────────────────────────
 

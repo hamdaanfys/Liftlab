@@ -20,6 +20,8 @@ CREATE TABLE IF NOT EXISTS claims (
 
 -- Searches for these claims must stay within resistance-training research.
 ALTER TABLE claims ADD COLUMN IF NOT EXISTS lifting_context boolean NOT NULL DEFAULT false;
+-- What a study must do to be direct evidence: [{name, question, terms[]}] (see data/claims.toml).
+ALTER TABLE claims ADD COLUMN IF NOT EXISTS criteria jsonb;
 
 CREATE TABLE IF NOT EXISTS papers (
     id           bigserial PRIMARY KEY,
@@ -49,7 +51,8 @@ CREATE TABLE IF NOT EXISTS search_runs (
 );
 ALTER TABLE search_runs ADD COLUMN IF NOT EXISTS per_query int;
 ALTER TABLE search_runs ADD COLUMN IF NOT EXISTS duration_s numeric;
-ALTER TABLE search_runs ADD COLUMN IF NOT EXISTS peak_rss_mb numeric;  -- this process only, not Ollama
+ALTER TABLE search_runs ADD COLUMN IF NOT EXISTS peak_rss_mb numeric;
+ALTER TABLE search_runs ADD COLUMN IF NOT EXISTS criteria jsonb;  -- criteria used (claim's or LLM-drafted)  -- this process only, not Ollama
 
 CREATE TABLE IF NOT EXISTS claim_papers (
     claim_id          text   NOT NULL REFERENCES claims (id) ON DELETE CASCADE,
@@ -84,3 +87,7 @@ CREATE INDEX IF NOT EXISTS claim_papers_paper_idx ON claim_papers (paper_id);
 -- How the link was made: 'search' (a query hit), 'references' (cited by a seed review),
 -- or 'cited_by' (cites a seed review).
 ALTER TABLE claim_papers ADD COLUMN IF NOT EXISTS found_via text NOT NULL DEFAULT 'search';
+-- Structured judgment: {criterion name: bool} and the study type the LLM read from the abstract.
+ALTER TABLE claim_papers ADD COLUMN IF NOT EXISTS criteria_met jsonb;
+ALTER TABLE claim_papers ADD COLUMN IF NOT EXISTS study_type text
+    CHECK (study_type IN ('meta_analysis', 'rct', 'review', 'other'));

@@ -25,6 +25,7 @@ class Paper:
     journal: str | None = None
     authors: list[str] = field(default_factory=list)
     url: str | None = None
+    cited_by_count: int | None = None
 
 
 def normalize_doi(doi: str | None) -> str | None:
@@ -68,7 +69,7 @@ def _abstract_from_inverted_index(index: dict | None) -> str | None:
 
 
 OPENALEX_SELECT = ("id,doi,display_name,publication_year,abstract_inverted_index,"
-                   "primary_location,authorships,ids,type")
+                   "primary_location,authorships,ids,type,cited_by_count")
 
 
 def _openalex_params(**params) -> dict:
@@ -95,6 +96,7 @@ def _parse_openalex_work(w: dict) -> Paper | None:
         journal=source.get("display_name"),
         authors=[a["author"]["display_name"] for a in w.get("authorships") or [] if a.get("author")],
         url=w.get("doi") or w["id"],
+        cited_by_count=w.get("cited_by_count"),
     )
 
 
