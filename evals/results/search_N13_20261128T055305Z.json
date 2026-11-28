@@ -1,0 +1,110 @@
+{
+  "eval": "search",
+  "claim_id": "N13",
+  "claim": "You don’t need a bulk to build muscle",
+  "timestamp": "2026-11-28T05:53:05+00:00",
+  "git": {
+    "commit": "b316581",
+    "dirty": false
+  },
+  "label": "baseline",
+  "search_run": {
+    "id": 3,
+    "queries": [
+      "muscle gain calorie deficit",
+      "hypertrophy energy balance",
+      "recomposition muscle building",
+      "body fat percentage muscle growth",
+      "caloric surplus muscle gain meta-analysis"
+    ],
+    "model": "qwen2.5:7b",
+    "per_query": 10,
+    "n_found": 67,
+    "duration_s": 358.1,
+    "run_at": "2026-11-28T05:47:15.274354+00:00"
+  },
+  "n_linked": 67,
+  "n_rated": 67,
+  "n_gold": 5,
+  "recall": 0.6,
+  "recall_at_10": 0.6,
+  "recall_at_20": 0.6,
+  "n_missed_reachable": 2,
+  "gold": [
+    {
+      "doi": "10.1111/sms.14075",
+      "label": "Murphy & Koehler 2022, meta-analysis",
+      "found": true,
+      "rank": 2,
+      "title": "Energy deficiency impairs resistance training gains in lean mass but not strength: A meta‐analysis and meta‐regression",
+      "relevance": 0.87,
+      "tied_ranks": [
+        1,
+        3
+      ]
+    },
+    {
+      "doi": "10.1186/s40798-023-00651-y",
+      "label": "Helms et al. 2023, RCT, trained lifters",
+      "found": false,
+      "in_db_other_claim": false,
+      "openalex": {
+        "id": "W4388230775",
+        "title": "Effect of Small and Large Energy Surpluses on Strength, Muscle, and Skinfold Thickness in Resistance-Trained Individuals: A Parallel Groups Design",
+        "type": "article",
+        "has_abstract": true
+      },
+      "pubmed_pmid": "37914977",
+      "reachable_via": [
+        "openalex",
+        "pubmed"
+      ],
+      "reachable": true,
+      "notes": []
+    },
+    {
+      "doi": "10.1519/ssc.0000000000000584",
+      "label": "Barakat et al. 2020, narrative review",
+      "found": true,
+      "rank": 8,
+      "title": "Body Recomposition: Can Trained Individuals Build Muscle and Lose Fat at the Same Time?",
+      "relevance": 0.85,
+      "tied_ranks": [
+        4,
+        10
+      ]
+    },
+    {
+      "doi": "10.3945/ajcn.115.119339",
+      "label": "Longland et al. 2016, RCT",
+      "found": false,
+      "in_db_other_claim": false,
+      "openalex": {
+        "id": "W2259417356",
+        "title": "Higher compared with lower dietary protein during an energy deficit combined with intense exercise promotes greater lean mass gain and fat mass loss: a randomized trial",
+        "type": "article",
+        "has_abstract": false
+      },
+      "pubmed_pmid": "26817506",
+      "reachable_via": [
+        "pubmed"
+      ],
+      "reachable": true,
+      "notes": [
+        "OpenAlex has no abstract (excluded by has_abstract filter)"
+      ]
+    },
+    {
+      "doi": "10.3389/fnut.2019.00131",
+      "label": "Slater et al. 2019, review (\"Is an Energy Surplus Required to Maximize Skeletal Muscle Hypertrophy...\")",
+      "found": true,
+      "rank": 9,
+      "title": "Is an Energy Surplus Required to Maximize Skeletal Muscle Hypertrophy Associated With Resistance Training",
+      "relevance": 0.85,
+      "tied_ranks": [
+        4,
+        10
+      ]
+    }
+  ]
+}
