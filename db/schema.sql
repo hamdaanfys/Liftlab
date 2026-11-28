@@ -49,6 +49,7 @@ CREATE TABLE IF NOT EXISTS search_runs (
 );
 ALTER TABLE search_runs ADD COLUMN IF NOT EXISTS per_query int;
 ALTER TABLE search_runs ADD COLUMN IF NOT EXISTS duration_s numeric;
+ALTER TABLE search_runs ADD COLUMN IF NOT EXISTS peak_rss_mb numeric;  -- this process only, not Ollama
 
 CREATE TABLE IF NOT EXISTS claim_papers (
     claim_id          text   NOT NULL REFERENCES claims (id) ON DELETE CASCADE,

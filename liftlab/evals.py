@@ -90,7 +90,7 @@ def eval_search(claim_id: str, label: str | None = None) -> dict:
             raise SystemExit(f"No claim with id {claim_id!r}")
         links = ranked_links(conn, claim_id)
         last_run = conn.execute(
-            "SELECT id, queries, model, per_query, n_found, duration_s, run_at FROM search_runs WHERE claim_id = %s "
+            "SELECT id, queries, model, per_query, n_found, duration_s, peak_rss_mb, run_at FROM search_runs WHERE claim_id = %s "
             "ORDER BY run_at DESC LIMIT 1",
             (claim_id,),
         ).fetchone()
@@ -127,12 +127,15 @@ def eval_search(claim_id: str, label: str | None = None) -> dict:
             **last_run,
             "run_at": last_run["run_at"].isoformat(),
             "duration_s": float(last_run["duration_s"]) if last_run["duration_s"] is not None else None,
+            "peak_rss_mb": float(last_run["peak_rss_mb"]) if last_run["peak_rss_mb"] is not None else None,
         } if last_run else None,
         "n_linked": len(links),
         "n_rated": sum(l["relevance"] is not None for l in links),
         "n_gold": n,
         "recall": len(found) / n,
         **{f"recall_at_{k}": sum(r["rank"] <= k for r in found) / n for k in K_VALUES},
+        # Mean rank over the gold papers that were found (read together with recall).
+        "mean_rank": round(sum(r["rank"] for r in found) / len(found), 1) if found else None,
         "n_missed_reachable": sum(not r["found"] and r["reachable"] for r in results),
         "gold": results,
     }
@@ -177,6 +180,8 @@ def print_report(rep: dict) -> None:
     print(f"  Recall     {found}/{n}  ({rep['recall']:.0%})")
     for k in K_VALUES:
         print(f"  Recall@{k:<3} {round(rep[f'recall_at_{k}'] * n)}/{n}  ({rep[f'recall_at_{k}']:.0%})")
+    if rep["mean_rank"] is not None:
+        print(f"  Mean rank  {rep['mean_rank']}  (of the {found} found)")
     print(f"\nSaved {rep['path']}")
 
 
@@ -184,13 +189,19 @@ def print_history(claim_id: str) -> None:
     rows = [json.loads(f.read_text()) for f in sorted(RESULTS_DIR.glob(f"search_{claim_id}_*.json"))]
     if not rows:
         raise SystemExit(f"No saved eval results for {claim_id}")
-    head = f"{'when (UTC)':<17} {'label':<22} {'commit':<8} {'recall':>6} {'@10':>5} {'@20':>5} {'cands':>6} {'runtime':>8}"
+    head = (f"{'when (UTC)':<17} {'label':<26} {'commit':<8} {'recall':>6} {'@10':>5} {'@20':>5} "
+            f"{'mean rk':>7} {'cands':>6} {'judged':>6} {'runtime':>8}")
     print(head)
     print("-" * len(head))
     for r in rows:
         run = r.get("search_run") or {}
         dur = run.get("duration_s")
         commit = (r["git"]["commit"] or "?") + ("*" if r["git"]["dirty"] else "")
-        print(f"{r['timestamp'][:16].replace('T', ' '):<17} {(r.get('label') or ''):<22} {commit:<8} "
-              f"{r['recall']:>6.0%} {r['recall_at_10']:>5.0%} {r['recall_at_20']:>5.0%} {r['n_linked']:>6} "
+        mean_rank = r.get("mean_rank")
+        if mean_rank is None and r["gold"]:  # results saved before mean_rank existed
+            ranks = [g["rank"] for g in r["gold"] if g["found"]]
+            mean_rank = round(sum(ranks) / len(ranks), 1) if ranks else None
+        print(f"{r['timestamp'][:16].replace('T', ' '):<17} {(r.get('label') or ''):<26} {commit:<8} "
+              f"{r['recall']:>6.0%} {r['recall_at_10']:>5.0%} {r['recall_at_20']:>5.0%} "
+              f"{(mean_rank if mean_rank is not None else '—'):>7} {r['n_linked']:>6} {r['n_rated']:>6} "
               f"{(f'{dur / 60:.1f} min' if dur else '—'):>8}")

@@ -1,6 +1,8 @@
 """`liftlab search <claim>`: find candidate papers for a claim and screen them for relevance."""
 
 import re
+import resource
+import sys
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
@@ -378,8 +380,10 @@ def run_search(claim_id: str, per_query: int = 20, rerate: bool = False, fresh: 
         n_linked = conn.execute("SELECT count(*) AS n FROM claim_papers WHERE claim_id = %s",
                                 (claim_id,)).fetchone()["n"]
         duration = time.monotonic() - started
-        conn.execute("UPDATE search_runs SET n_found = %s, duration_s = %s WHERE id = %s",
-                     (n_linked, round(duration, 1), run_id))
+        rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss  # bytes on macOS, KiB on Linux
+        peak_mb = rss / 2**20 if sys.platform == "darwin" else rss / 2**10
+        conn.execute("UPDATE search_runs SET n_found = %s, duration_s = %s, peak_rss_mb = %s WHERE id = %s",
+                     (n_linked, round(duration, 1), round(peak_mb), run_id))
         conn.commit()
         log(f"\nDone in {duration / 60:.1f} min · {n_linked} candidate papers linked to {claim_id}")
 
