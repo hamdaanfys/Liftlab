@@ -59,7 +59,8 @@ def search_openalex(query: str, limit: int = 10) -> list[Paper]:
     params = {
         "search": query,
         "per-page": limit,
-        "filter": "has_abstract:true,type:article|review",
+        # No has_abstract filter: missing abstracts are backfilled from PubMed after dedupe.
+        "filter": "type:article|review",
         "select": "id,doi,display_name,publication_year,abstract_inverted_index,"
         "primary_location,authorships,ids",
     }
@@ -170,15 +171,30 @@ def _parse_pubmed_article(article: ET.Element) -> Paper | None:
     )
 
 
+def fetch_pubmed(pmids: list[str]) -> list[Paper]:
+    papers = []
+    for i in range(0, len(pmids), 200):
+        xml = _ncbi_get("efetch.fcgi", {"db": "pubmed", "id": ",".join(pmids[i:i + 200]), "retmode": "xml"}).text
+        papers += [p for a in ET.fromstring(xml).findall("PubmedArticle") if (p := _parse_pubmed_article(a))]
+    return papers
+
+
 def search_pubmed(query: str, limit: int = 10) -> list[Paper]:
     ids = _ncbi_get("esearch.fcgi", {
         "db": "pubmed", "term": query, "retmax": limit, "sort": "relevance", "retmode": "json",
     }).json()["esearchresult"]["idlist"]
-    if not ids:
-        return []
-    xml = _ncbi_get("efetch.fcgi", {"db": "pubmed", "id": ",".join(ids), "retmode": "xml"}).text
-    root = ET.fromstring(xml)
-    return [p for a in root.findall("PubmedArticle") if (p := _parse_pubmed_article(a))]
+    return fetch_pubmed(ids) if ids else []
+
+
+def pubmed_ids_for_dois(dois: list[str], batch: int = 40) -> list[str]:
+    """PMIDs for whichever of these DOIs PubMed indexes (one esearch per batch)."""
+    pmids: list[str] = []
+    for i in range(0, len(dois), batch):
+        term = " OR ".join(f"{d}[doi]" for d in dois[i:i + batch])
+        pmids += _ncbi_get("esearch.fcgi", {
+            "db": "pubmed", "term": term, "retmax": batch * 2, "retmode": "json",
+        }).json()["esearchresult"]["idlist"]
+    return pmids
 
 
 SOURCES = {"openalex": search_openalex, "pubmed": search_pubmed}

@@ -8,7 +8,7 @@ import psycopg
 
 from liftlab.db import connect
 from liftlab.llm import LLMClient, complete_json, get_client
-from liftlab.sources import SOURCES, Paper
+from liftlab.sources import SOURCES, Paper, fetch_pubmed, pubmed_ids_for_dois
 
 QUERY_SYSTEM = """You are a research librarian for exercise science and nutrition.
 You write search queries for PubMed and OpenAlex that find the strongest studies on a claim.
@@ -93,6 +93,31 @@ def dedupe(papers: list[Paper]) -> list[tuple[Paper, set[str]]]:
             if k:
                 index[k] = hit
     return merged
+
+
+def backfill_abstracts(papers: list[tuple[Paper, set[str]]], log=print) -> list[tuple[Paper, set[str]]]:
+    """Fill missing abstracts from PubMed (by PMID, else DOI); drop papers with no abstract anywhere."""
+    missing = [p for p, _ in papers if not p.abstract]
+    if not missing:
+        return papers
+    pmids = {p.pmid for p in missing if p.pmid}
+    try:
+        pmids |= set(pubmed_ids_for_dois([p.doi for p in missing if p.doi and not p.pmid]))
+        found = fetch_pubmed(sorted(pmids)) if pmids else []
+    except Exception as e:
+        log(f"  ! PubMed abstract backfill failed: {e}")
+        found = []
+    by_pmid = {f.pmid: f for f in found if f.abstract}
+    by_doi = {f.doi: f for f in found if f.abstract and f.doi}
+    filled = 0
+    for p in missing:
+        match = by_pmid.get(p.pmid) or by_doi.get(p.doi)
+        if match:
+            p.abstract, p.pmid = match.abstract, p.pmid or match.pmid
+            filled += 1
+    kept = [(p, srcs) for p, srcs in papers if p.abstract]
+    log(f"  {len(missing)} without abstract: {filled} backfilled from PubMed, {len(papers) - len(kept)} dropped")
+    return kept
 
 
 # ── persistence ─────────────────────────────────────────────────────────────
@@ -236,6 +261,7 @@ def run_search(claim_id: str, per_query: int = 10, rerate: bool = False, fresh: 
                 raw.extend(hits)
         papers = dedupe(raw)
         log(f"\nFetched {len(raw)} records → {len(papers)} unique papers")
+        papers = backfill_abstracts(papers, log)
 
         run_id = conn.execute(
             "INSERT INTO search_runs (claim_id, queries, model, per_query) VALUES (%s, %s, %s, %s) RETURNING id",

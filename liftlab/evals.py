@@ -54,14 +54,16 @@ def check_reachability(doi: str) -> dict:
     if oa is None:
         reasons.append("not in OpenAlex" if "openalex_error" not in out else "OpenAlex lookup failed")
     else:
-        if not oa["has_abstract"]:
-            reasons.append("OpenAlex has no abstract (excluded by has_abstract filter)")
+        if not oa["has_abstract"] and out["pubmed_pmid"] is None:
+            reasons.append("no abstract in OpenAlex or PubMed (dropped after backfill)")
         if oa["type"] not in OPENALEX_SEARCH_TYPES:
             reasons.append(f"OpenAlex type is {oa['type']!r} (excluded by type filter)")
     if out["pubmed_pmid"] is None:
         reasons.append("not in PubMed" if "pubmed_error" not in out else "PubMed lookup failed")
 
-    oa_ok = oa is not None and oa["has_abstract"] and oa["type"] in OPENALEX_SEARCH_TYPES
+    # Missing OpenAlex abstracts are backfilled from PubMed (approximation: PubMed has the paper).
+    oa_ok = (oa is not None and oa["type"] in OPENALEX_SEARCH_TYPES
+             and (oa["has_abstract"] or out["pubmed_pmid"] is not None))
     out["reachable_via"] = [s for s, ok in (("openalex", oa_ok), ("pubmed", out["pubmed_pmid"])) if ok]
     out["reachable"] = bool(out["reachable_via"])
     out["notes"] = reasons
