@@ -65,24 +65,6 @@ def add_term_twins(queries: list[str]) -> list[str]:
     return out
 
 
-RELEVANCE_SYSTEM = """You screen scientific papers for an evidence review.
-Score how useful a paper is as evidence about a specific claim, from 0 to 100.
-A paper that CONTRADICTS the claim is just as relevant as one that supports it.
-  90-100  directly tests the claim's exact question; meta-analyses/systematic reviews of it score highest
-  65-89   tests a closely related question; findings clearly bear on the claim
-  35-64   indirectly related (adjacent population, outcome, or intervention)
-  10-34   same general topic, but says little about the claim
-  0-9     unrelated
-Use the full range and any integer, not just round numbers. First write a one-line reason
-(max ~25 words) naming what the paper studied, then give the score."""
-
-RELEVANCE_SCHEMA = {
-    "type": "object",
-    "properties": {"reason": {"type": "string"}, "score": {"type": "integer"}},
-    "required": ["reason", "score"],
-}
-
-
 def generate_queries(llm: LLMClient, claim: dict, log=print) -> list[str]:
     system = QUERY_SYSTEM.format(context=LIFTING_CONTEXT if claim["lifting_context"] else "")
     prompt = f"Claim: {claim['statement']}\n"
@@ -174,6 +156,17 @@ def judge_paper(llm: LLMClient, claim: dict, criteria: list[dict], paper: dict) 
     study_type = out.get("study_type") if out.get("study_type") in STUDY_TYPES else "other"
     return {"met": {c["name"]: bool(out.get(c["name"])) for c in criteria},
             "study_type": study_type, "reason": out["reason"].strip()}
+
+
+# Ranking: papers meeting every criterion first (0.85-1.0), ordered by study type; partial
+# matches below (< 0.8 for up to 4 criteria), ordered by how many criteria they meet.
+TYPE_WEIGHT = {"meta_analysis": 3, "rct": 2, "review": 1, "other": 0}
+
+
+def judgment_score(judgment: dict) -> float:
+    met = judgment["met"]
+    frac = sum(met.values()) / len(met) if met else 0
+    return round(0.85 * frac + 0.15 * TYPE_WEIGHT[judgment["study_type"]] / 3, 2)
 
 
 def title_matches(criteria: list[dict], title: str) -> int:
@@ -286,19 +279,6 @@ def save_paper(conn: psycopg.Connection, p: Paper, sources: set[str]) -> int:
 
 # ── relevance ───────────────────────────────────────────────────────────────
 
-def rate_relevance(llm: LLMClient, claim: dict, paper: dict) -> tuple[float, str]:
-    abstract = (paper["abstract"] or "(no abstract available; judge from the title)")[:4000]
-    prompt = (
-        f"Claim: {claim['statement']}\n\n"
-        f"Paper title: {paper['title']}\n"
-        f"Year: {paper['year'] or 'unknown'}\n"
-        f"Abstract: {abstract}"
-    )
-    out = complete_json(llm, prompt, RELEVANCE_SCHEMA, system=RELEVANCE_SYSTEM)
-    score = round(min(100, max(0, int(out["score"]))) / 100, 2)
-    return score, out["reason"].strip()
-
-
 # ── command ─────────────────────────────────────────────────────────────────
 
 RATING_WORKERS = 4  # concurrent LLM requests; ~2x throughput on a local Ollama
@@ -324,7 +304,9 @@ def link_papers(conn: psycopg.Connection, claim_id: str, run_id: int,
     return new_links
 
 
-def rate_links(conn: psycopg.Connection, llm: LLMClient, claim: dict, rerate: bool = False, log=print) -> None:
+def rate_links(conn: psycopg.Connection, llm: LLMClient, claim: dict, criteria: list[dict],
+               rerate: bool = False, log=print) -> None:
+    """Structured judgment for each unjudged link; relevance is derived from it."""
     to_rate = conn.execute(
         f"""SELECT p.id, p.title, p.year, p.abstract FROM claim_papers cp
             JOIN papers p ON p.id = cp.paper_id
@@ -332,21 +314,23 @@ def rate_links(conn: psycopg.Connection, llm: LLMClient, claim: dict, rerate: bo
             ORDER BY p.id""",
         (claim["id"],),
     ).fetchall()
-    log(f"Rating relevance of {len(to_rate)} papers with {llm.model}…")
+    log(f"Judging {len(to_rate)} papers against {len(criteria)} criteria with {llm.model}…")
     # LLM calls run in threads; all DB writes stay on this thread.
     with ThreadPoolExecutor(RATING_WORKERS) as pool:
-        futures = {pool.submit(rate_relevance, llm, claim, paper): paper for paper in to_rate}
+        futures = {pool.submit(judge_paper, llm, claim, criteria, paper): paper for paper in to_rate}
         for i, fut in enumerate(as_completed(futures), 1):
             paper = futures[fut]
             try:
-                score, reason = fut.result()
+                j = fut.result()
             except Exception as e:
-                log(f"  ! could not rate paper {paper['id']}: {e}")
+                log(f"  ! could not judge paper {paper['id']}: {e}")
                 continue
             conn.execute(
-                """UPDATE claim_papers SET relevance = %s, relevance_reason = %s, model = %s
+                """UPDATE claim_papers SET relevance = %s, relevance_reason = %s, criteria_met = %s,
+                          study_type = %s, model = %s
                    WHERE claim_id = %s AND paper_id = %s""",
-                (score, reason, llm.model, claim["id"], paper["id"]),
+                (judgment_score(j), j["reason"], json.dumps(j["met"]), j["study_type"], llm.model,
+                 claim["id"], paper["id"]),
             )
             conn.commit()
             if i % 25 == 0 or i == len(to_rate):
@@ -486,10 +470,10 @@ def run_search(claim_id: str, per_query: int = 10, rerate: bool = False, fresh: 
         )
         criteria = claim_criteria(llm, claim, log)
         conn.execute("UPDATE search_runs SET criteria = %s WHERE id = %s", (json.dumps(criteria), run_id))
-        rate_links(conn, llm, claim, rerate, log)
+        rate_links(conn, llm, claim, criteria, rerate, log)
         if chain:
             chain_citations(conn, llm, claim, criteria, run_id, log)
-            rate_links(conn, llm, claim, log=log)
+            rate_links(conn, llm, claim, criteria, log=log)
 
         n_linked = conn.execute("SELECT count(*) AS n FROM claim_papers WHERE claim_id = %s",
                                 (claim_id,)).fetchone()["n"]
@@ -505,7 +489,8 @@ def run_search(claim_id: str, per_query: int = 10, rerate: bool = False, fresh: 
 def top_papers(claim_id: str, limit: int = 10) -> list[dict]:
     with connect() as conn:
         return conn.execute(
-            """SELECT cp.relevance, cp.relevance_reason, p.title, p.year, p.doi, p.journal, p.sources
+            """SELECT cp.relevance, cp.relevance_reason, cp.criteria_met, cp.study_type, cp.found_via,
+                      p.title, p.year, p.doi, p.journal, p.sources
                FROM claim_papers cp JOIN papers p ON p.id = cp.paper_id
                WHERE cp.claim_id = %s AND cp.relevance IS NOT NULL
                ORDER BY cp.relevance DESC, p.year DESC NULLS LAST

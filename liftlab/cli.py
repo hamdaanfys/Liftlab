@@ -68,7 +68,11 @@ def print_top(claim_id: str, n: int) -> None:
     print(f"\nTop {len(rows)} papers for {claim_id}:\n")
     for i, r in enumerate(rows, 1):
         print(f"{i:>2}. [{r['relevance']:.2f}] {r['title']} ({r['year'] or 'n.d.'})")
-        meta = " · ".join(x for x in (r["journal"], r["doi"] and f"doi:{r['doi']}", "+".join(r["sources"])) if x)
+        met = r["criteria_met"] or {}
+        judged = (f"{sum(met.values())}/{len(met)} criteria ({', '.join(k for k, v in met.items() if v) or 'none'})"
+                  f" · {r['study_type']}") if met else None
+        meta = " · ".join(x for x in (judged, r["journal"], r["doi"] and f"doi:{r['doi']}",
+                                      f"via {r['found_via']}") if x)
         print(textwrap.indent(meta, "    "))
         print(textwrap.fill(r["relevance_reason"], width=96, initial_indent="    → ", subsequent_indent="      "))
         print()

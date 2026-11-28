@@ -59,7 +59,7 @@ CREATE TABLE IF NOT EXISTS claim_papers (
     paper_id          bigint NOT NULL REFERENCES papers (id) ON DELETE CASCADE,
     search_run_id     bigint REFERENCES search_runs (id) ON DELETE SET NULL,  -- run that first found it
 
-    -- relevance screening (filled by `liftlab search`)
+    -- relevance screening (filled by `liftlab search`; derived from criteria_met + study_type)
     relevance         numeric(3, 2) CHECK (relevance BETWEEN 0 AND 1),
     relevance_reason  text,
 
