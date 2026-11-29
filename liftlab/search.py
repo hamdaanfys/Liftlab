@@ -175,6 +175,11 @@ def title_matches(criteria: list[dict], title: str) -> int:
     return sum(any(re.search(rf"\b{re.escape(term.lower())}", t) for term in c["terms"]) for c in criteria)
 
 
+def prefilter_score(criteria: list[dict], title: str, abstract: str | None) -> int:
+    """Cheap stage-1 relevance: criteria matched in the title (x2) plus in the abstract."""
+    return 2 * title_matches(criteria, title) + title_matches(criteria, abstract or "")
+
+
 # ── dedupe ──────────────────────────────────────────────────────────────────
 
 def _title_key(title: str) -> str:
@@ -282,6 +287,8 @@ def save_paper(conn: psycopg.Connection, p: Paper, sources: set[str]) -> int:
 # ── command ─────────────────────────────────────────────────────────────────
 
 RATING_WORKERS = 4  # concurrent LLM requests; ~2x throughput on a local Ollama
+LLM_BUDGET = 150     # papers judged by the LLM per run, chosen by the keyword pre-filter
+SEARCH_BUDGET = 100  # of which at most this many from the search hits, leaving room for chaining
 
 
 def link_papers(conn: psycopg.Connection, claim_id: str, run_id: int,
@@ -305,16 +312,27 @@ def link_papers(conn: psycopg.Connection, claim_id: str, run_id: int,
 
 
 def rate_links(conn: psycopg.Connection, llm: LLMClient, claim: dict, criteria: list[dict],
-               rerate: bool = False, log=print) -> None:
-    """Structured judgment for each unjudged link; relevance is derived from it."""
-    to_rate = conn.execute(
+               rerate: bool = False, limit: int | None = None, log=print) -> int:
+    """Pre-filter unjudged links by keyword score, then judge the top `limit` with the LLM.
+
+    Relevance is derived from the judgment. Returns how many papers were sent to the LLM.
+    """
+    candidates = conn.execute(
         f"""SELECT p.id, p.title, p.year, p.abstract FROM claim_papers cp
             JOIN papers p ON p.id = cp.paper_id
             WHERE cp.claim_id = %s {'' if rerate else 'AND cp.relevance IS NULL'}
             ORDER BY p.id""",
         (claim["id"],),
     ).fetchall()
-    log(f"Judging {len(to_rate)} papers against {len(criteria)} criteria with {llm.model}…")
+    for c in candidates:
+        c["prefilter"] = prefilter_score(criteria, c["title"], c["abstract"])
+        conn.execute("UPDATE claim_papers SET prefilter_score = %s WHERE claim_id = %s AND paper_id = %s",
+                     (c["prefilter"], claim["id"], c["id"]))
+    conn.commit()
+    candidates.sort(key=lambda c: (c["prefilter"], c["year"] or 0), reverse=True)
+    to_rate = candidates if limit is None else candidates[:max(0, limit)]
+    log(f"Pre-filter: judging the top {len(to_rate)} of {len(candidates)} unjudged papers "
+        f"against {len(criteria)} criteria with {llm.model}…")
     # LLM calls run in threads; all DB writes stay on this thread.
     with ThreadPoolExecutor(RATING_WORKERS) as pool:
         futures = {pool.submit(judge_paper, llm, claim, criteria, paper): paper for paper in to_rate}
@@ -335,6 +353,7 @@ def rate_links(conn: psycopg.Connection, llm: LLMClient, claim: dict, criteria: 
             conn.commit()
             if i % 25 == 0 or i == len(to_rate):
                 log(f"  {i}/{len(to_rate)}")
+    return len(to_rate)
 
 
 CHAIN_MIN_RELEVANCE = 0.8
@@ -470,10 +489,10 @@ def run_search(claim_id: str, per_query: int = 10, rerate: bool = False, fresh: 
         )
         criteria = claim_criteria(llm, claim, log)
         conn.execute("UPDATE search_runs SET criteria = %s WHERE id = %s", (json.dumps(criteria), run_id))
-        rate_links(conn, llm, claim, criteria, rerate, log)
+        judged = rate_links(conn, llm, claim, criteria, rerate, limit=SEARCH_BUDGET, log=log)
         if chain:
             chain_citations(conn, llm, claim, criteria, run_id, log)
-            rate_links(conn, llm, claim, criteria, log=log)
+            rate_links(conn, llm, claim, criteria, limit=LLM_BUDGET - judged, log=log)
 
         finish_run(conn, claim_id, run_id, time.monotonic() - started, log)
 
@@ -501,7 +520,8 @@ def resume_search(claim_id: str, log=print) -> None:
     """Finish an interrupted search run: judge the links still unjudged, then record stats.
 
     No new queries, fetching or chaining, so the candidate set stays what the run built.
-    Assumes the run was interrupted after chaining (i.e. while judging).
+    Assumes the run was interrupted after chaining (i.e. while judging). Stays within the
+    run's LLM budget.
     """
     started = time.monotonic()
     llm = get_client()
@@ -518,7 +538,7 @@ def resume_search(claim_id: str, log=print) -> None:
                WHERE claim_id = %s""", (claim_id,)).fetchone()
         log(f"{claim['id']}: resuming search run {run['id']} · {counts['judged']}/{counts['total']} "
             f"papers already judged\n")
-        rate_links(conn, llm, claim, run["criteria"], log=log)
+        rate_links(conn, llm, claim, run["criteria"], limit=LLM_BUDGET - counts["judged"], log=log)
         finish_run(conn, claim_id, run["id"], time.monotonic() - started, log)
 
 
@@ -529,7 +549,7 @@ def top_papers(claim_id: str, limit: int = 10) -> list[dict]:
                       p.title, p.year, p.doi, p.journal, p.sources
                FROM claim_papers cp JOIN papers p ON p.id = cp.paper_id
                WHERE cp.claim_id = %s AND cp.relevance IS NOT NULL
-               ORDER BY cp.relevance DESC, p.year DESC NULLS LAST
+               ORDER BY cp.relevance DESC, cp.prefilter_score DESC NULLS LAST, p.year DESC NULLS LAST
                LIMIT %s""",
             (claim_id, limit),
         ).fetchall()

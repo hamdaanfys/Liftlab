@@ -89,5 +89,8 @@ CREATE INDEX IF NOT EXISTS claim_papers_paper_idx ON claim_papers (paper_id);
 ALTER TABLE claim_papers ADD COLUMN IF NOT EXISTS found_via text NOT NULL DEFAULT 'search';
 -- Structured judgment: {criterion name: bool} and the study type the LLM read from the abstract.
 ALTER TABLE claim_papers ADD COLUMN IF NOT EXISTS criteria_met jsonb;
+-- Stage-1 keyword score (criteria terms; title hits count double). Decides which papers the
+-- LLM judges, and breaks ties in the ranking.
+ALTER TABLE claim_papers ADD COLUMN IF NOT EXISTS prefilter_score int;
 ALTER TABLE claim_papers ADD COLUMN IF NOT EXISTS study_type text
     CHECK (study_type IN ('meta_analysis', 'rct', 'review', 'other'));
