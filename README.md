@@ -28,6 +28,18 @@ uv run python -m liftlab top N13 -n 20   # show top papers again without searchi
 `--top N`, `--rerate` (re-score papers that already have a relevance score).
 A run on one claim takes ~7 minutes with qwen2.5:7b; most of that is relevance rating.
 
+## Measuring pipeline changes
+
+```sh
+caffeinate -i scripts/measure.sh N13 <tag> "<eval label>" [search args]   # fresh search + eval
+caffeinate -i scripts/measure_resume.sh N13 <tag> "<eval label>"          # finish an interrupted run
+uv run python -m liftlab eval history N13                                 # compare saved evals
+```
+
+Each run unloads the Ollama model first (its prompt cache grows across runs), records runtime
+and the Ollama runner's peak memory, and writes logs to `evals/runs/` (git-ignored). Eval
+results are saved to `evals/results/`.
+
 ## Configuration
 
 Copy `.env.example` to `.env` (git-ignored) or set environment variables; real environment
