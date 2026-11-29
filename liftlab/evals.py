@@ -63,12 +63,23 @@ def load_labels(claim_id: str) -> dict[str, dict]:
     return (yaml.safe_load(path.read_text()) or {}).get("labels") or {}
 
 
+def _label_comments(claim_id: str) -> list[str]:
+    """The labels file's leading comment block (where the claim's labeling rule lives)."""
+    path = _labels_path(claim_id)
+    lines = path.read_text().splitlines() if path.exists() else []
+    return [l for l in lines[:next((i for i, l in enumerate(lines) if not l.startswith("#")), len(lines))]]
+
+
 def save_labels(claim_id: str, labels: dict[str, dict]) -> None:
     LABELS_DIR.mkdir(parents=True, exist_ok=True)
-    header = (f"# The owner's relevance labels for {claim_id}'s top-ranked papers, keyed by DOI (or\n"
-              f"# openalex:/paper: id). `eval search` uses them for precision@{PRECISION_K};\n"
-              f"# `eval label {claim_id}` asks only about top papers not labeled yet.\n"
-              "# Gold papers (evals/gold_papers.yaml) count as relevant without a label.\n")
+    # Keep the existing comment block (it holds the labeling rule); write a default for new files.
+    header = "\n".join(_label_comments(claim_id)) + "\n" if _label_comments(claim_id) else (
+        f"# The owner's relevance labels for {claim_id}'s top-ranked papers, keyed by DOI (or\n"
+        f"# openalex:/paper: id). `eval search` uses them for precision@{PRECISION_K};\n"
+        f"# `eval label {claim_id}` asks only about top papers not labeled yet.\n"
+        "# Gold papers (evals/gold_papers.yaml) count as relevant without a label.\n"
+        "#\n"
+        "# Rule: (write the claim's relevance rule here, so future labels stay consistent)\n")
     body = yaml.safe_dump({"claim": claim_id, "labels": labels}, sort_keys=False, allow_unicode=True, width=100)
     _labels_path(claim_id).write_text(header + body)
 
@@ -119,7 +130,11 @@ def label_top(claim_id: str, yes: list[str] = (), no: list[str] = (), k: int = P
     if not todo:
         print(f"All of {claim_id}'s top {k} papers are gold or already labeled.")
         return
-    print(f"{len(todo)} of {claim_id}'s top {k} papers need a label. Relevant to the claim?\n")
+    print(f"{len(todo)} of {claim_id}'s top {k} papers need a label. Relevant to the claim?")
+    rule = [l.lstrip("# ") for l in _label_comments(claim_id)]
+    if (start := next((i for i, l in enumerate(rule) if l.lower().startswith("rule")), None)) is not None:
+        print("\n".join(["", *rule[start:]]).rstrip())
+    print()
     for i, link in enumerate(todo, 1):
         print(f"[{i}/{len(todo)}] {link['title']} ({link['year'] or 'n.d.'})")
         print("    " + " · ".join(x for x in (link["journal"], link["doi"] and f"doi:{link['doi']}") if x))
