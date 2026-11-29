@@ -475,15 +475,51 @@ def run_search(claim_id: str, per_query: int = 10, rerate: bool = False, fresh: 
             chain_citations(conn, llm, claim, criteria, run_id, log)
             rate_links(conn, llm, claim, criteria, log=log)
 
-        n_linked = conn.execute("SELECT count(*) AS n FROM claim_papers WHERE claim_id = %s",
-                                (claim_id,)).fetchone()["n"]
-        duration = time.monotonic() - started
-        rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss  # bytes on macOS, KiB on Linux
-        peak_mb = rss / 2**20 if sys.platform == "darwin" else rss / 2**10
-        conn.execute("UPDATE search_runs SET n_found = %s, duration_s = %s, peak_rss_mb = %s WHERE id = %s",
-                     (n_linked, round(duration, 1), round(peak_mb), run_id))
-        conn.commit()
-        log(f"\nDone in {duration / 60:.1f} min · {n_linked} candidate papers linked to {claim_id}")
+        finish_run(conn, claim_id, run_id, time.monotonic() - started, log)
+
+
+def finish_run(conn: psycopg.Connection, claim_id: str, run_id: int, elapsed: float, log=print) -> None:
+    """Record the run's stats. n_found stays NULL until a run finishes, marking it resumable.
+
+    Duration and peak memory add to any already stored from before a pause.
+    """
+    n_linked = conn.execute("SELECT count(*) AS n FROM claim_papers WHERE claim_id = %s",
+                            (claim_id,)).fetchone()["n"]
+    rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss  # bytes on macOS, KiB on Linux
+    peak_mb = rss / 2**20 if sys.platform == "darwin" else rss / 2**10
+    duration = conn.execute(
+        """UPDATE search_runs SET n_found = %s, duration_s = round(coalesce(duration_s, 0) + %s, 1),
+                  peak_rss_mb = greatest(peak_rss_mb, %s)
+           WHERE id = %s RETURNING duration_s""",
+        (n_linked, elapsed, round(peak_mb), run_id),
+    ).fetchone()["duration_s"]
+    conn.commit()
+    log(f"\nDone in {float(duration) / 60:.1f} min · {n_linked} candidate papers linked to {claim_id}")
+
+
+def resume_search(claim_id: str, log=print) -> None:
+    """Finish an interrupted search run: judge the links still unjudged, then record stats.
+
+    No new queries, fetching or chaining, so the candidate set stays what the run built.
+    Assumes the run was interrupted after chaining (i.e. while judging).
+    """
+    started = time.monotonic()
+    llm = get_client()
+    with connect() as conn:
+        claim = conn.execute("SELECT * FROM claims WHERE id = %s", (claim_id,)).fetchone()
+        run = conn.execute("SELECT * FROM search_runs WHERE claim_id = %s ORDER BY id DESC LIMIT 1",
+                           (claim_id,)).fetchone()
+        if not claim or not run or run["n_found"] is not None:
+            raise SystemExit(f"No unfinished search run for {claim_id!r} to resume.")
+        if run["model"] != llm.model:
+            raise SystemExit(f"Run {run['id']} used {run['model']}, but the configured model is {llm.model}.")
+        counts = conn.execute(
+            """SELECT count(*) AS total, count(relevance) AS judged FROM claim_papers
+               WHERE claim_id = %s""", (claim_id,)).fetchone()
+        log(f"{claim['id']}: resuming search run {run['id']} · {counts['judged']}/{counts['total']} "
+            f"papers already judged\n")
+        rate_links(conn, llm, claim, run["criteria"], log=log)
+        finish_run(conn, claim_id, run["id"], time.monotonic() - started, log)
 
 
 def top_papers(claim_id: str, limit: int = 10) -> list[dict]:

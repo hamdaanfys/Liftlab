@@ -18,6 +18,8 @@ def main() -> None:
                    help="first remove this claim's unreviewed links, so results reflect this run only")
     s.add_argument("--no-chain", action="store_true",
                    help="skip citation chaining from highly relevant reviews")
+    s.add_argument("--resume", action="store_true",
+                   help="finish this claim's interrupted run: judge only papers not yet judged")
 
     t = sub.add_parser("top", help="show the highest-relevance papers for a claim")
     t.add_argument("claim_id")
@@ -43,11 +45,16 @@ def main() -> None:
 
         print(f"Seeded {seed_claims()} claims.")
     elif args.command == "search":
-        from liftlab.search import run_search
+        from liftlab.search import resume_search, run_search
 
         claim_id = args.claim_id.upper()
-        run_search(claim_id, per_query=args.per_query, rerate=args.rerate, fresh=args.fresh,
-                   chain=not args.no_chain)
+        if args.resume:
+            if args.fresh or args.rerate:
+                raise SystemExit("--resume can't be combined with --fresh or --rerate")
+            resume_search(claim_id)
+        else:
+            run_search(claim_id, per_query=args.per_query, rerate=args.rerate, fresh=args.fresh,
+                       chain=not args.no_chain)
         print_top(claim_id, args.top)
     elif args.command == "top":
         print_top(args.claim_id.upper(), args.n)

@@ -25,7 +25,9 @@ uv run python -m liftlab top N13 -n 20   # show top papers again without searchi
 ```
 
 `search` options: `--per-query N` (results per query per source, default 10),
-`--top N`, `--rerate` (re-score papers that already have a relevance score).
+`--top N`, `--rerate` (re-score papers that already have a relevance score), `--fresh`
+(drop unreviewed links first), `--no-chain`, `--resume` (finish an interrupted run: judge only
+the papers not yet judged, without new queries or chaining).
 A run on one claim takes ~7 minutes with qwen2.5:7b; most of that is relevance rating.
 
 ## Measuring pipeline changes
