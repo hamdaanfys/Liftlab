@@ -2,9 +2,9 @@
   "eval": "search",
   "claim_id": "N13",
   "claim": "You don’t need a bulk to build muscle",
-  "timestamp": "2026-11-29T15:50:31+00:00",
+  "timestamp": "2026-11-29T15:57:05+00:00",
   "git": {
-    "commit": "e480113",
+    "commit": "b2da904",
     "dirty": false
   },
   "label": "R5 4th criterion: trained/healthy",
@@ -37,8 +37,8 @@
   "recall_at_20": 0.4,
   "mean_rank": 30.8,
   "n_missed_reachable": 0,
-  "precision_at_10": 0.6,
-  "relevant_at_10": 6,
+  "precision_at_10": 0.7,
+  "relevant_at_10": 7,
   "unlabeled_at_10": 0,
   "gold": [
     {
@@ -160,7 +160,7 @@
       "rank": 7,
       "key": "10.1186/s12970-021-00452-2",
       "title": "Flexible vs. rigid dieting in resistance-trained individuals seeking to optimize their physiques: A randomized controlled trial",
-      "relevant": false,
+      "relevant": true,
       "source": "label",
       "relevance": 0.95
     },
@@ -168,7 +168,7 @@
       "rank": 8,
       "key": "10.3390/jfmk5010019",
       "title": "Intermittent Energy Restriction Attenuates the Loss of Fat Free Mass in Resistance Trained Individuals. A Randomized Controlled Trial",
-      "relevant": false,
+      "relevant": true,
       "source": "label",
       "relevance": 0.95
     },
@@ -184,7 +184,7 @@
       "rank": 10,
       "key": "10.3390/nu18010083",
       "title": "Independent and Combined Effects of Resistance Training and Whey Protein on Skeletal Muscle Mass and Function in Individuals with MASLD Under Caloric Restriction",
-      "relevant": true,
+      "relevant": false,
       "source": "label",
       "relevance": 0.95
     }
