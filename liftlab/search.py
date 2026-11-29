@@ -488,7 +488,7 @@ def finish_run(conn: psycopg.Connection, claim_id: str, run_id: int, elapsed: fl
     rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss  # bytes on macOS, KiB on Linux
     peak_mb = rss / 2**20 if sys.platform == "darwin" else rss / 2**10
     duration = conn.execute(
-        """UPDATE search_runs SET n_found = %s, duration_s = round(coalesce(duration_s, 0) + %s, 1),
+        """UPDATE search_runs SET n_found = %s, duration_s = round(coalesce(duration_s, 0) + %s::numeric, 1),
                   peak_rss_mb = greatest(peak_rss_mb, %s)
            WHERE id = %s RETURNING duration_s""",
         (n_linked, elapsed, round(peak_mb), run_id),
