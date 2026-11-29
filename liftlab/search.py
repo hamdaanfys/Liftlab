@@ -103,13 +103,20 @@ CRITERIA_SCHEMA = {
     "required": ["criteria"],
 }
 
+# The criteria call is change 5's prompt unchanged. Its study_type is only a fallback: the
+# separate study-type call below decides it. Adding the study-type instructions to this prompt
+# made the 7B model stricter on the criteria (change 6), so they live in their own call.
 JUDGE_SYSTEM = """You screen scientific papers for an evidence review. Answer from the title and
 abstract only. Answer yes to a question only if the paper itself does it; a review or
 meta-analysis counts if the studies it synthesizes do. When the abstract doesn't say, answer no.
-First write a one-line reason (max ~25 words) naming what the paper studied.
+Study type: meta_analysis (incl. systematic reviews with meta-analysis), rct (randomized or
+controlled trial, incl. crossover), review (narrative or systematic review without meta-analysis),
+other (observational, cross-sectional, commentary, protocol, ...).
+First write a one-line reason (max ~25 words) naming what the paper studied."""
 
-Study type. First, in design_quote, copy word for word the sentence from the abstract (or
-the title) that best shows the design; then choose the study_type that sentence supports. Read the methods, not
+STUDY_TYPE_SYSTEM = """You classify the design of a scientific paper from its title and abstract.
+First, in design_quote, copy word for word the sentence from the abstract (or the title) that
+best shows the design; then choose the study_type that sentence supports. Read the methods, not
 just the title: most trials say they were randomized only in the abstract.
 - meta_analysis: statistically pools results from several studies ("meta-analysis",
   "meta-regression", "pooled", "random-effects model"), incl. systematic reviews that do so.
@@ -154,11 +161,35 @@ def judge_schema(criteria: list[dict]) -> dict:
         "properties": {
             "reason": {"type": "string"},
             **{c["name"]: {"type": "boolean"} for c in criteria},
-            "design_quote": {"type": "string"},
             "study_type": {"type": "string", "enum": STUDY_TYPES},
         },
-        "required": ["reason", *(c["name"] for c in criteria), "design_quote", "study_type"],
+        "required": ["reason", *(c["name"] for c in criteria), "study_type"],
     }
+
+
+STUDY_TYPE_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "design_quote": {"type": "string"},
+        "study_type": {"type": "string", "enum": STUDY_TYPES},
+    },
+    "required": ["design_quote", "study_type"],
+}
+
+
+def judge_study_type(llm: LLMClient, paper: dict) -> dict:
+    """{'study_type': str | None, 'type_evidence': str}; None if the answer isn't a known type."""
+    abstract = (paper["abstract"] or "(no abstract available; judge from the title)")[:4000]
+    prompt = (
+        f"Paper title: {paper['title']}\n"
+        f"Year: {paper['year'] or 'unknown'}\n"
+        f"Abstract: {abstract}\n\n"
+        "design_quote: copy the abstract's sentence that says how participants were assigned to "
+        "groups, or how studies were combined. Not a label: the sentence itself."
+    )
+    out = complete_json(llm, prompt, STUDY_TYPE_SCHEMA, system=STUDY_TYPE_SYSTEM)
+    return {"study_type": out.get("study_type") if out.get("study_type") in STUDY_TYPES else None,
+            "type_evidence": out.get("design_quote", "").strip()}
 
 
 def judge_paper(llm: LLMClient, claim: dict, criteria: list[dict], paper: dict) -> dict:
@@ -170,14 +201,13 @@ def judge_paper(llm: LLMClient, claim: dict, criteria: list[dict], paper: dict) 
         f"Questions (answer each true/false):\n{questions}\n\n"
         f"Paper title: {paper['title']}\n"
         f"Year: {paper['year'] or 'unknown'}\n"
-        f"Abstract: {abstract}\n\n"
-        "design_quote: copy the abstract's sentence that says how participants were assigned to "
-        "groups, or how studies were combined. Not a label: the sentence itself."
+        f"Abstract: {abstract}"
     )
     out = complete_json(llm, prompt, judge_schema(criteria), system=JUDGE_SYSTEM)
-    study_type = out.get("study_type") if out.get("study_type") in STUDY_TYPES else "other"
+    typed = judge_study_type(llm, paper)
+    fallback = out.get("study_type") if out.get("study_type") in STUDY_TYPES else "other"
     return {"met": {c["name"]: bool(out.get(c["name"])) for c in criteria},
-            "study_type": study_type, "type_evidence": out.get("design_quote", "").strip(),
+            "study_type": typed["study_type"] or fallback, "type_evidence": typed["type_evidence"],
             "reason": out["reason"].strip()}
 
 

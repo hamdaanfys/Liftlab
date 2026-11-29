@@ -8,6 +8,8 @@
 # Re-judged with scripts/spot_check_study_type.py (results in evals/results/study_type_N13_*):
 #   old prompt (with the 4 current criteria): 9/20 wrong, extra 4/10 wrong
 #   change 6 prompt (definitions, examples, design_quote): 0/20 wrong, extra 2/10 wrong
+#   change 7 (same definitions in a separate study-type call; criteria call as in change 5):
+#     1/20 wrong (769, a review, got other), extra 1/10 wrong (916, an rct, got other)
 # Both sets were looked at while writing the change 6 prompt, so neither is fully held out.
 model: qwen2.5:7b
 checked: 2026-11-29
