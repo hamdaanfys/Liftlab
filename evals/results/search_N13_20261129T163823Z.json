@@ -1,0 +1,205 @@
+{
+  "eval": "search",
+  "claim_id": "N13",
+  "claim": "You don’t need a bulk to build muscle",
+  "timestamp": "2026-11-29T16:38:23+00:00",
+  "git": {
+    "commit": "ebdc3ba",
+    "dirty": false
+  },
+  "label": "R6 study-type prompt",
+  "search_run": {
+    "id": 49,
+    "queries": [
+      "resistance training hypertrophy energy deficit",
+      "resistance-trained individuals lean mass gain energy surplus",
+      "body recomposition resistance training energy balance",
+      "strength training muscle growth energy deficit meta-analysis",
+      "calorie surplus vs energy deficit muscle gain resistance training",
+      "resistance training hypertrophy calorie deficit",
+      "resistance-trained individuals lean mass gain calorie surplus",
+      "strength training muscle growth calorie deficit meta-analysis",
+      "calorie surplus vs calorie deficit muscle gain resistance training",
+      "energy surplus vs energy deficit muscle gain resistance training"
+    ],
+    "model": "qwen2.5:7b",
+    "per_query": 10,
+    "n_found": 117,
+    "duration_s": 1529.5,
+    "peak_rss_mb": 45.0,
+    "run_at": "2026-11-29T16:13:11.071609+00:00"
+  },
+  "n_linked": 117,
+  "n_rated": 117,
+  "n_gold": 5,
+  "recall": 0.6,
+  "recall_at_10": 0.2,
+  "recall_at_20": 0.4,
+  "mean_rank": 31.3,
+  "n_missed_reachable": 2,
+  "precision_at_10": null,
+  "relevant_at_10": 2,
+  "unlabeled_at_10": 7,
+  "gold": [
+    {
+      "doi": "10.1111/sms.14075",
+      "label": "Murphy & Koehler 2022, meta-analysis",
+      "found": true,
+      "rank": 1,
+      "title": "Energy deficiency impairs resistance training gains in lean mass but not strength: A meta‐analysis and meta‐regression",
+      "found_via": "search",
+      "relevance": 1.0,
+      "tied_ranks": [
+        1,
+        1
+      ]
+    },
+    {
+      "doi": "10.1186/s40798-023-00651-y",
+      "label": "Helms et al. 2023, RCT, trained lifters",
+      "found": true,
+      "rank": 17,
+      "title": "Effect of Small and Large Energy Surpluses on Strength, Muscle, and Skinfold Thickness in Resistance-Trained Individuals: A Parallel Groups Design",
+      "found_via": "search",
+      "relevance": 0.74,
+      "tied_ranks": [
+        17,
+        18
+      ]
+    },
+    {
+      "doi": "10.1519/ssc.0000000000000584",
+      "label": "Barakat et al. 2020, narrative review",
+      "found": false,
+      "in_db_other_claim": true,
+      "openalex": {
+        "id": "W3048681511",
+        "title": "Body Recomposition: Can Trained Individuals Build Muscle and Lose Fat at the Same Time?",
+        "type": "article",
+        "has_abstract": true
+      },
+      "pubmed_pmid": null,
+      "reachable_via": [
+        "openalex"
+      ],
+      "reachable": true,
+      "notes": [
+        "not in PubMed"
+      ]
+    },
+    {
+      "doi": "10.3945/ajcn.115.119339",
+      "label": "Longland et al. 2016, RCT",
+      "found": false,
+      "in_db_other_claim": true,
+      "openalex": {
+        "id": "W2259417356",
+        "title": "Higher compared with lower dietary protein during an energy deficit combined with intense exercise promotes greater lean mass gain and fat mass loss: a randomized trial",
+        "type": "article",
+        "has_abstract": false
+      },
+      "pubmed_pmid": "26817506",
+      "reachable_via": [
+        "openalex",
+        "pubmed"
+      ],
+      "reachable": true,
+      "notes": []
+    },
+    {
+      "doi": "10.3389/fnut.2019.00131",
+      "label": "Slater et al. 2019, review (\"Is an Energy Surplus Required to Maximize Skeletal Muscle Hypertrophy...\")",
+      "found": true,
+      "rank": 76,
+      "title": "Is an Energy Surplus Required to Maximize Skeletal Muscle Hypertrophy Associated With Resistance Training",
+      "found_via": "search",
+      "relevance": 0.26,
+      "tied_ranks": [
+        76,
+        76
+      ]
+    }
+  ],
+  "top": [
+    {
+      "rank": 1,
+      "key": "10.1111/sms.14075",
+      "title": "Energy deficiency impairs resistance training gains in lean mass but not strength: A meta‐analysis and meta‐regression",
+      "relevant": true,
+      "source": "gold",
+      "relevance": 1.0
+    },
+    {
+      "rank": 2,
+      "key": "10.1111/sms.14237",
+      "title": "Resistance training volume does not influence lean mass preservation during energy restriction in trained males",
+      "relevant": true,
+      "source": "label",
+      "relevance": 0.95
+    },
+    {
+      "rank": 3,
+      "key": "10.1186/s12970-015-0112-9",
+      "title": "In a single-blind, matched group design: branched-chain amino acid supplementation and resistance training maintains lean body mass during a caloric restricted diet",
+      "relevant": null,
+      "source": null,
+      "relevance": 0.95
+    },
+    {
+      "rank": 4,
+      "key": "10.3390/nu18010083",
+      "title": "Independent and Combined Effects of Resistance Training and Whey Protein on Skeletal Muscle Mass and Function in Individuals with MASLD Under Caloric Restriction",
+      "relevant": false,
+      "source": "label",
+      "relevance": 0.95
+    },
+    {
+      "rank": 5,
+      "key": "10.1089/met.2011.0104",
+      "title": "Preservation of Fat-Free Mass After Two Distinct Weight Loss Diets with and without Progressive Resistance Exercise",
+      "relevant": null,
+      "source": null,
+      "relevance": 0.95
+    },
+    {
+      "rank": 6,
+      "key": "10.1123/ijsn.6.3.285",
+      "title": "Short-Term Changes in Body Composition and Metabolism with Severe Dieting and Resistance Exercise",
+      "relevant": null,
+      "source": null,
+      "relevance": 0.95
+    },
+    {
+      "rank": 7,
+      "key": "10.1007/s00421-026-06209-6",
+      "title": "Comparison of two nutritional protocols in body re-composition of resistance-trained participants.",
+      "relevant": null,
+      "source": null,
+      "relevance": 0.95
+    },
+    {
+      "rank": 8,
+      "key": "10.3945/ajcn.114.105270",
+      "title": "Effects of resistance training with and without caloric restriction on physical function and mobility in overweight and obese older adults: a randomized controlled trial",
+      "relevant": null,
+      "source": null,
+      "relevance": 0.95
+    },
+    {
+      "rank": 9,
+      "key": "10.1093/gerona/gls258",
+      "title": "Resistance Training and Pioglitazone Lead to Improvements in Muscle Power During Voluntary Weight Loss in Older Adults",
+      "relevant": null,
+      "source": null,
+      "relevance": 0.95
+    },
+    {
+      "rank": 10,
+      "key": "10.1123/ijsnem.21.3.181",
+      "title": "Effects of a Dairy Supplement and Resistance Training on Lean Mass and Insulin-Like Growth Factor in Women",
+      "relevant": null,
+      "source": null,
+      "relevance": 0.95
+    }
+  ]
+}
