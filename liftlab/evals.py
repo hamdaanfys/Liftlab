@@ -1,11 +1,13 @@
 """`liftlab eval search <claim>`: score a claim's existing search results against gold papers.
 
 Uses whatever is already linked to the claim in the database; it never re-runs the search.
+Precision@10 uses the owner's relevance labels in evals/labels/<claim>.yaml (`eval label`).
 """
 
 import json
 import subprocess
-from datetime import datetime, timezone
+import textwrap
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 import yaml
@@ -16,7 +18,9 @@ from liftlab.sources import OPENALEX_SEARCH_TYPES, lookup_openalex_doi, lookup_p
 ROOT = Path(__file__).resolve().parent.parent
 GOLD_PATH = ROOT / "evals" / "gold_papers.yaml"
 RESULTS_DIR = ROOT / "evals" / "results"
+LABELS_DIR = ROOT / "evals" / "labels"
 K_VALUES = (10, 20)
+PRECISION_K = 10
 
 
 def load_gold(claim_id: str) -> list[dict]:
@@ -29,13 +33,108 @@ def load_gold(claim_id: str) -> list[dict]:
 def ranked_links(conn, claim_id: str) -> list[dict]:
     # Same ordering as `liftlab top`; unrated papers go last.
     return conn.execute(
-        """SELECT p.id, lower(p.doi) AS doi, p.title, cp.relevance, cp.prefilter_score, cp.found_via
+        """SELECT p.id, lower(p.doi) AS doi, p.openalex_id, p.title, p.year, p.journal,
+                  cp.relevance, cp.relevance_reason, cp.prefilter_score, cp.found_via
            FROM claim_papers cp JOIN papers p ON p.id = cp.paper_id
            WHERE cp.claim_id = %s
            ORDER BY cp.relevance DESC NULLS LAST, cp.prefilter_score DESC NULLS LAST,
                     p.year DESC NULLS LAST, p.id""",
         (claim_id,),
     ).fetchall()
+
+
+# ── relevance labels (for precision@k) ──────────────────────────────────────
+
+def paper_key(link: dict) -> str:
+    """Stable key for a paper across runs: DOI, else OpenAlex id, else our paper id."""
+    if link["doi"]:
+        return link["doi"]
+    return f"openalex:{link['openalex_id']}" if link.get("openalex_id") else f"paper:{link['id']}"
+
+
+def _labels_path(claim_id: str) -> Path:
+    return LABELS_DIR / f"{claim_id}.yaml"
+
+
+def load_labels(claim_id: str) -> dict[str, dict]:
+    path = _labels_path(claim_id)
+    if not path.exists():
+        return {}
+    return (yaml.safe_load(path.read_text()) or {}).get("labels") or {}
+
+
+def save_labels(claim_id: str, labels: dict[str, dict]) -> None:
+    LABELS_DIR.mkdir(parents=True, exist_ok=True)
+    header = (f"# The owner's relevance labels for {claim_id}'s top-ranked papers, keyed by DOI (or\n"
+              f"# openalex:/paper: id). `eval search` uses them for precision@{PRECISION_K};\n"
+              f"# `eval label {claim_id}` asks only about top papers not labeled yet.\n"
+              "# Gold papers (evals/gold_papers.yaml) count as relevant without a label.\n")
+    body = yaml.safe_dump({"claim": claim_id, "labels": labels}, sort_keys=False, allow_unicode=True, width=100)
+    _labels_path(claim_id).write_text(header + body)
+
+
+def top_relevance(links: list[dict], gold_dois: set[str], labels: dict[str, dict],
+                  k: int = PRECISION_K) -> list[dict]:
+    """The top-k papers, each marked relevant (True/False) or unlabeled (None)."""
+    top = []
+    for rank, link in enumerate(links[:k], 1):
+        key = paper_key(link)
+        if link["doi"] in gold_dois:
+            relevant, source = True, "gold"
+        elif key in labels:
+            relevant, source = bool(labels[key]["relevant"]), "label"
+        else:
+            relevant, source = None, None
+        top.append({"rank": rank, "key": key, "title": link["title"], "relevant": relevant, "source": source,
+                    "relevance": float(link["relevance"]) if link["relevance"] is not None else None})
+    return top
+
+
+def label_top(claim_id: str, yes: list[str] = (), no: list[str] = (), k: int = PRECISION_K) -> None:
+    """Record relevance labels: from --yes/--no keys, or by asking about unlabeled top-k papers."""
+    labels = load_labels(claim_id)
+    gold_dois = {g["doi"] for g in load_gold(claim_id)}
+    with connect() as conn:
+        links = ranked_links(conn, claim_id)
+    by_key = {paper_key(l): l for l in links}
+    today = date.today().isoformat()
+
+    def record(key: str, relevant: bool) -> None:
+        title = by_key[key]["title"] if key in by_key else labels.get(key, {}).get("title")
+        labels[key] = {"relevant": relevant, "title": title, "labeled": today}
+
+    given = [(x if x.startswith(("openalex:", "paper:")) else normalize_doi(x), True) for x in yes]
+    given += [(x if x.startswith(("openalex:", "paper:")) else normalize_doi(x), False) for x in no]
+    if given:
+        unknown = [key for key, _ in given if key not in by_key and key not in labels]
+        if unknown:
+            raise SystemExit(f"Not linked to {claim_id}: {', '.join(unknown)}")
+        for key, relevant in given:
+            record(key, relevant)
+        save_labels(claim_id, labels)
+        print(f"Saved {len(given)} label(s) to {_labels_path(claim_id).relative_to(ROOT)}")
+        return
+
+    todo = [l for l in links[:k] if l["doi"] not in gold_dois and paper_key(l) not in labels]
+    if not todo:
+        print(f"All of {claim_id}'s top {k} papers are gold or already labeled.")
+        return
+    print(f"{len(todo)} of {claim_id}'s top {k} papers need a label. Relevant to the claim?\n")
+    for i, link in enumerate(todo, 1):
+        print(f"[{i}/{len(todo)}] {link['title']} ({link['year'] or 'n.d.'})")
+        print("    " + " · ".join(x for x in (link["journal"], link["doi"] and f"doi:{link['doi']}") if x))
+        if link["relevance_reason"]:
+            print(textwrap.fill(link["relevance_reason"], width=96, initial_indent="    → ",
+                                subsequent_indent="      "))
+        while (answer := input("    relevant? [y/n, s=skip, q=quit] ").strip().lower()) not in {"y", "n", "s", "q"}:
+            pass
+        if answer == "q":
+            break
+        if answer in {"y", "n"}:
+            record(paper_key(link), answer == "y")
+            save_labels(claim_id, labels)  # after each answer, so quitting loses nothing
+        print()
+    print(f"Labels in {_labels_path(claim_id).relative_to(ROOT)}")
 
 
 def check_reachability(doi: str) -> dict:
@@ -118,6 +217,9 @@ def eval_search(claim_id: str, label: str | None = None) -> dict:
 
     n = len(gold)
     found = [r for r in results if r["found"]]
+    top = top_relevance(links, {g["doi"] for g in gold}, load_labels(claim_id))
+    n_relevant = sum(t["relevant"] is True for t in top)
+    n_unlabeled = sum(t["relevant"] is None for t in top)
     report = {
         "eval": "search",
         "claim_id": claim_id,
@@ -139,7 +241,12 @@ def eval_search(claim_id: str, label: str | None = None) -> dict:
         # Mean rank over the gold papers that were found (read together with recall).
         "mean_rank": round(sum(r["rank"] for r in found) / len(found), 1) if found else None,
         "n_missed_reachable": sum(not r["found"] and r["reachable"] for r in results),
+        # None until every top paper is gold or labeled (`eval label`).
+        f"precision_at_{PRECISION_K}": n_relevant / len(top) if top and not n_unlabeled else None,
+        f"relevant_at_{PRECISION_K}": n_relevant,
+        f"unlabeled_at_{PRECISION_K}": n_unlabeled,
         "gold": results,
+        "top": top,
     }
 
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -184,6 +291,20 @@ def print_report(rep: dict) -> None:
         print(f"  Recall@{k:<3} {round(rep[f'recall_at_{k}'] * n)}/{n}  ({rep[f'recall_at_{k}']:.0%})")
     if rep["mean_rank"] is not None:
         print(f"  Mean rank  {rep['mean_rank']}  (of the {found} found)")
+
+    k = PRECISION_K
+    top = rep["top"]
+    print(f"\n  Top {k}:")
+    for t in top:
+        mark = {True: "✓", False: "✗", None: "?"}[t["relevant"]]
+        note = " (gold)" if t["source"] == "gold" else ""
+        print(f"    {mark} {t['rank']:>2}. {t['title'][:90]}{note}")
+    if rep[f"precision_at_{k}"] is not None:
+        print(f"\n  Precision@{k} {rep[f'relevant_at_{k}']}/{len(top)}  ({rep[f'precision_at_{k}']:.0%})")
+    else:
+        unl = rep[f"unlabeled_at_{k}"]
+        print(f"\n  Precision@{k} unknown: {unl} unlabeled (≥ {rep[f'relevant_at_{k}']}/{len(top)}). "
+              f"Label them with `python -m liftlab eval label {rep['claim_id']}`, then re-run the eval.")
     print(f"\nSaved {rep['path']}")
 
 
@@ -192,7 +313,7 @@ def print_history(claim_id: str) -> None:
     if not rows:
         raise SystemExit(f"No saved eval results for {claim_id}")
     head = (f"{'when (UTC)':<17} {'label':<26} {'commit':<8} {'recall':>6} {'@10':>5} {'@20':>5} "
-            f"{'mean rk':>7} {'cands':>6} {'judged':>6} {'runtime':>8}")
+            f"{'mean rk':>7} {'P@10':>5} {'cands':>6} {'judged':>6} {'runtime':>8}")
     print(head)
     print("-" * len(head))
     for r in rows:
@@ -203,7 +324,9 @@ def print_history(claim_id: str) -> None:
         if mean_rank is None and r["gold"]:  # results saved before mean_rank existed
             ranks = [g["rank"] for g in r["gold"] if g["found"]]
             mean_rank = round(sum(ranks) / len(ranks), 1) if ranks else None
+        p10 = r.get("precision_at_10")
         print(f"{r['timestamp'][:16].replace('T', ' '):<17} {(r.get('label') or ''):<26} {commit:<8} "
               f"{r['recall']:>6.0%} {r['recall_at_10']:>5.0%} {r['recall_at_20']:>5.0%} "
-              f"{(mean_rank if mean_rank is not None else '—'):>7} {r['n_linked']:>6} {r['n_rated']:>6} "
+              f"{(mean_rank if mean_rank is not None else '—'):>7} {(f'{p10:.0%}' if p10 is not None else '—'):>5} "
+              f"{r['n_linked']:>6} {r['n_rated']:>6} "
               f"{(f'{dur / 60:.1f} min' if dur else '—'):>8}")

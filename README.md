@@ -36,7 +36,11 @@ A run on one claim takes ~7 minutes with qwen2.5:7b; most of that is relevance r
 caffeinate -i scripts/measure.sh N13 <tag> "<eval label>" [search args]   # fresh search + eval
 caffeinate -i scripts/measure_resume.sh N13 <tag> "<eval label>"          # finish an interrupted run
 uv run python -m liftlab eval history N13                                 # compare saved evals
+uv run python -m liftlab eval label N13                                   # label new top-10 papers
 ```
+
+Precision@10 needs every top-10 paper to be gold or labeled. `eval label` asks only about
+unlabeled ones and saves answers to `evals/labels/<claim>.yaml`, so later runs reuse them.
 
 Each run unloads the Ollama model first (its prompt cache grows across runs), records runtime
 and the Ollama runner's peak memory, and writes logs to `evals/runs/` (git-ignored). Eval

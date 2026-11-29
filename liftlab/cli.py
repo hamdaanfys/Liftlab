@@ -32,6 +32,10 @@ def main() -> None:
     es.add_argument("--label", help="tag this run in the saved results, e.g. 'baseline'")
     eh = esub.add_parser("history", help="table of saved search eval results for a claim")
     eh.add_argument("claim_id")
+    el = esub.add_parser("label", help="label a claim's top papers relevant or not (for precision@10)")
+    el.add_argument("claim_id")
+    el.add_argument("--yes", nargs="+", default=[], metavar="DOI", help="mark these papers relevant")
+    el.add_argument("--no", nargs="+", default=[], metavar="DOI", help="mark these papers not relevant")
 
     args = parser.parse_args()
 
@@ -66,6 +70,10 @@ def main() -> None:
         from liftlab.evals import print_history
 
         print_history(args.claim_id.upper())
+    elif args.command == "eval" and args.eval_command == "label":
+        from liftlab.evals import label_top
+
+        label_top(args.claim_id.upper(), yes=args.yes, no=args.no)
 
 
 def print_top(claim_id: str, n: int) -> None:
