@@ -106,10 +106,29 @@ CRITERIA_SCHEMA = {
 JUDGE_SYSTEM = """You screen scientific papers for an evidence review. Answer from the title and
 abstract only. Answer yes to a question only if the paper itself does it; a review or
 meta-analysis counts if the studies it synthesizes do. When the abstract doesn't say, answer no.
-Study type: meta_analysis (incl. systematic reviews with meta-analysis), rct (randomized or
-controlled trial, incl. crossover), review (narrative or systematic review without meta-analysis),
-other (observational, cross-sectional, commentary, protocol, ...).
-First write a one-line reason (max ~25 words) naming what the paper studied."""
+First write a one-line reason (max ~25 words) naming what the paper studied.
+
+Study type. First, in design_quote, copy word for word the sentence from the abstract (or
+the title) that best shows the design; then choose the study_type that sentence supports. Read the methods, not
+just the title: most trials say they were randomized only in the abstract.
+- meta_analysis: statistically pools results from several studies ("meta-analysis",
+  "meta-regression", "pooled", "random-effects model"), incl. systematic reviews that do so.
+- rct: an intervention study in which participants were randomly assigned to groups or
+  conditions ("randomized", "randomised", "randomly assigned", "randomly allocated",
+  "randomized crossover"), whatever the title says.
+- review: summarizes other studies without pooling them (narrative review, systematic review
+  without meta-analysis, scoping review, position stand, "this review").
+- other: everything else, e.g. original research without random assignment (observational,
+  cohort, cross-sectional, single-group or non-randomized trials, acute lab studies, modeling
+  studies), commentaries and protocols.
+Examples:
+- "Forty adults were randomly assigned to a high- or low-protein diet for 12 weeks" -> rct
+- "Participants were randomised to training or a control condition" -> rct
+- "Data from 25 trials were pooled using a random-effects model" -> meta_analysis
+- "This narrative review summarizes the evidence on" -> review
+- "We searched PubMed and describe the findings of 12 studies" (no pooling) -> review
+- "We followed 300 adults for five years" -> other
+- "Fifteen older adults completed a 10-week exercise program" (one group) -> other"""
 
 STUDY_TYPES = ["meta_analysis", "rct", "review", "other"]
 
@@ -135,14 +154,15 @@ def judge_schema(criteria: list[dict]) -> dict:
         "properties": {
             "reason": {"type": "string"},
             **{c["name"]: {"type": "boolean"} for c in criteria},
+            "design_quote": {"type": "string"},
             "study_type": {"type": "string", "enum": STUDY_TYPES},
         },
-        "required": ["reason", *(c["name"] for c in criteria), "study_type"],
+        "required": ["reason", *(c["name"] for c in criteria), "design_quote", "study_type"],
     }
 
 
 def judge_paper(llm: LLMClient, claim: dict, criteria: list[dict], paper: dict) -> dict:
-    """{'met': {criterion: bool}, 'study_type': str, 'reason': str}"""
+    """{'met': {criterion: bool}, 'study_type': str, 'type_evidence': str, 'reason': str}"""
     abstract = (paper["abstract"] or "(no abstract available; judge from the title)")[:4000]
     questions = "\n".join(f"- {c['name']}: {c['question']}" for c in criteria)
     prompt = (
@@ -150,12 +170,15 @@ def judge_paper(llm: LLMClient, claim: dict, criteria: list[dict], paper: dict) 
         f"Questions (answer each true/false):\n{questions}\n\n"
         f"Paper title: {paper['title']}\n"
         f"Year: {paper['year'] or 'unknown'}\n"
-        f"Abstract: {abstract}"
+        f"Abstract: {abstract}\n\n"
+        "design_quote: copy the abstract's sentence that says how participants were assigned to "
+        "groups, or how studies were combined. Not a label: the sentence itself."
     )
     out = complete_json(llm, prompt, judge_schema(criteria), system=JUDGE_SYSTEM)
     study_type = out.get("study_type") if out.get("study_type") in STUDY_TYPES else "other"
     return {"met": {c["name"]: bool(out.get(c["name"])) for c in criteria},
-            "study_type": study_type, "reason": out["reason"].strip()}
+            "study_type": study_type, "type_evidence": out.get("design_quote", "").strip(),
+            "reason": out["reason"].strip()}
 
 
 # Ranking: papers meeting every criterion first (0.85-1.0), ordered by study type; partial
@@ -345,9 +368,10 @@ def rate_links(conn: psycopg.Connection, llm: LLMClient, claim: dict, criteria: 
                 continue
             conn.execute(
                 """UPDATE claim_papers SET relevance = %s, relevance_reason = %s, criteria_met = %s,
-                          study_type = %s, model = %s
+                          study_type = %s, study_type_evidence = %s, model = %s
                    WHERE claim_id = %s AND paper_id = %s""",
-                (judgment_score(j), j["reason"], json.dumps(j["met"]), j["study_type"], llm.model,
+                (judgment_score(j), j["reason"], json.dumps(j["met"]), j["study_type"], j["type_evidence"],
+                 llm.model,
                  claim["id"], paper["id"]),
             )
             conn.commit()
@@ -384,9 +408,9 @@ def chain_citations(conn: psycopg.Connection, llm: LLMClient, claim: dict, crite
                 log(f"  ! could not judge seed candidate {c['id']}: {e}")
                 continue
             c["criteria_met"], c["study_type"] = j["met"], j["study_type"]
-            conn.execute("UPDATE claim_papers SET criteria_met = %s, study_type = %s "
+            conn.execute("UPDATE claim_papers SET criteria_met = %s, study_type = %s, study_type_evidence = %s "
                          "WHERE claim_id = %s AND paper_id = %s",
-                         (json.dumps(j["met"]), j["study_type"], claim["id"], c["id"]))
+                         (json.dumps(j["met"]), j["study_type"], j["type_evidence"], claim["id"], c["id"]))
         is_review = c["study_type"] in ("meta_analysis", "review") or REVIEW_RE.search(
             f"{c['title']} {c['abstract'] or ''}")
         if not (is_review and all(c["criteria_met"].get(k["name"]) for k in criteria)):

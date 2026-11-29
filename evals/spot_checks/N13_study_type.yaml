@@ -4,6 +4,11 @@
 # doesn't make clear; Helms 2023 was added explicitly.
 # Result: 9 of 20 wrong. All 9 are randomized trials labelled "other"; every one of them
 # says "randomized/randomly assigned" only in the abstract, not the title.
+#
+# Re-judged with scripts/spot_check_study_type.py (results in evals/results/study_type_N13_*):
+#   old prompt (with the 4 current criteria): 9/20 wrong, extra 4/10 wrong
+#   change 6 prompt (definitions, examples, design_quote): 0/20 wrong, extra 2/10 wrong
+# Both sets were looked at while writing the change 6 prompt, so neither is fully held out.
 model: qwen2.5:7b
 checked: 2026-11-29
 papers:
@@ -31,3 +36,16 @@ papers:
 skipped_unclear:
   - {id: 883, reason: "randomized lab experiment on food choice; not clearly a trial"}
   - {id: 885, doi: 10.1007/s40279-019-01053-5, reason: "abstract reads as a review but doesn't say so"}
+# Ten more verifiable papers from the same random sample, beyond the first 20 (labels from
+# the same change 4 run). Old prompt: 3 of 10 wrong, again randomized trials labelled "other".
+extra:
+  - {id: 915,  doi: 10.3390/nu13051640,          model: rct,           actual: rct,           evidence: "\"A Randomized-Controlled Study\" (title)"}
+  - {id: 285,  doi: 10.3945/ajcn.115.119339,     model: rct,           actual: rct,           evidence: "\"a randomized trial\" (title)"}
+  - {id: 959,  model: meta_analysis, actual: meta_analysis, evidence: "\"a systematic review, meta-analysis, and meta-regression\""}
+  - {id: 425,  doi: 10.1111/obr.13428,           model: meta_analysis, actual: meta_analysis, evidence: "\"A systematic review and meta-analysis\""}
+  - {id: 880,  model: review,        actual: review,        evidence: "\"A Systematic Review\", no pooling"}
+  - {id: 109,  model: other,         actual: other,         evidence: "all participants assigned to overfeeding (single group)"}
+  - {id: 916,  model: other,         actual: rct,           evidence: "\"randomized to a 6-month CR intervention with or without a RT program\""}
+  - {id: 438,  model: review,        actual: review,        evidence: "\"A Systematic Review\"; six studies, no pooling"}
+  - {id: 996,  model: other,         actual: rct,           evidence: "\"randomized into either a 10-week ... DASH ... or DASH plus ... resistance training\""}
+  - {id: 1039, model: other,         actual: rct,           evidence: "\"randomly assigned to energy restriction ... or energy restriction plus RT\""}

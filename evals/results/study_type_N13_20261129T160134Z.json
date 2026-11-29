@@ -1,0 +1,258 @@
+{
+  "claim_id": "N13",
+  "timestamp": "20261129T160134Z",
+  "model": "qwen2.5:7b",
+  "judge_from": "HEAD",
+  "summary": {
+    "main": {
+      "n": 20,
+      "wrong": 9
+    },
+    "extra": {
+      "n": 10,
+      "wrong": 4
+    }
+  },
+  "papers": [
+    {
+      "id": 35,
+      "set": "main",
+      "actual": "review",
+      "predicted": "review",
+      "correct": true,
+      "evidence": null
+    },
+    {
+      "id": 19,
+      "set": "main",
+      "actual": "review",
+      "predicted": "review",
+      "correct": true,
+      "evidence": null
+    },
+    {
+      "id": 63,
+      "set": "main",
+      "actual": "meta_analysis",
+      "predicted": "meta_analysis",
+      "correct": true,
+      "evidence": null
+    },
+    {
+      "id": 27,
+      "set": "main",
+      "actual": "rct",
+      "predicted": "other",
+      "correct": false,
+      "evidence": null
+    },
+    {
+      "id": 564,
+      "set": "main",
+      "actual": "rct",
+      "predicted": "other",
+      "correct": false,
+      "evidence": null
+    },
+    {
+      "id": 933,
+      "set": "main",
+      "actual": "other",
+      "predicted": "other",
+      "correct": true,
+      "evidence": null
+    },
+    {
+      "id": 863,
+      "set": "main",
+      "actual": "other",
+      "predicted": "other",
+      "correct": true,
+      "evidence": null
+    },
+    {
+      "id": 864,
+      "set": "main",
+      "actual": "rct",
+      "predicted": "rct",
+      "correct": true,
+      "evidence": null
+    },
+    {
+      "id": 963,
+      "set": "main",
+      "actual": "meta_analysis",
+      "predicted": "meta_analysis",
+      "correct": true,
+      "evidence": null
+    },
+    {
+      "id": 870,
+      "set": "main",
+      "actual": "review",
+      "predicted": "review",
+      "correct": true,
+      "evidence": null
+    },
+    {
+      "id": 123,
+      "set": "main",
+      "actual": "other",
+      "predicted": "other",
+      "correct": true,
+      "evidence": null
+    },
+    {
+      "id": 769,
+      "set": "main",
+      "actual": "review",
+      "predicted": "review",
+      "correct": true,
+      "evidence": null
+    },
+    {
+      "id": 97,
+      "set": "main",
+      "actual": "rct",
+      "predicted": "other",
+      "correct": false,
+      "evidence": null
+    },
+    {
+      "id": 890,
+      "set": "main",
+      "actual": "rct",
+      "predicted": "other",
+      "correct": false,
+      "evidence": null
+    },
+    {
+      "id": 884,
+      "set": "main",
+      "actual": "rct",
+      "predicted": "other",
+      "correct": false,
+      "evidence": null
+    },
+    {
+      "id": 888,
+      "set": "main",
+      "actual": "rct",
+      "predicted": "other",
+      "correct": false,
+      "evidence": null
+    },
+    {
+      "id": 236,
+      "set": "main",
+      "actual": "rct",
+      "predicted": "other",
+      "correct": false,
+      "evidence": null
+    },
+    {
+      "id": 889,
+      "set": "main",
+      "actual": "rct",
+      "predicted": "other",
+      "correct": false,
+      "evidence": null
+    },
+    {
+      "id": 292,
+      "set": "main",
+      "actual": "other",
+      "predicted": "other",
+      "correct": true,
+      "evidence": null
+    },
+    {
+      "id": 899,
+      "set": "main",
+      "actual": "rct",
+      "predicted": "other",
+      "correct": false,
+      "evidence": null
+    },
+    {
+      "id": 915,
+      "set": "extra",
+      "actual": "rct",
+      "predicted": "rct",
+      "correct": true,
+      "evidence": null
+    },
+    {
+      "id": 285,
+      "set": "extra",
+      "actual": "rct",
+      "predicted": "other",
+      "correct": false,
+      "evidence": null
+    },
+    {
+      "id": 959,
+      "set": "extra",
+      "actual": "meta_analysis",
+      "predicted": "meta_analysis",
+      "correct": true,
+      "evidence": null
+    },
+    {
+      "id": 425,
+      "set": "extra",
+      "actual": "meta_analysis",
+      "predicted": "meta_analysis",
+      "correct": true,
+      "evidence": null
+    },
+    {
+      "id": 880,
+      "set": "extra",
+      "actual": "review",
+      "predicted": "review",
+      "correct": true,
+      "evidence": null
+    },
+    {
+      "id": 109,
+      "set": "extra",
+      "actual": "other",
+      "predicted": "other",
+      "correct": true,
+      "evidence": null
+    },
+    {
+      "id": 916,
+      "set": "extra",
+      "actual": "rct",
+      "predicted": "other",
+      "correct": false,
+      "evidence": null
+    },
+    {
+      "id": 438,
+      "set": "extra",
+      "actual": "review",
+      "predicted": "review",
+      "correct": true,
+      "evidence": null
+    },
+    {
+      "id": 996,
+      "set": "extra",
+      "actual": "rct",
+      "predicted": "other",
+      "correct": false,
+      "evidence": null
+    },
+    {
+      "id": 1039,
+      "set": "extra",
+      "actual": "rct",
+      "predicted": "other",
+      "correct": false,
+      "evidence": null
+    }
+  ]
+}

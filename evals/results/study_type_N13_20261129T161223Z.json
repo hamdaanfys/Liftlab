@@ -1,0 +1,258 @@
+{
+  "claim_id": "N13",
+  "timestamp": "20261129T161223Z",
+  "model": "qwen2.5:7b",
+  "judge_from": "768198a (working tree)",
+  "summary": {
+    "main": {
+      "n": 20,
+      "wrong": 0
+    },
+    "extra": {
+      "n": 10,
+      "wrong": 2
+    }
+  },
+  "papers": [
+    {
+      "id": 35,
+      "set": "main",
+      "actual": "review",
+      "predicted": "review",
+      "correct": true,
+      "evidence": "We conducted a structured narrative review of randomised trials, meta-analyses, and selected mechanistic studies in adults, with emphasis on FFM, FM, strength, and performance outcomes."
+    },
+    {
+      "id": 19,
+      "set": "main",
+      "actual": "review",
+      "predicted": "review",
+      "correct": true,
+      "evidence": "In this review, we examine recent advancements in our understanding of how protein ingestion impacts skeletal muscle growth following resistance exercise in young adults during energy balance and energy restriction."
+    },
+    {
+      "id": 63,
+      "set": "main",
+      "actual": "meta_analysis",
+      "predicted": "meta_analysis",
+      "correct": true,
+      "evidence": "Thus, we conducted a systematic review of PubMed and SportDiscus for randomized controlled trials performing RT in an energy deficit (RT+ED) for ≥3 weeks."
+    },
+    {
+      "id": 27,
+      "set": "main",
+      "actual": "rct",
+      "predicted": "rct",
+      "correct": true,
+      "evidence": "Thirty participants (23.0 ± 3.4 years, 174.3 ± 8.0 cm, 80.3 ± 16.0 kg, 26.3 ± 4.5 kg·m− 2) were randomized into one of three nutritional conditions: an isocaloric diet group (ISO = 10), energy deficit group (DEF = 10) or a control group without nutritional supervision."
+    },
+    {
+      "id": 564,
+      "set": "main",
+      "actual": "rct",
+      "predicted": "rct",
+      "correct": true,
+      "evidence": "Thirty-four resistance-trained males were randomly assigned to time-restricted feeding (TRF) or normal diet group (ND)."
+    },
+    {
+      "id": 933,
+      "set": "main",
+      "actual": "other",
+      "predicted": "other",
+      "correct": true,
+      "evidence": "All participants concurrently attended a 12-week diet class 1day/week and a 12-week exercise class 3days/week."
+    },
+    {
+      "id": 863,
+      "set": "main",
+      "actual": "other",
+      "predicted": "other",
+      "correct": true,
+      "evidence": "This article will focus on the evolution of body representation and its survival to understand how images from the early twentieth century shaped and traveled around the world."
+    },
+    {
+      "id": 864,
+      "set": "main",
+      "actual": "rct",
+      "predicted": "rct",
+      "correct": true,
+      "evidence": "About the methods, we randomly allocated 96 post-menopausal women to the FT, CT, or control group (CG)."
+    },
+    {
+      "id": 963,
+      "set": "main",
+      "actual": "meta_analysis",
+      "predicted": "meta_analysis",
+      "correct": true,
+      "evidence": "Randomized comparisons contributed to the structural meta-analysis."
+    },
+    {
+      "id": 870,
+      "set": "main",
+      "actual": "review",
+      "predicted": "review",
+      "correct": true,
+      "evidence": "This review will focus on current and new insights into endurance and strength-training adaptations and will highlight important questions that remain as far as how we adapt to training."
+    },
+    {
+      "id": 123,
+      "set": "main",
+      "actual": "other",
+      "predicted": "other",
+      "correct": true,
+      "evidence": "This modeling study assessed the nutrient composition of completely plant-based diets scaled to the caloric demands of maximal muscle mass and strength development in adult male bodybuilders."
+    },
+    {
+      "id": 769,
+      "set": "main",
+      "actual": "review",
+      "predicted": "review",
+      "correct": true,
+      "evidence": "A search of the current literature on TRF in active individuals was conducted."
+    },
+    {
+      "id": 97,
+      "set": "main",
+      "actual": "rct",
+      "predicted": "rct",
+      "correct": true,
+      "evidence": "We randomized 21 trained lifters performing RT 3 d/wk for eight weeks into maintenance energy (MAIN), moderate (5% [MOD]), and high (15% [HIGH]) energy surplus groups to determine if skinfold thicknesses (ST), squat and bench one-repetition maximum (1-RM), or biceps brachii, triceps brachii, or quadriceps muscle thicknesses (MT) differed by group."
+    },
+    {
+      "id": 890,
+      "set": "main",
+      "actual": "rct",
+      "predicted": "rct",
+      "correct": true,
+      "evidence": "Twenty overweight, premenopausal women were pair matched on body surface area and randomly assigned to either diet only (3,400 kJ/day) or diet combined with resistance training."
+    },
+    {
+      "id": 884,
+      "set": "main",
+      "actual": "rct",
+      "predicted": "rct",
+      "correct": true,
+      "evidence": "For this, twenty-three women with obesity were randomized to either 2-weeks of LCD (n = 12, 48.4 ± 2.5 y, 37.84 ± 1.5 kg/m2; ∼1200 kcal/day) or LCD + INT (n = 11, 47.6 ± 4.3 y, 37.9 ± 2.3 kg/m2; ∼60 min/d of INT alternating 3 min of 90% and 50% HRpeak), with matched energy availability."
+    },
+    {
+      "id": 888,
+      "set": "main",
+      "actual": "rct",
+      "predicted": "rct",
+      "correct": true,
+      "evidence": "A total of 42 men (59±7 years) were matched [body mass index (BMI)] and randomized to LFD, LFD&PRE, CRD, and CRD&PRE."
+    },
+    {
+      "id": 236,
+      "set": "main",
+      "actual": "rct",
+      "predicted": "rct",
+      "correct": true,
+      "evidence": "Seventy-three healthy, male subjects randomly divided into 3 groups participated in a study to determine the effects of 2 high-calorie nutritional supplements on body composition, body segment circumferences, and muscular strength following a resistance-training (RT) program."
+    },
+    {
+      "id": 889,
+      "set": "main",
+      "actual": "rct",
+      "predicted": "rct",
+      "correct": true,
+      "evidence": "Participants consumed 90 g protein/d in either a skewed (10 g at breakfast, 20 g at lunch, and 60 g at dinner; n = 20) or even (30 g each at breakfast, lunch, and dinner; n = 21) distribution pattern."
+    },
+    {
+      "id": 292,
+      "set": "main",
+      "actual": "other",
+      "predicted": "other",
+      "correct": true,
+      "evidence": "In young men (n = 8) and women (n = 7), we determined protein signaling and resting postabsorptive MPS during energy balance [EB; 45 kcal·kg fat-free mass (FFM)(-1)·day(-1)] and after 5 days of ED (30 kcal·kg FFM(-1)·day(-1)) as well as MPS while in ED after acute REX in the fasted state and with the ingestion of whey protein (15 and 30 g)."
+    },
+    {
+      "id": 899,
+      "set": "main",
+      "actual": "rct",
+      "predicted": "rct",
+      "correct": true,
+      "evidence": "Forty-one postmenopausal women (mean age, 54±6 years; body mass index (BMI), 33.8±0.5kg/m(2)) were randomly assigned to LIRET (n = 14), diet (n = 13), or diet + LIRET (n = 14) for 12 weeks."
+    },
+    {
+      "id": 915,
+      "set": "extra",
+      "actual": "rct",
+      "predicted": "rct",
+      "correct": true,
+      "evidence": "were randomly allocated to either WB-EMS, single-set RT (1-RT), 3-set RT (3-RT) or an inactive control group (CON)."
+    },
+    {
+      "id": 285,
+      "set": "extra",
+      "actual": "rct",
+      "predicted": "other",
+      "correct": false,
+      "evidence": "During a 4-wk period, we provided hypoenergetic (~40% reduction compared with requirements) diets providing 33 ± 1 kcal/kg LBM to young men who were randomly assigned (n = 20/group) to consume either a lower-protein (1.2 g · kg(-1) · d(-1)) control diet (CON) or a higher-protein (2.4 g · kg(-1) · d(-1)) diet (PRO)."
+    },
+    {
+      "id": 959,
+      "set": "extra",
+      "actual": "meta_analysis",
+      "predicted": "meta_analysis",
+      "correct": true,
+      "evidence": "Thirty-three studies (n = 2135) were included."
+    },
+    {
+      "id": 425,
+      "set": "extra",
+      "actual": "meta_analysis",
+      "predicted": "meta_analysis",
+      "correct": true,
+      "evidence": "Randomized controlled trials were searched in nine electronic databases up to December 2020."
+    },
+    {
+      "id": 880,
+      "set": "extra",
+      "actual": "review",
+      "predicted": "review",
+      "correct": true,
+      "evidence": "This review aims to investigate the combinatory effects on body composition, muscle strength, and bone mineral density."
+    },
+    {
+      "id": 109,
+      "set": "extra",
+      "actual": "other",
+      "predicted": "rct",
+      "correct": false,
+      "evidence": "Resistance-trained males (n = 28; n = 21 completers) were assigned to 6 weeks of supervised RT and daily consumption of a high-calorie protein/carbohydrate supplement with a target body mass (BM) gain of ≥0.45 kg·wk-1."
+    },
+    {
+      "id": 916,
+      "set": "extra",
+      "actual": "rct",
+      "predicted": "rct",
+      "correct": true,
+      "evidence": "Participants were randomized to a 6-month CR intervention with or without a RT program."
+    },
+    {
+      "id": 438,
+      "set": "extra",
+      "actual": "review",
+      "predicted": "review",
+      "correct": true,
+      "evidence": "Studies (N = 6) needed to use adult (≥ 18 yrs), energy-restricted, resistance-trained (> 6 months) humans of lower body fat (males ≤ 23% and females ≤ 35%) performing resistance training."
+    },
+    {
+      "id": 996,
+      "set": "extra",
+      "actual": "rct",
+      "predicted": "rct",
+      "correct": true,
+      "evidence": "Subjects (n = 27) were overweight and obese (BMI 31.7 +/- 3.6 kg/m(2)) older (age 67 +/- 4 years) adults and were randomized into either a 10-week Dietary Approaches to Stop Hypertension for weight loss diet (DASH, n = 12) or DASH plus moderate intensity resistance training (DASH-RT, n = 15)."
+    },
+    {
+      "id": 1039,
+      "set": "extra",
+      "actual": "rct",
+      "predicted": "rct",
+      "correct": true,
+      "evidence": "Participants were randomly assigned to energy restriction (WLoss group; n = 9) or energy restriction plus RT (RT + WLoss group; n = 10)."
+    }
+  ]
+}

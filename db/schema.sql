@@ -94,3 +94,5 @@ ALTER TABLE claim_papers ADD COLUMN IF NOT EXISTS criteria_met jsonb;
 ALTER TABLE claim_papers ADD COLUMN IF NOT EXISTS prefilter_score int;
 ALTER TABLE claim_papers ADD COLUMN IF NOT EXISTS study_type text
     CHECK (study_type IN ('meta_analysis', 'rct', 'review', 'other'));
+-- The phrase from the title/abstract the model quoted to justify study_type.
+ALTER TABLE claim_papers ADD COLUMN IF NOT EXISTS study_type_evidence text;
