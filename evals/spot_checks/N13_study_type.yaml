@@ -1,0 +1,33 @@
+# Study-type spot check: qwen2.5:7b labels (change 4 run, commit 135fd27) vs. the design
+# stated in each paper's title/abstract. Papers were taken in order from a random sample
+# (md5 of paper id) of the 150 judged N13 links, skipping two whose design the abstract
+# doesn't make clear; Helms 2023 was added explicitly.
+# Result: 9 of 20 wrong. All 9 are randomized trials labelled "other"; every one of them
+# says "randomized/randomly assigned" only in the abstract, not the title.
+model: qwen2.5:7b
+checked: 2026-11-29
+papers:
+  - {id: 35,  doi: 10.1080/15502783.2026.2743880, model: review,        actual: review,        evidence: "structured narrative review"}
+  - {id: 19,  doi: 10.3390/nu10020180,            model: review,        actual: review,        evidence: "\"Recent Perspectives...\"; narrative review"}
+  - {id: 63,  doi: 10.1111/sms.14075,             model: meta_analysis, actual: meta_analysis, evidence: "\"A meta-analysis and meta-regression\""}
+  - {id: 27,  doi: 10.1007/s00421-026-06209-6,    model: other,         actual: rct,           evidence: "\"randomized into one of three nutritional conditions\""}
+  - {id: 564, doi: 10.1186/s12967-016-1044-0,     model: other,         actual: rct,           evidence: "\"randomly assigned to time-restricted feeding (TRF) or normal diet\""}
+  - {id: 933, doi: 10.1016/j.orcp.2014.12.002,    model: other,         actual: other,         evidence: "\"A prospective study\" (single cohort)"}
+  - {id: 863, doi: 10.32926/2021.10.lon.bodie,    model: other,         actual: other,         evidence: "art-history essay"}
+  - {id: 864, doi: 10.3390/healthcare12090932,    model: rct,           actual: rct,           evidence: "\"A Randomized Clinical Trial\" (title)"}
+  - {id: 963, doi: 10.3390/nu18223878,            model: meta_analysis, actual: meta_analysis, evidence: "\"A Systematic Review and Meta-Analysis\""}
+  - {id: 870, doi: 10.1101/cshperspect.a029769,   model: review,        actual: review,        evidence: "\"This review will focus on...\""}
+  - {id: 123, doi: 10.3390/nu16081122,            model: other,         actual: other,         evidence: "\"A Modeling Study\""}
+  - {id: 769, doi: 10.53520/jen2021.103105,       model: review,        actual: review,        evidence: "literature review of five studies, no pooling"}
+  - {id: 97,  doi: 10.1186/s40798-023-00651-y,    model: other,         actual: rct,           evidence: "Helms 2023: \"We randomized 21 trained lifters...\""}
+  - {id: 890, doi: 10.1123/ijsn.6.3.285,          model: other,         actual: rct,           evidence: "\"randomly assigned to either diet only... or diet combined with resistance training\""}
+  - {id: 884, doi: 10.3389/fphys.2023.1210567,    model: other,         actual: rct,           evidence: "\"randomized to either 2-weeks of LCD... or LCD + INT\""}
+  - {id: 888, doi: 10.1089/met.2011.0104,         model: other,         actual: rct,           evidence: "\"matched... and randomized to LFD, LFD&PRE, CRD, and CRD&PRE\""}
+  - {id: 236, title: "Effects of high-calorie supplements on body composition and muscular strength following resistance training (2002)",
+               model: other,         actual: rct,           evidence: "\"randomly divided into 3 groups\""}
+  - {id: 889, doi: 10.3945/ajcn.117.158246,       model: other,         actual: rct,           evidence: "\"In a randomized parallel-design study\""}
+  - {id: 292, doi: 10.1152/ajpendo.00590.2013,    model: other,         actual: other,         evidence: "acute within-subject metabolic study; no randomization stated"}
+  - {id: 899, doi: 10.1093/ajh/hps050,            model: other,         actual: rct,           evidence: "\"randomly assigned to LIRET, diet, or diet + LIRET\""}
+skipped_unclear:
+  - {id: 883, reason: "randomized lab experiment on food choice; not clearly a trial"}
+  - {id: 885, doi: 10.1007/s40279-019-01053-5, reason: "abstract reads as a review but doesn't say so"}
