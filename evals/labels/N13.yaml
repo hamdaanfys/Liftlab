@@ -2,6 +2,12 @@
 # openalex:/paper: id). `eval search` uses them for precision@10;
 # `eval label N13` asks only about top papers not labeled yet.
 # Gold papers (evals/gold_papers.yaml) count as relevant without a label.
+#
+# Rule (owner, 2026-11-29): relevant = shows what happens to muscle/lean mass in healthy or
+# resistance-trained people at a given energy intake (deficit, maintenance or surplus).
+# Applied so far: dieting-strategy trials in trained people (flexible vs rigid dieting,
+# intermittent energy restriction) are relevant; trials in clinical or weight-loss
+# populations (obese elderly, MASLD) are not.
 claim: N13
 labels:
   10.1519/ssc.0000000000000888:
@@ -25,7 +31,7 @@ labels:
       individuals
     labeled: '2026-11-29'
   10.3390/nu18010083:
-    relevant: true
+    relevant: false
     title: Independent and Combined Effects of Resistance Training and Whey Protein on Skeletal Muscle
       Mass and Function in Individuals with MASLD Under Caloric Restriction
     labeled: '2026-11-29'
@@ -40,12 +46,12 @@ labels:
       A Systematic Review and Meta-Analysis'
     labeled: '2026-11-29'
   10.1186/s12970-021-00452-2:
-    relevant: false
+    relevant: true
     title: 'Flexible vs. rigid dieting in resistance-trained individuals seeking to optimize their physiques:
       A randomized controlled trial'
     labeled: '2026-11-29'
   10.3390/jfmk5010019:
-    relevant: false
+    relevant: true
     title: Intermittent Energy Restriction Attenuates the Loss of Fat Free Mass in Resistance Trained
       Individuals. A Randomized Controlled Trial
     labeled: '2026-11-29'
