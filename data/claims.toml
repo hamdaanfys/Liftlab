@@ -222,6 +222,14 @@ question = "Does it measure muscle mass or lean mass (e.g. lean/fat-free mass, m
 terms = ["muscle mass", "lean mass", "lean body mass", "fat-free mass", "hypertroph", "muscle thickness",
          "cross-sectional area", "body composition", "build muscle", "muscle gain", "muscle growth"]
 
+[[claims.criteria]]
+name = "trained_or_healthy"
+question = "Are the participants resistance-trained, or healthy adults not in a weight-loss program?"
+terms = ["resistance-trained", "resistance trained", "trained individuals", "trained men", "trained women",
+         "trained males", "trained females", "trained lifters", "lifters", "athletes", "bodybuilder",
+         "powerlift", "healthy", "young men", "young women", "young adults", "recreationally active",
+         "physically active"]
+
 # ── Supplements ─────────────────────────────────────────────────────────────
 
 [[claims]]
