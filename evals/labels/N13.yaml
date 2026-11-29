@@ -1,0 +1,51 @@
+# The owner's relevance labels for N13's top-ranked papers, keyed by DOI (or
+# openalex:/paper: id). `eval search` uses them for precision@10;
+# `eval label N13` asks only about top papers not labeled yet.
+# Gold papers (evals/gold_papers.yaml) count as relevant without a label.
+claim: N13
+labels:
+  10.1519/ssc.0000000000000888:
+    relevant: true
+    title: 'Effect of Dietary Protein on Fat-Free Mass in Energy Restricted, Resistance-Trained Individuals:
+      An Updated Systematic Review With Meta-Regression'
+    labeled: '2026-11-29'
+  10.1111/sms.14237:
+    relevant: true
+    title: Resistance training volume does not influence lean mass preservation during energy restriction
+      in trained males
+    labeled: '2026-11-29'
+  10.1249/mss.0000000000002636:
+    relevant: true
+    title: 'Continuous versus Intermittent Dieting for Fat Loss and Fat-Free Mass Retention in Resistance-trained
+      Adults: The ICECAP Trial'
+    labeled: '2026-11-29'
+  10.1186/1550-2783-11-19:
+    relevant: true
+    title: The effects of consuming a high protein diet (4.4 g/kg/d) on body composition in resistance-trained
+      individuals
+    labeled: '2026-11-29'
+  10.3390/nu18010083:
+    relevant: true
+    title: Independent and Combined Effects of Resistance Training and Whey Protein on Skeletal Muscle
+      Mass and Function in Individuals with MASLD Under Caloric Restriction
+    labeled: '2026-11-29'
+  10.3389/fnut.2025.1579024:
+    relevant: false
+    title: 'Comparing exercise modalities during caloric restriction: a systematic review and network
+      meta-analysis on body composition'
+    labeled: '2026-11-29'
+  10.3390/nu10040423:
+    relevant: false
+    title: 'Resistance Training Prevents Muscle Loss Induced by Caloric Restriction in Obese Elderly Individuals:
+      A Systematic Review and Meta-Analysis'
+    labeled: '2026-11-29'
+  10.1186/s12970-021-00452-2:
+    relevant: false
+    title: 'Flexible vs. rigid dieting in resistance-trained individuals seeking to optimize their physiques:
+      A randomized controlled trial'
+    labeled: '2026-11-29'
+  10.3390/jfmk5010019:
+    relevant: false
+    title: Intermittent Energy Restriction Attenuates the Loss of Fat Free Mass in Resistance Trained
+      Individuals. A Randomized Controlled Trial
+    labeled: '2026-11-29'
