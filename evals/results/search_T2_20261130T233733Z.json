@@ -2,9 +2,9 @@
   "eval": "search",
   "claim_id": "T2",
   "claim": "1–2 sets to failure per exercise is enough",
-  "timestamp": "2026-11-30T23:34:21+00:00",
+  "timestamp": "2026-11-30T23:37:33+00:00",
   "git": {
-    "commit": "b5729c0",
+    "commit": "2bdc57b",
     "dirty": false
   },
   "label": "T2 held-out, frozen setup",
@@ -32,8 +32,8 @@
   "recall_at_20": 0.8,
   "mean_rank": 14.8,
   "n_missed_reachable": 0,
-  "precision_at_10": 0.7,
-  "relevant_at_10": 7,
+  "precision_at_10": 0.6,
+  "relevant_at_10": 6,
   "unlabeled_at_10": 0,
   "gold": [
     {
@@ -131,7 +131,7 @@
       "rank": 4,
       "key": "10.1016/j.archger.2024.105474",
       "title": "Higher volume resistance training enhances whole-body muscle hypertrophy in postmenopausal and older females: A secondary analysis of systematic review and meta-analysis of randomized clinical trials",
-      "relevant": true,
+      "relevant": false,
       "source": "label",
       "relevance": 1.0
     },
