@@ -13,3 +13,16 @@ N13:
     also_relevant_to: [N2]
   - doi: 10.3389/fnut.2019.00131
     label: Slater et al. 2019, review ("Is an Energy Surplus Required to Maximize Skeletal Muscle Hypertrophy...")
+
+# T2 is a held-out test of the setup frozen on N13: gold set chosen by the owner before any T2 run.
+T2:
+  - doi: 10.1080/02640414.2016.1210197
+    label: Schoenfeld, Ogborn & Krieger 2017, dose-response meta-analysis (J Sports Sci)
+  - doi: 10.1249/MSS.0000000000001764
+    label: Schoenfeld et al. 2019, RCT, volume in trained men
+  - doi: 10.2478/hukin-2022-0017
+    label: Baz-Valle et al. 2022, systematic review of training volumes
+  - doi: 10.1007/s40279-025-02344-w
+    label: Pelland et al. 2025, dose-response meta-regressions (Sports Med; peer-reviewed version of the SportRxiv preprint)
+  - doi: 10.1123/ijspp.2018-0427
+    label: Heaselgrave et al. 2019, RCT, weekly volume in trained men
