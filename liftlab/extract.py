@@ -160,6 +160,11 @@ def parse_value(field: str, raw: str) -> str | None:
     return raw
 
 
+def same_text(a: str, b: str) -> bool:
+    """Free-text values match if equal up to case and whitespace."""
+    return " ".join(a.lower().split()) == " ".join(b.lower().split())
+
+
 def check_field(field: str, value: str, quote: str, abstract: str) -> tuple[str, str, str | None]:
     """(value, quote, dropped_reason): the value survives only with a verbatim quote."""
     parsed = parse_value(field, value)

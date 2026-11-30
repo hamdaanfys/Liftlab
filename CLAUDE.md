@@ -20,6 +20,11 @@ Nothing AI-produced is treated as final until a human approves it.
   `get_client()` + `complete` / `complete_json`. To add a paid API, add a class there.
 - `liftlab/sources.py`: OpenAlex/PubMed clients returning `Paper` records.
 - `liftlab/search.py`: `search` command: LLM queries → fetch → dedupe → save → relevance.
+- `liftlab/extract.py`: `extract` command: four small LLM calls per paper; a field keeps its value
+  only if its quote is verbatim in the abstract. `PROMPT_VERSION` must be bumped on any prompt change.
+- `liftlab/review.py`: `review` command; stance is asked blind (owner first, then the model's answer).
+- `evals/extractions/<claim>.yaml`: the owner's reviewed extraction values (ground truth) and the
+  claim's stance rule. `eval extract <claim...>` scores the latest extraction against it.
 - `liftlab/cli.py`: argparse entry point (`python -m liftlab <command>`).
 
 ## Data model
@@ -30,11 +35,14 @@ Nothing AI-produced is treated as final until a human approves it.
 - `claim_papers`: link + relevance (0–1) + reason, stance, extracted study fields,
   AI summary, review_status, and which `model` produced the AI fields.
 - `search_runs`: queries used per search, for reproducibility and the future watcher.
+- `extractions` + `extraction_fields`: one row per extractor run per claim–paper link (model,
+  prompt_version, abstract hash, raw output) and one per field (value, quote, dropped_reason).
+  The older extraction columns on `claim_papers` are unused.
 
 ## Roadmap
 1. ✅ Schema, seed, docker.
 2. ✅ Paper search + relevance screening (`python -m liftlab search <id>`).
-3. Evidence extraction: stance, study design, sample size, trained/untrained, duration,
+3. (in progress: extract-v1 on the 10 gold papers) Evidence extraction: stance, study design, sample size, trained/untrained, duration,
    main finding, summary per claim–paper link.
 4. Human review flow (approve/reject links, approve claims).
 5. Evidence scoring per claim.

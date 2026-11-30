@@ -345,3 +345,114 @@ def print_history(claim_id: str) -> None:
               f"{(mean_rank if mean_rank is not None else '—'):>7} {(f'{p10:.0%}' if p10 is not None else '—'):>5} "
               f"{r['n_linked']:>6} {r['n_rated']:>6} "
               f"{(f'{dur / 60:.1f} min' if dur else '—'):>8}")
+
+
+# ── extraction eval ─────────────────────────────────────────────────────────
+
+OUTCOMES = ("correct", "wrong", "missed", "invented", "unscored")
+
+
+def score_field(field: str, model_value: str, truth: dict) -> str:
+    """correct / wrong / missed (empty, truth has a value) / invented (value, truth is empty) /
+    unscored (free text worded differently from the reviewed value; `liftlab review` asks)."""
+    from liftlab.extract import FIELDS, same_text
+
+    t = truth["value"]
+    if not t or not model_value:
+        return "correct" if t == model_value else ("missed" if t else "invented")
+    if FIELDS[field][0] != "text":
+        return "correct" if model_value == t else "wrong"
+    if same_text(model_value, t) or any(same_text(model_value, v) for v in truth.get("accepted", [])):
+        return "correct"
+    return "wrong" if any(same_text(model_value, v) for v in truth.get("rejected", [])) else "unscored"
+
+
+def eval_extract(claim_ids: list[str]) -> dict:
+    """Score each paper's latest extraction against the owner's truth files (pooled over claims)."""
+    from liftlab.extract import FIELDS, STANCES, latest_extractions, load_truth, parse_value
+    from liftlab.review import model_answer
+
+    per_field = {f: {**{o: 0 for o in OUTCOMES}, "unreviewed": 0, "given": 0, "quote_dropped": 0,
+                     "dropped_but_right": 0} for f in FIELDS}
+    labels = [*STANCES, ""]
+    confusion = {t: {m: 0 for m in labels} for t in labels}
+    papers, runs = [], set()
+    with connect() as conn:
+        for claim_id in claim_ids:
+            truth_papers = load_truth(claim_id)["papers"]
+            for ext in latest_extractions(conn, claim_id):
+                runs.add((ext["model"], ext["prompt_version"]))
+                truth = (truth_papers.get(ext["doi"]) or {}).get("fields", {})
+                outcomes = {}
+                for f in FIELDS:
+                    value, _, dropped, raw = model_answer(ext, f)
+                    stats = per_field[f]
+                    if value or dropped in ("no_quote", "quote_not_verbatim"):
+                        stats["given"] += 1
+                        stats["quote_dropped"] += bool(dropped)
+                    if f not in truth:
+                        stats["unreviewed"] += 1
+                        continue
+                    outcomes[f] = score_field(f, value, truth[f])
+                    stats[outcomes[f]] += 1
+                    if dropped in ("no_quote", "quote_not_verbatim") and truth[f]["value"]:
+                        raw_value = parse_value(f, raw)
+                        stats["dropped_but_right"] += bool(raw_value) and score_field(
+                            f, raw_value, truth[f]) == "correct"
+                    if f == "stance":
+                        confusion[truth[f]["value"]][value] += 1
+                papers.append({"claim_id": claim_id, "doi": ext["doi"], "title": ext["title"],
+                               "extraction_id": ext["id"], "outcomes": outcomes})
+
+    for stats in per_field.values():
+        scored = sum(stats[o] for o in OUTCOMES if o != "unscored")
+        stats["accuracy"] = stats["correct"] / scored if scored else None
+    report = {
+        "eval": "extract",
+        "claim_ids": claim_ids,
+        "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "git": _git_state(),
+        "runs": [{"model": m, "prompt_version": v} for m, v in sorted(runs)],
+        "n_papers": len(papers),
+        "fields": per_field,
+        "stance_accuracy": per_field["stance"]["accuracy"],
+        "stance_confusion": confusion,
+        "papers": papers,
+    }
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    stamp = report["timestamp"].replace(":", "").replace("-", "").replace("+0000", "Z")
+    path = RESULTS_DIR / f"extract_{'_'.join(claim_ids)}_{stamp}.json"
+    path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
+    report["path"] = str(path.relative_to(ROOT))
+    return report
+
+
+def print_extract_report(rep: dict) -> None:
+    runs = ", ".join(f"{r['model']} {r['prompt_version']}" for r in rep["runs"]) or "none"
+    print(f"Extraction eval: {' + '.join(rep['claim_ids'])} · {rep['n_papers']} papers · {runs}\n")
+    head = (f"  {'field':<20} {'accuracy':>9} {'correct':>8} {'wrong':>6} {'missed':>7} {'invented':>9} "
+            f"{'unscored':>9} {'unreviewed':>11} {'quotes ok':>10} {'dropped/right':>14}")
+    print(head)
+    print("  " + "-" * (len(head) - 2))
+    for f, s in rep["fields"].items():
+        scored = s["correct"] + s["wrong"] + s["missed"] + s["invented"]
+        acc = f"{s['correct']}/{scored}" if scored else "—"
+        quotes = f"{s['given'] - s['quote_dropped']}/{s['given']}" if s["given"] else "—"
+        print(f"  {f:<20} {acc:>9} {s['correct']:>8} {s['wrong']:>6} {s['missed']:>7} {s['invented']:>9} "
+              f"{s['unscored']:>9} {s['unreviewed']:>11} {quotes:>10} "
+              f"{(str(s['dropped_but_right']) if s['quote_dropped'] else '—'):>14}")
+    print("\n  quotes ok: values whose quote was found verbatim, of values the model gave.")
+    print("  dropped/right: values dropped for their quote that would have been correct.")
+
+    conf = rep["stance_confusion"]
+    labels = list(conf)
+    name = lambda l: l or "(empty)"
+    print("\n  Stance (rows: owner, columns: model)")
+    print("  " + " " * 12 + "".join(f"{name(m):>12}" for m in labels))
+    for t in labels:
+        if any(conf[t].values()):
+            print(f"  {name(t):<12}" + "".join(f"{conf[t][m]:>12}" for m in labels))
+    s = rep["fields"]["stance"]
+    scored = s["correct"] + s["wrong"] + s["missed"] + s["invented"]
+    print(f"\n  Stance accuracy {s['correct']}/{scored}" if scored else "\n  Stance: nothing reviewed yet")
+    print(f"\nSaved {rep['path']}")
