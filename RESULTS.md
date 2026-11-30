@@ -1,0 +1,215 @@
+# LiftLab search pipeline: results on N13
+
+Results as of 2026-11-29. The search setup is frozen at change 7 (git tag `n13-frozen`).
+
+## What LiftLab does
+
+LiftLab is a personal evidence engine for lifting and nutrition. The owner writes down claims
+they believe, such as **N13: "You don't need a bulk to build muscle"**. A local AI pipeline then
+finds the scientific papers that bear on each claim and ranks them, and the owner reviews the
+result. Nothing the AI produces counts as final until a human approves it.
+
+This document covers step 2 of the roadmap: **finding and ranking papers**. For one claim, the
+search does the following:
+
+1. A local LLM (qwen2.5:7b via Ollama) writes search queries.
+2. OpenAlex and PubMed are searched with them. Duplicates are removed, and missing abstracts are
+   filled in from PubMed.
+3. Citation chaining: reviews that pass a structured check become seeds. Their references and
+   the papers citing them are added.
+4. A keyword pre-filter picks which papers the LLM judges, and the LLM checks each against the
+   claim's criteria and labels its study type.
+5. Papers are ranked so that those meeting every criterion come first, ordered by study type.
+
+All of this was developed and measured on one claim, N13.
+
+## Eval setup
+
+### Gold set
+`evals/gold_papers.yaml` lists 5 papers that any good search for N13 must find:
+
+| Paper | Type |
+|---|---|
+| Murphy & Koehler 2022, *Energy deficiency impairs resistance training gains in lean mass but not strength* | meta-analysis |
+| Helms et al. 2023, *Effect of small and large energy surpluses…* | RCT, trained lifters |
+| Barakat et al. 2020, *Body recomposition: can trained individuals build muscle and lose fat at the same time?* | narrative review |
+| Longland et al. 2016, *Higher compared with lower dietary protein during an energy deficit…* | RCT |
+| Slater et al. 2019, *Is an energy surplus required to maximize skeletal muscle hypertrophy…?* | review |
+
+### Metrics
+`python -m liftlab eval search N13` reports the following metrics. Each result is saved to
+`evals/results/`, and `eval history N13` compares runs.
+
+- **Recall**: gold papers linked to the claim, out of 5.
+- **Recall@10 / @20**: gold papers ranked in the top 10 / top 20.
+- **Mean rank**: the average rank of the gold papers that were found. Lower is better. It only
+  covers papers that were found, so compare it between runs with equal recall.
+- **Precision@10 (P@10)**: relevant papers in the top 10. Gold papers count as relevant. The
+  owner labels every other top-10 paper, and labels are saved in `evals/labels/N13.yaml` so later
+  runs reuse them. P@10 is reported only once every top-10 paper is gold or labeled. The labeling
+  rule is recorded in that file:
+
+  > relevant = shows what happens to muscle/lean mass in healthy or resistance-trained people
+  > at a given energy intake (deficit, maintenance or surplus).
+
+  Under this rule, dieting-strategy trials in trained people count as relevant: flexible vs rigid
+  dieting, intermittent energy restriction, and protein intake during a deficit. Trials in
+  clinical or weight-loss populations do not, for example obese elderly people or MASLD patients.
+- **Candidates / judged / runtime**: papers linked, papers the LLM judged, and wall-clock time.
+  Runs use `scripts/measure.sh`, which also records the Ollama runner's peak memory. That stayed
+  at about 3.6–4.7 GB throughout.
+
+### Study-type spot-check
+The LLM labels every judged paper as meta_analysis, rct, review or other. Higher types rank
+higher, so a wrong label moves a paper. To check these labels, 30 judged papers were checked by
+hand against the design stated in their title and abstract (`evals/spot_checks/N13_study_type.yaml`):
+
+- a main set of 20 papers, taken from a random sample and including Helms 2023;
+- an extra set of 10 papers.
+
+`scripts/spot_check_study_type.py N13 [--rev <commit>]` re-judges both sets with the current
+prompt, or with an older commit's prompt.
+
+## Results
+
+All runs use claim N13 and qwen2.5:7b. The table runs in chronological order. The early rows
+(A–C) are a first round of experiments, before the changes were numbered.
+
+| Run | What changed | Recall | @10 | @20 | Mean rank | P@10 | Candidates | Judged | Runtime |
+|---|---|---|---|---|---|---|---|---|---|
+| Baseline | LLM writes 3–5 queries; 0–100 relevance score | 3/5 | 3/5 | 3/5 | 6.3 | – | 67 | 67 | 6.0 min |
+| A. Abstract backfill | Fill missing abstracts from PubMed instead of dropping papers | 3/5 | 3/5 | 3/5 | 6.3 | – | 67 | 67 | 3.3 min |
+| B. Sub-question queries | Split the claim into sub-questions; 20 results per query | **2/5** | 1/5 | 2/5 | 8.5 | – | 62 | 62 | 6.2 min |
+| C. Uncapped chaining * | Chain from every highly rated review, with no caps | 5/5 | 0/5 | 1/5 | 93.2 | – | 794 | 722 | > 1 h |
+| 1. Vocabulary queries † | Revert B; translate gym terms into research terms and search both phrasings | 3/5 | 2/5 | 3/5 | 6.7 | – | 65 | 65 | 4.7 min |
+| 2. Seed check + caps | Chain only from reviews meeting every criterion; 50 papers per seed | 5/5 | 1/5 | 2/5 | 41.0 | – | 225 | 225 | 31.4 min |
+| 3. Structured judgment | Rank by criteria met + study type, replacing the 0–100 score | 5/5 | 1/5 | 2/5 | 52.2 | – | 482 | 482 | 80.1 min ‡ |
+| 4. Keyword pre-filter | LLM judges only the top 150 papers by keyword score | 5/5 | 1/5 | 3/5 | 29.4 | – | 491 | 150 | 17.5 min |
+| 5. Population criterion | Fourth criterion: trained, or healthy and not in a weight-loss program | 5/5 | 1/5 | 2/5 | 30.8 | 7/10 | 275 | 150 | 17.4 min |
+| 6. Study-type prompt | Type definitions, examples and a quoted design sentence, in the criteria prompt | **3/5** | 1/5 | 2/5 | 31.3 | – § | 117 | 117 | 25.5 min |
+| **7. Separate study-type call** | Criteria prompt back to change 5; study type in its own call | **5/5** | **2/5** | **3/5** | 33.0 | **8/10** | 267 | 150 | 40.6 min |
+
+\* Stopped before every paper was judged. The numbers are provisional and no eval was saved.
+† Run with `--no-chain`, because chaining had no caps yet.
+‡ 54 min before a pause (slowed by memory swapping), plus 26 min resumed with `--resume`.
+§ Not labeled, because change 7 replaced change 6 straight away.
+
+Gold-paper ranks, in the order M&K · Helms · Barakat · Longland · Slater:
+
+| Run | Ranks |
+|---|---|
+| C. Uncapped chaining | 22 · 15 · 73 · 279 · 77 |
+| 4. Keyword pre-filter | 2 · 40 · 77 · 12 · 16 |
+| 5. Population criterion | 2 · 19 · 50 · 29 · 54 |
+| 6. Study-type prompt | 1 · 17 · not found · not found · 76 |
+| 7. Separate study-type call | 1 · 9 · 67 · 18 · 70 |
+
+Study-type spot-check (papers labeled wrong):
+
+| Prompt | Main set (20) | Extra set (10) |
+|---|---|---|
+| Original prompt | 9 | 4 |
+| Change 6 (in the criteria prompt) | 0 | 2 |
+| Change 7 (separate call) | 1 | 1 |
+
+## What each change taught us
+
+- **A. Abstract backfill.** No change in recall. The two missing gold papers weren't being
+  dropped for lack of an abstract; the queries never reached them. The change was kept because
+  dropping papers without abstracts is wrong anyway.
+- **B. Sub-question queries (regression).** Recall fell from 3/5 to 2/5. qwen2.5:7b split the
+  claim into overlapping sub-questions and wrote near-duplicate queries, and doubling the results
+  per query only added noise. Asking a 7B model to plan a search makes things worse. It does
+  better with a simple prompt plus deterministic help, so this change was reverted.
+- **C. Uncapped chaining.** This was the first time all 5 gold papers were found. Barakat and
+  Longland are reachable only through the reference lists of other reviews, not through keyword
+  search. But chaining from every highly rated review pulled in 794 papers, took over an hour,
+  and buried the gold papers (mean rank 93). **Chaining solves recall; it needs to be narrow.**
+- **1. Vocabulary queries.** Translating gym words (cut, bulk, recomp, trained lifters) into
+  research vocabulary, and searching both phrasings, restored 3/5. That appears to be the most
+  keyword search alone can reach for N13.
+- **2. Seed check + caps.** Chaining only from reviews that meet every criterion, with at most 50
+  papers per seed, kept recall at 5/5 with 225 candidates in about 30 min. Ranking was now the
+  bottleneck: @10 was 1/5 and mean rank 41, because the 0–100 scores bunch up around a few values.
+- **3. Structured judgment.** Yes/no criteria plus study type are easier to read and debug than
+  a 0–100 score, but ranking didn't improve: mean rank rose to 52. Judging all 482 candidates
+  also made the run slow, and memory pressure made it worse. The spot-check later showed why
+  ranking suffered: the model labeled 9 of 20 RCTs as "other" when the randomization was stated
+  only in the abstract. That pushed trials like Helms down.
+- **4. Keyword pre-filter.** A cheap keyword score that picks the 150 papers for the LLM to judge
+  cut runtime from 80 to 17.5 min, with no loss of recall. Mean rank improved to 29.4. Fewer
+  off-topic papers were judged, and the keyword score now breaks ties between equal scores.
+- **5. Population criterion.** The fourth criterion (trained, or healthy and not dieting for
+  weight loss) is meant to push weight-loss and clinical trials out of the full-match tier. The
+  7B model still passes some of them, for example the obese-elderly meta-analysis. P@10 was first
+  measured here, at 7/10. Gold mean rank barely moved (29.4 → 30.8), so any gain is in what fills
+  the top 10, which earlier runs didn't measure.
+- **6. Study-type prompt (regression).** Definitions, examples and a required quote fixed the
+  study-type labels: 13/30 wrong became 2/30. They also made the same call stricter on the
+  unrelated criteria. On the 5 gold papers, "yes" answers fell from 17/20 to 11/20. Only 1 of 3
+  candidate reviews passed the seed check, so Barakat and Longland were never chained, and recall
+  fell to 3/5. Lesson: **with a 7B model, extra instructions in one call change its answers to
+  every other question in that call.** Keep separate tasks in separate calls. A field name matters
+  too: a field named `type_evidence` got label words back, while `design_quote` with an explicit
+  instruction got real quotes.
+- **7. Separate study-type call.** The criteria call was restored byte-for-byte to change 5's
+  prompt, and study type got its own short call. This kept both gains: recall 5/5, the best
+  @10 / @20 so far (2/5 and 3/5), P@10 8/10, and 2/30 study-type errors. The cost is runtime: two
+  LLM calls per paper take 40.6 min, against 17.4 for change 5.
+
+Change 7 was chosen over change 5 by a rule fixed before the run: higher recall first, then P@10,
+then mean rank. Recall tied at 5/5, and change 7 won on P@10 (8/10 vs 7/10). Its mean rank is
+slightly worse (33.0 vs 30.8).
+
+## Final frozen setup (change 7, commit c04935b, tag `n13-frozen`)
+
+- **Model:** qwen2.5:7b via Ollama, temperature 0, 4 concurrent requests.
+- **Queries:** the LLM writes 3–5 keyword queries in research vocabulary. Each query gets a twin
+  in the other phrasing (for example "calorie deficit" ↔ "energy deficit"). Lifting claims must
+  include resistance-training terms. OpenAlex and PubMed return 10 results per query each.
+- **Abstracts:** missing ones are filled from PubMed. Papers with no abstract anywhere are dropped.
+- **Criteria for N13** (`data/claims.toml`): resistance training; energy intake (deficit,
+  maintenance or surplus); muscle or lean mass; trained or healthy and not in a weight-loss program.
+- **Two-stage judging:** a keyword score (criteria terms, with title matches counted double)
+  picks up to 100 search hits, then chained papers up to 150 in total. For each paper, the LLM
+  makes two calls:
+  1. **Criteria call:** yes/no for each criterion, plus a one-line reason.
+  2. **Study-type call:** quotes the design sentence, then picks meta_analysis, rct, review or
+     other.
+- **Chaining:** a search hit becomes a seed if it scored ≥ 0.8, is a review or meta-analysis, and
+  meets every criterion. For each seed, its references and up to 200 citing papers are filtered
+  by title keywords, and at most 50 are kept.
+- **Ranking:** relevance = 0.85 × fraction of criteria met + 0.15 × study-type weight
+  (meta-analysis > RCT > review > other). Papers meeting every criterion score 0.85–1.0, above
+  every partial match. Ties are broken by keyword score, then year.
+
+**No more tuning on N13.** Its results are now in-sample. Future search changes are developed on
+other claims, and N13 is re-run only as a regression check.
+
+## Current limitations
+
+- **One claim.** Everything was tuned on N13, so the setup may not carry over to training or
+  supplement claims, or to claims that don't depend on chaining.
+- **A 5-paper gold set.** One paper is 20 points of recall, so a single miss or find dominates
+  the comparison. P@10 rests on one person's labels (the owner's) over 10 papers per run, and was
+  measured only for changes 5 and 7.
+- **A local 7B model.** qwen2.5:7b is sensitive to prompt wording and field names, and judges
+  criteria inconsistently. Meta-analyses in clinical populations still rank at the top: both
+  not-relevant papers in change 7's top 10 are pooled weight-loss studies. A larger model, plugged
+  in through `liftlab/llm.py`, is the obvious lever.
+- **About 40 minutes per claim**, with two LLM calls for each of up to 150 papers on a laptop.
+  That is fine for one claim at a time, but slow for the whole claim list or a weekly watcher.
+- **The spot-check sets aren't fully held out.** Both the main and extra sets were looked at while
+  writing the change 6 study-type prompt, so the 2/30 error rate is likely optimistic.
+
+## Next steps
+
+1. **Gold sets for T2, T3 and T12.** T2 is "1–2 sets to failure per exercise is enough", T3 is
+   "3–7 reps beats higher reps for size", and T12 is "training legs boosts strength everywhere
+   else". Write 5+ gold papers and a labeling rule for each, then run the frozen setup unchanged
+   to see how well it carries over. Any further search changes are developed on these claims,
+   with N13 as a regression check.
+2. **Evidence extraction** (roadmap step 3): for each claim–paper link, record stance, study
+   design, sample size, trained or untrained, duration, main finding and a summary.
+3. **Evidence scoring** for each claim (roadmap step 5), after the human review flow (step 4).
+4. **Public site** (roadmap step 7): one page per approved claim.

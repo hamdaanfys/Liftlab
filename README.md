@@ -1,7 +1,8 @@
 # LiftLab
 
 A personal evidence engine for lifting and nutrition claims. See `CLAUDE.md` for the
-full picture and roadmap.
+full picture and roadmap, and [`RESULTS.md`](RESULTS.md) for how the search pipeline
+was evaluated and what each change did.
 
 ## Requirements
 - Docker
