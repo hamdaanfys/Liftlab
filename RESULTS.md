@@ -1,6 +1,7 @@
 # LiftLab search pipeline: results on N13
 
-Results as of 2026-11-29. The search setup is frozen at change 7 (git tag `n13-frozen`).
+Results as of 2026-11-30. The search setup is frozen at change 7 (git tag `n13-frozen`) and
+was tested unchanged on a held-out claim, T2.
 
 ## What LiftLab does
 
@@ -186,17 +187,69 @@ slightly worse (33.0 vs 30.8).
 **No more tuning on N13.** Its results are now in-sample. Future search changes are developed on
 other claims, and N13 is re-run only as a regression check.
 
+## Held-out test: T2
+
+T2, **"1–2 sets to failure per exercise is enough"**, tests whether the setup frozen on N13
+carries over to a training claim, with no pipeline changes. Before any T2 search was run, three
+things were committed:
+- four criteria in `data/claims.toml`: resistance training; compares set volumes or reports a
+  volume dose-response; measures muscle size; healthy or resistance-trained adults;
+- the owner's labeling rule in `evals/labels/T2.yaml`;
+- a 5-paper gold set chosen by the owner.
+
+| Claim | Recall | @10 | @20 | Mean rank | P@10 | Candidates | Judged | Runtime |
+|---|---|---|---|---|---|---|---|---|
+| N13 (development claim, change 7) | 5/5 | 2/5 | 3/5 | 33.0 | 8/10 | 267 | 150 | 40.6 min |
+| **T2 (held out)** | **5/5** | **2/5** | **4/5** | **14.8** | **6/10** | 402 | 150 | 40.0 min |
+
+Gold ranks on T2:
+
+| Paper | Rank | Found via |
+|---|---|---|
+| Pelland et al. 2025, dose-response meta-regressions (Sports Med) | 3 | search |
+| Schoenfeld, Ogborn & Krieger 2017, dose-response meta-analysis | 5 | search |
+| Schoenfeld et al. 2019, RCT, volume in trained men | 13 | search |
+| Heaselgrave et al. 2019, RCT, weekly volume in trained men | 20 | references (chaining) |
+| Baz-Valle et al. 2022, systematic review of training volumes | 33 | references (chaining) |
+
+- **Recall carried over.** All 5 gold papers were found, and the ranking was better than on N13:
+  mean rank 14.8 against 33.0. Both claims have 5/5 recall, so their mean ranks are comparable.
+- **Chaining matters again.** Heaselgrave and Baz-Valle were reached only through citation
+  chaining, as Barakat and Longland were on N13. 7 of 9 candidate reviews passed the seed check.
+  Without chaining, recall would have been 3/5.
+- **The judge has the same weakness on both claims.** All four papers labeled not relevant in
+  T2's top 10 met every criterion, according to the LLM:
+  - two volume meta-analyses in older adults (ranks 1 and 4), accepted as "healthy adults";
+  - a women-only training meta-analysis with no volume analysis (rank 7);
+  - a trial that kept weekly sets equal and only spread them over more sessions (rank 9), so it
+    compares frequency, not volume.
+
+  On N13 the same thing happens with weight-loss meta-analyses in clinical populations. qwen2.5:7b
+  answers population questions loosely, and confuses volume with frequency. Because the ranking
+  puts meta-analyses first, any pooled study that slips through lands at the top.
+- **Caveat: the labeling rule was sharpened during T2 labeling.** After seeing the top 10, the
+  owner added two rules:
+  - Rule 1: "healthy adults" means younger and middle-aged adults. Studies in older adults,
+    postmenopausal-focused samples, clinical populations or obese populations are not relevant,
+    even if healthy or trained. The same rule applies to N13.
+  - Rule 2: a meta-analysis that analyzes volume as a moderator of hypertrophy counts as relevant.
+
+  One T2 paper was relabeled under rule 1. N13's existing labels already agreed with it. The
+  criteria given to the LLM were not changed. P@10 is therefore measured against a stricter rule
+  than the one written beforehand, and T2's 6/10 is not strictly comparable to N13's 8/10.
+
 ## Current limitations
 
-- **One claim.** Everything was tuned on N13, so the setup may not carry over to training or
-  supplement claims, or to claims that don't depend on chaining.
+- **Two claims.** Everything was tuned on N13 and tested on one held-out claim, T2. Both
+  depend heavily on citation chaining. Supplement claims, and claims with little review
+  literature, are untested.
 - **A 5-paper gold set.** One paper is 20 points of recall, so a single miss or find dominates
   the comparison. P@10 rests on one person's labels (the owner's) over 10 papers per run, and was
-  measured only for changes 5 and 7.
+  measured only for N13 changes 5 and 7 and for T2.
 - **A local 7B model.** qwen2.5:7b is sensitive to prompt wording and field names, and judges
-  criteria inconsistently. Meta-analyses in clinical populations still rank at the top: both
-  not-relevant papers in change 7's top 10 are pooled weight-loss studies. A larger model, plugged
-  in through `liftlab/llm.py`, is the obvious lever.
+  criteria inconsistently. Off-population meta-analyses still rank at the top: weight-loss
+  studies on N13, and older-adult studies on T2. It also confuses training volume with
+  frequency. A larger model, plugged in through `liftlab/llm.py`, is the obvious lever.
 - **About 40 minutes per claim**, with two LLM calls for each of up to 150 papers on a laptop.
   That is fine for one claim at a time, but slow for the whole claim list or a weekly watcher.
 - **The spot-check sets aren't fully held out.** Both the main and extra sets were looked at while
@@ -204,11 +257,11 @@ other claims, and N13 is re-run only as a regression check.
 
 ## Next steps
 
-1. **Gold sets for T2, T3 and T12.** T2 is "1–2 sets to failure per exercise is enough", T3 is
-   "3–7 reps beats higher reps for size", and T12 is "training legs boosts strength everywhere
-   else". Write 5+ gold papers and a labeling rule for each, then run the frozen setup unchanged
-   to see how well it carries over. Any further search changes are developed on these claims,
-   with N13 as a regression check.
+1. **More held-out claims: T3 and T12.** T2 is done (see above). T3 is "3–7 reps beats higher
+   reps for size", and T12 is "training legs boosts strength everywhere else". For each, write
+   5+ gold papers and a labeling rule before running, then run the frozen setup unchanged. The
+   first search change worth developing is better population and volume-vs-frequency judgment.
+   Develop it on claims other than N13 and T2, and use both as regression checks.
 2. **Evidence extraction** (roadmap step 3): for each claim–paper link, record stance, study
    design, sample size, trained or untrained, duration, main finding and a summary.
 3. **Evidence scoring** for each claim (roadmap step 5), after the human review flow (step 4).
