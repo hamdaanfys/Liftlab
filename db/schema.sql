@@ -96,3 +96,30 @@ ALTER TABLE claim_papers ADD COLUMN IF NOT EXISTS study_type text
     CHECK (study_type IN ('meta_analysis', 'rct', 'review', 'other'));
 -- The phrase from the title/abstract the model quoted to justify study_type.
 ALTER TABLE claim_papers ADD COLUMN IF NOT EXISTS study_type_evidence text;
+
+-- Evidence extraction (`liftlab extract`): one row per run of the extractor on a claim–paper link.
+-- The owner's reviewed values live in evals/extractions/<claim>.yaml, not here.
+CREATE TABLE IF NOT EXISTS extractions (
+    id               bigserial PRIMARY KEY,
+    claim_id         text   NOT NULL,
+    paper_id         bigint NOT NULL,
+    model            text   NOT NULL,
+    prompt_version   text   NOT NULL,
+    abstract_source  text   NOT NULL CHECK (abstract_source IN ('stored', 'pubmed')),
+    abstract_sha     text   NOT NULL,   -- sha256 of the abstract the quotes were checked against
+    raw              jsonb  NOT NULL,   -- each call's unedited output, keyed by call name
+    created_at       timestamptz NOT NULL DEFAULT now(),
+    FOREIGN KEY (claim_id, paper_id) REFERENCES claim_papers (claim_id, paper_id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS extractions_link_idx ON extractions (claim_id, paper_id, created_at);
+
+-- One row per extracted field. A value is kept only with a quote found verbatim in the abstract;
+-- otherwise value is '' and dropped_reason says why (the model's value stays in extractions.raw).
+CREATE TABLE IF NOT EXISTS extraction_fields (
+    extraction_id   bigint NOT NULL REFERENCES extractions (id) ON DELETE CASCADE,
+    field           text   NOT NULL,
+    value           text   NOT NULL DEFAULT '',   -- '' = not reported
+    quote           text   NOT NULL DEFAULT '',
+    dropped_reason  text   CHECK (dropped_reason IN ('no_quote', 'quote_not_verbatim', 'invalid_value')),
+    PRIMARY KEY (extraction_id, field)
+);

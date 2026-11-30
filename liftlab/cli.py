@@ -21,6 +21,17 @@ def main() -> None:
     s.add_argument("--resume", action="store_true",
                    help="finish this claim's interrupted run: judge only papers not yet judged")
 
+    x = sub.add_parser("extract", help="extract study facts, with verbatim quotes, from a claim's papers")
+    x.add_argument("claim_id")
+    xs = x.add_mutually_exclusive_group(required=True)
+    xs.add_argument("--gold", action="store_true", help="the claim's gold papers (evals/gold_papers.yaml)")
+    xs.add_argument("--paper", nargs="+", metavar="DOI", help="these linked papers")
+    x.add_argument("--force", action="store_true", help="redo papers already extracted with this model and prompt")
+
+    r = sub.add_parser("review", help="approve or correct a claim's extractions (writes evals/extractions/)")
+    r.add_argument("claim_id")
+    r.add_argument("--paper", nargs="+", metavar="DOI", help="only these papers")
+
     t = sub.add_parser("top", help="show the highest-relevance papers for a claim")
     t.add_argument("claim_id")
     t.add_argument("-n", type=int, default=10)
@@ -30,6 +41,8 @@ def main() -> None:
     es = esub.add_parser("search", help="recall of a claim's linked papers vs. evals/gold_papers.yaml")
     es.add_argument("claim_id")
     es.add_argument("--label", help="tag this run in the saved results, e.g. 'baseline'")
+    ex = esub.add_parser("extract", help="per-field extraction accuracy vs. the owner's reviewed values")
+    ex.add_argument("claim_ids", nargs="+", metavar="claim_id")
     eh = esub.add_parser("history", help="table of saved search eval results for a claim")
     eh.add_argument("claim_id")
     el = esub.add_parser("label", help="label a claim's top papers relevant or not (for precision@10)")
@@ -60,12 +73,24 @@ def main() -> None:
             run_search(claim_id, per_query=args.per_query, rerate=args.rerate, fresh=args.fresh,
                        chain=not args.no_chain)
         print_top(claim_id, args.top)
+    elif args.command == "extract":
+        from liftlab.extract import run_extract
+
+        run_extract(args.claim_id.upper(), gold=args.gold, dois=args.paper or [], force=args.force)
+    elif args.command == "review":
+        from liftlab.review import review
+
+        review(args.claim_id.upper(), dois=args.paper or [])
     elif args.command == "top":
         print_top(args.claim_id.upper(), args.n)
     elif args.command == "eval" and args.eval_command == "search":
         from liftlab.evals import eval_search, print_report
 
         print_report(eval_search(args.claim_id.upper(), label=args.label))
+    elif args.command == "eval" and args.eval_command == "extract":
+        from liftlab.evals import eval_extract, print_extract_report
+
+        print_extract_report(eval_extract([c.upper() for c in args.claim_ids]))
     elif args.command == "eval" and args.eval_command == "history":
         from liftlab.evals import print_history
 
