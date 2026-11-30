@@ -23,6 +23,32 @@ statement = "1–2 sets to failure per exercise is enough"
 read = "mixed"
 note = "Low volume works, but meta-analyses show more weekly sets → more growth, with diminishing returns. A great entry, because it questions your own approach."
 
+[[claims.criteria]]
+name = "resistance_training"
+question = "Does it study resistance training (or resistance-trained people)?"
+terms = ["resistance train", "resistance-train", "resistance exercise", "strength train", "weight train",
+         "trained individuals", "trained men", "trained women", "lifters", "bodybuilder", "powerlift"]
+
+[[claims.criteria]]
+name = "training_volume"
+question = "Does it compare different training volumes (numbers of sets), or report a volume dose-response?"
+terms = ["volume", "sets", "single set", "single-set", "multiple set", "multiple-set", "multi-set",
+         "dose-response", "dose response", "low-volume", "high-volume"]
+
+[[claims.criteria]]
+name = "muscle_size"
+question = "Does it measure muscle size (e.g. muscle thickness, cross-sectional area, muscle volume, lean mass)?"
+terms = ["hypertroph", "muscle thickness", "cross-sectional area", "muscle volume", "muscle size",
+         "muscle mass", "lean mass", "fat-free mass", "muscle growth"]
+
+[[claims.criteria]]
+name = "trained_or_healthy"
+question = "Are the participants healthy adults or resistance-trained adults?"
+terms = ["resistance-trained", "resistance trained", "trained individuals", "trained men", "trained women",
+         "trained males", "trained females", "trained lifters", "lifters", "athletes", "bodybuilder",
+         "powerlift", "healthy", "untrained", "young men", "young women", "young adults",
+         "recreationally active", "physically active"]
+
 [[claims]]
 id = "T3"
 statement = "3–7 reps beats higher reps for size"
