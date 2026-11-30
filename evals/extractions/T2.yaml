@@ -1,0 +1,15 @@
+# The owner's ground truth for evidence extraction from T2's papers, keyed by DOI.
+# Written by `liftlab review T2`; scored by `liftlab eval extract T2`.
+# Each field holds the owner's value and a verbatim quote from the abstract ("" = not reported),
+# whether the model's answer was approved or corrected, and what the model said.
+#
+# The stance rule below was written by the owner (2026-11-30) before any extraction or review.
+claim: T2
+stance_rule:
+  claim: >-
+    "1-2 sets to failure per exercise is enough"
+  supports: Low volume produces similar hypertrophy to higher volume.
+  contradicts: Higher volume produces meaningfully more hypertrophy.
+  mixed: Depends on muscle, measure or population.
+  neutral: Doesn't compare volumes.
+papers: {}
