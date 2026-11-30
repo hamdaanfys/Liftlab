@@ -1,0 +1,192 @@
+{
+  "eval": "search",
+  "claim_id": "N13",
+  "claim": "You don’t need a bulk to build muscle",
+  "timestamp": "2026-11-30T00:12:29+00:00",
+  "git": {
+    "commit": "96505c1",
+    "dirty": false
+  },
+  "label": "R7 separate study-type call",
+  "search_run": {
+    "id": 50,
+    "queries": [
+      "resistance training hypertrophy energy deficit",
+      "resistance-trained individuals lean mass gain energy surplus",
+      "body recomposition resistance training energy balance",
+      "strength training muscle growth energy deficit meta-analysis",
+      "calorie surplus vs energy deficit muscle gain resistance training",
+      "resistance training hypertrophy calorie deficit",
+      "resistance-trained individuals lean mass gain calorie surplus",
+      "strength training muscle growth calorie deficit meta-analysis",
+      "calorie surplus vs calorie deficit muscle gain resistance training",
+      "energy surplus vs energy deficit muscle gain resistance training"
+    ],
+    "model": "qwen2.5:7b",
+    "per_query": 10,
+    "n_found": 267,
+    "duration_s": 2434.6,
+    "peak_rss_mb": 46.0,
+    "run_at": "2026-11-29T19:57:52.423278+00:00"
+  },
+  "n_linked": 267,
+  "n_rated": 150,
+  "n_gold": 5,
+  "recall": 1.0,
+  "recall_at_10": 0.4,
+  "recall_at_20": 0.6,
+  "mean_rank": 33.0,
+  "n_missed_reachable": 0,
+  "precision_at_10": 0.8,
+  "relevant_at_10": 8,
+  "unlabeled_at_10": 0,
+  "gold": [
+    {
+      "doi": "10.1111/sms.14075",
+      "label": "Murphy & Koehler 2022, meta-analysis",
+      "found": true,
+      "rank": 1,
+      "title": "Energy deficiency impairs resistance training gains in lean mass but not strength: A meta‐analysis and meta‐regression",
+      "found_via": "search",
+      "relevance": 1.0,
+      "tied_ranks": [
+        1,
+        1
+      ]
+    },
+    {
+      "doi": "10.1186/s40798-023-00651-y",
+      "label": "Helms et al. 2023, RCT, trained lifters",
+      "found": true,
+      "rank": 9,
+      "title": "Effect of Small and Large Energy Surpluses on Strength, Muscle, and Skinfold Thickness in Resistance-Trained Individuals: A Parallel Groups Design",
+      "found_via": "search",
+      "relevance": 0.95,
+      "tied_ranks": [
+        8,
+        12
+      ]
+    },
+    {
+      "doi": "10.1519/ssc.0000000000000584",
+      "label": "Barakat et al. 2020, narrative review",
+      "found": true,
+      "rank": 67,
+      "title": "Body Recomposition: Can Trained Individuals Build Muscle and Lose Fat at the Same Time?",
+      "found_via": "references",
+      "relevance": 0.69,
+      "tied_ranks": [
+        67,
+        67
+      ]
+    },
+    {
+      "doi": "10.3945/ajcn.115.119339",
+      "label": "Longland et al. 2016, RCT",
+      "found": true,
+      "rank": 18,
+      "title": "Higher compared with lower dietary protein during an energy deficit combined with intense exercise promotes greater lean mass gain and fat mass loss: a randomized trial",
+      "found_via": "references",
+      "relevance": 0.95,
+      "tied_ranks": [
+        17,
+        20
+      ]
+    },
+    {
+      "doi": "10.3389/fnut.2019.00131",
+      "label": "Slater et al. 2019, review (\"Is an Energy Surplus Required to Maximize Skeletal Muscle Hypertrophy...\")",
+      "found": true,
+      "rank": 70,
+      "title": "Is an Energy Surplus Required to Maximize Skeletal Muscle Hypertrophy Associated With Resistance Training",
+      "found_via": "search",
+      "relevance": 0.69,
+      "tied_ranks": [
+        69,
+        70
+      ]
+    }
+  ],
+  "top": [
+    {
+      "rank": 1,
+      "key": "10.1111/sms.14075",
+      "title": "Energy deficiency impairs resistance training gains in lean mass but not strength: A meta‐analysis and meta‐regression",
+      "relevant": true,
+      "source": "gold",
+      "relevance": 1.0
+    },
+    {
+      "rank": 2,
+      "key": "10.3389/fnut.2025.1579024",
+      "title": "Comparing exercise modalities during caloric restriction: a systematic review and network meta-analysis on body composition",
+      "relevant": false,
+      "source": "label",
+      "relevance": 1.0
+    },
+    {
+      "rank": 3,
+      "key": "10.3390/nu10040423",
+      "title": "Resistance Training Prevents Muscle Loss Induced by Caloric Restriction in Obese Elderly Individuals: A Systematic Review and Meta-Analysis",
+      "relevant": false,
+      "source": "label",
+      "relevance": 1.0
+    },
+    {
+      "rank": 4,
+      "key": "10.1007/s00421-023-05158-8",
+      "title": "Efficacy of progressive versus severe energy restriction on body composition and strength in concurrent trained women",
+      "relevant": true,
+      "source": "label",
+      "relevance": 0.95
+    },
+    {
+      "rank": 5,
+      "key": "10.1111/sms.14237",
+      "title": "Resistance training volume does not influence lean mass preservation during energy restriction in trained males",
+      "relevant": true,
+      "source": "label",
+      "relevance": 0.95
+    },
+    {
+      "rank": 6,
+      "key": "10.1249/mss.0000000000002636",
+      "title": "Continuous versus Intermittent Dieting for Fat Loss and Fat-Free Mass Retention in Resistance-trained Adults: The ICECAP Trial",
+      "relevant": true,
+      "source": "label",
+      "relevance": 0.95
+    },
+    {
+      "rank": 7,
+      "key": "10.2478/hukin-2019-0038",
+      "title": "Effects of Different Dietary Energy Intake Following Resistance Training on Muscle Mass and Body Fat in Bodybuilders: A Pilot Study",
+      "relevant": true,
+      "source": "label",
+      "relevance": 0.95
+    },
+    {
+      "rank": 8,
+      "key": "10.1038/s41430-025-01585-2",
+      "title": "The effects of high protein intakes during energy restriction on body composition, energy metabolism and physical performance in recreational athletes",
+      "relevant": true,
+      "source": "label",
+      "relevance": 0.95
+    },
+    {
+      "rank": 9,
+      "key": "10.1186/s40798-023-00651-y",
+      "title": "Effect of Small and Large Energy Surpluses on Strength, Muscle, and Skinfold Thickness in Resistance-Trained Individuals: A Parallel Groups Design",
+      "relevant": true,
+      "source": "gold",
+      "relevance": 0.95
+    },
+    {
+      "rank": 10,
+      "key": "10.1186/s12970-021-00452-2",
+      "title": "Flexible vs. rigid dieting in resistance-trained individuals seeking to optimize their physiques: A randomized controlled trial",
+      "relevant": true,
+      "source": "label",
+      "relevance": 0.95
+    }
+  ]
+}
