@@ -8,6 +8,11 @@
 # Applied so far: dieting-strategy trials in trained people (flexible vs rigid dieting,
 # intermittent energy restriction) are relevant; trials in clinical or weight-loss
 # populations (obese elderly, MASLD) are not.
+# Rule 1 (owner, 2026-11-30, shared with T2): "Healthy adults" means healthy younger and
+#   middle-aged adults; studies in older adults (roughly 60+), postmenopausal-focused
+#   samples, clinical populations, or obese populations are not relevant even if healthy or
+#   trained, because these claims are about healthy young or middle-aged lifters.
+#   Checked against the labels above on 2026-11-30: no relabels needed.
 claim: N13
 labels:
   10.1519/ssc.0000000000000888:

@@ -5,8 +5,10 @@
 #
 # Rule (owner, 2026-11-30): relevant = compares different training volumes (sets) and
 # measures muscle hypertrophy in healthy or resistance-trained adults.
-# Rule 1 (owner, 2026-11-30): wording pending; the owner relabeled the postmenopausal/older
-#   women volume meta-analysis (10.1016/j.archger.2024.105474) as not relevant under it.
+# Rule 1 (owner, 2026-11-30): "Healthy adults" means healthy younger and middle-aged adults;
+#   studies in older adults (roughly 60+), postmenopausal-focused samples, clinical
+#   populations, or obese populations are not relevant even if healthy or trained, because
+#   these claims are about healthy young or middle-aged lifters. Applies to N13 too.
 # Rule 2 (owner, 2026-11-30): a meta-analysis that analyzes volume as a variable or moderator
 #   of hypertrophy counts as relevant, even if it doesn't directly compare volume groups. A
 #   general training-vs-no-training synthesis that doesn't analyze volume does not.
