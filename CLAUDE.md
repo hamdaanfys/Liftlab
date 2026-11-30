@@ -46,6 +46,17 @@ Nothing AI-produced is treated as final until a human approves it.
   off-question papers. A bigger model (via `llm.py`) should help; scores are for
   screening, not ranking precision.
 
+## Search setup: frozen on N13 (2026-11-29)
+N13 was the development claim for the search pipeline (changes 1–7, `eval history N13`).
+The setup is now frozen at commit c04935b (change 7): qwen2.5:7b; change 5's criteria prompt
+plus a separate study-type call; keyword pre-filter with `LLM_BUDGET` 150 / `SEARCH_BUDGET` 100;
+citation chaining from reviews meeting all criteria; N13's four criteria in `data/claims.toml`.
+Result: recall 5/5, @10 2/5, P@10 8/10, mean rank 33.0, ~40 min per run.
+- No more tuning on N13: don't change the pipeline, N13's criteria or its gold/labels files
+  to improve N13's numbers. Its results are now in-sample, so they no longer measure gains.
+- Future search changes are developed and judged on other claims. Re-run N13 only as a
+  regression check, and report its numbers without acting on them.
+
 ## Conventions
 - Run Postgres with `docker compose up -d --wait`; tests/dev assume the default
   `DATABASE_URL` in `liftlab/config.py` unless overridden.
