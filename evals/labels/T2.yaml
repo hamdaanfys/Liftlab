@@ -5,8 +5,56 @@
 #
 # Rule (owner, 2026-11-30): relevant = compares different training volumes (sets) and
 # measures muscle hypertrophy in healthy or resistance-trained adults.
+# Clarification (owner, 2026-11-30): a meta-analysis that analyzes volume as a variable or
+# moderator of hypertrophy counts as relevant, even without directly comparing volume groups.
+# A general "training vs. no training" synthesis that doesn't analyze volume does not.
+# Applied so far: volume-matched trials comparing set distribution/frequency are not relevant;
+# a women-only RT meta-analysis without a volume analysis is not relevant; a volume trial in
+# trained men during energy restriction is relevant; the volume network meta-analysis in older
+# adults is not relevant, while the volume meta-analysis in postmenopausal/older women is.
 #
 # T2 is a held-out test of the search setup frozen on N13 (tag n13-frozen): these criteria
 # and this rule were written before any T2 search was run, and nothing is tuned on T2.
 claim: T2
-labels: {}
+labels:
+  10.3390/ijerph17041285:
+    relevant: true
+    title: A Systematic Review with Meta-Analysis of the Effect of Resistance Training on Whole-Body Muscle
+      Growth in Healthy Adult Males
+    labeled: '2026-11-30'
+  10.1016/j.archger.2024.105474:
+    relevant: true
+    title: 'Higher volume resistance training enhances whole-body muscle hypertrophy in postmenopausal
+      and older females: A secondary analysis of systematic review and meta-analysis of randomized clinical
+      trials'
+    labeled: '2026-11-30'
+  10.1519/jsc.0b013e3181d4d436:
+    relevant: true
+    title: 'Single vs. Multiple Sets of Resistance Exercise for Muscle Hypertrophy: A Meta-Analysis'
+    labeled: '2026-11-30'
+  10.1152/japplphysiol.00284.2026:
+    relevant: true
+    title: Large increases in resistance training volume do not impair muscle hypertrophy or anabolic-catabolic
+      molecular signaling in trained individuals
+    labeled: '2026-11-30'
+  10.1111/sms.14237:
+    relevant: true
+    title: Resistance training volume does not influence lean mass preservation during energy restriction
+      in trained males
+    labeled: '2026-11-30'
+  10.1007/s40279-024-02123-z:
+    relevant: false
+    title: 'Effects of Resistance Training Volume on Physical Function, Lean Body Mass and Lower-Body
+      Muscle Hypertrophy and Strength in Older Adults: A Systematic Review and Network Meta-analysis of
+      151 Randomised Trials'
+    labeled: '2026-11-30'
+  10.1007/s40279-019-01247-x:
+    relevant: false
+    title: 'The Effect of Resistance Training in Women on Dynamic Strength and Muscular Hypertrophy: A
+      Systematic Review with Meta-analysis'
+    labeled: '2026-11-30'
+  10.1519/jsc.0000000000005665:
+    relevant: false
+    title: Effects of Weekly Set Distribution on Volume Load, Lower-Body Strength, and Quadriceps Muscle
+      Thickness in Trained Men
+    labeled: '2026-11-30'
