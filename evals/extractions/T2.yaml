@@ -4,12 +4,572 @@
 # whether the model's answer was approved or corrected, and what the model said.
 #
 # The stance rule below was written by the owner (2026-11-30) before any extraction or review.
+# Amended by the owner (2026-11-30, after review): neutral also covers papers that address the
+# question without directional evidence. Field audit fixes 1-20 applied the same day.
 claim: T2
 stance_rule:
-  claim: >-
-    "1-2 sets to failure per exercise is enough"
+  claim: '"1-2 sets to failure per exercise is enough"'
   supports: Low volume produces similar hypertrophy to higher volume.
   contradicts: Higher volume produces meaningfully more hypertrophy.
   mixed: Depends on muscle, measure or population.
-  neutral: Doesn't compare volumes.
-papers: {}
+  neutral: Doesn't compare volumes, or addresses the question without directional evidence (e.g. a review
+    concluding the answer is unknown).
+papers:
+  10.1080/02640414.2016.1210197:
+    title: 'Dose-response relationship between weekly resistance training volume and increases in muscle
+      mass: A systematic review and meta-analysis'
+    fields:
+      stance:
+        value: contradicts
+        quote: increases in RT volume produce greater gains in muscle
+        status: corrected
+        model_value: ''
+        model_quote: ''
+        model_dropped: no_quote
+        model_raw: contradicts
+        blind: true
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      study_design:
+        value: meta_analysis
+        quote: elucidate the effects of total weekly resistance training (RT) volume on changes in measures
+          of muscle mass via meta-regression
+        status: corrected
+        model_value: systematic_review
+        model_quote: systematically review the current literature and elucidate the effects of total weekly
+          resistance training (RT) volume on changes in measures of muscle mass via meta-regression.
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+        audit_fix: 18
+      sample_size:
+        value: ''
+        quote: ''
+        status: approved
+        model_value: ''
+        model_quote: ''
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      duration_weeks:
+        value: ''
+        quote: ''
+        status: approved
+        model_value: ''
+        model_quote: ''
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      training_status:
+        value: ''
+        quote: ''
+        status: approved
+        model_value: ''
+        model_quote: ''
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      sex:
+        value: ''
+        quote: ''
+        status: approved
+        model_value: ''
+        model_quote: ''
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      age_range:
+        value: ''
+        quote: ''
+        status: approved
+        model_value: ''
+        model_quote: ''
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      conditions_compared:
+        value: <5 vs 5–9 vs 10+ weekly sets per muscle
+        quote: Outcomes for weekly sets as a three-level categorical variable (<5, 5-9 and 10+ per muscle)
+        status: corrected
+        model_value: ''
+        model_quote: ''
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+        audit_fix: 6
+      outcome_measure:
+        value: measures of muscle mass (pooled)
+        quote: changes in measures of muscle mass
+        status: corrected
+        model_value: ''
+        model_quote: ''
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+        audit_fix: 15
+      main_finding:
+        value: More weekly RT volume gives more hypertrophy, in a graded dose-response.
+        quote: The findings indicate a graded dose-response relationship whereby increases in RT volume
+          produce greater gains in muscle hypertrophy.
+        status: corrected
+        model_value: ''
+        model_quote: ''
+        model_dropped: quote_not_verbatim
+        model_raw: The study found that increasing the number of sets led to greater gains in muscle size,
+          with each additional set correlating to a 0.37% increase in muscle gain, and a 3.9% difference
+          between higher and lower volumes of training.
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+        audit_fix: 7
+  10.1249/mss.0000000000001764:
+    title: Resistance Training Volume Enhances Muscle Hypertrophy but Not Strength in Trained Men
+    fields:
+      stance:
+        value: contradicts
+        quote: muscle hypertrophy follows a dose-response relationship
+        status: corrected
+        model_value: supports
+        model_quote: Marked increases in strength and endurance can be attained by resistance-trained
+          individuals with just three 13-min weekly sessions over an 8-wk period, and these gains are
+          similar to that achieved with a substantially greater time commitment.
+        blind: true
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      study_design:
+        value: rct
+        quote: 'Thirty-four healthy resistance-trained men were randomly assigned to one of three experimental
+          groups:'
+        status: approved
+        model_value: rct
+        model_quote: 'Thirty-four healthy resistance-trained men were randomly assigned to one of three
+          experimental groups:'
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      sample_size:
+        value: '34'
+        quote: Thirty-four healthy resistance-trained men
+        status: corrected
+        model_value: ''
+        model_quote: ''
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+        audit_fix: 4
+      duration_weeks:
+        value: '8'
+        quote: for 8 wk
+        status: corrected
+        model_value: ''
+        model_quote: ''
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+        audit_fix: 5
+      training_status:
+        value: trained
+        quote: resistance-trained
+        status: approved
+        model_value: trained
+        model_quote: resistance-trained
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      sex:
+        value: male
+        quote: men
+        status: approved
+        model_value: male
+        model_quote: men
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      age_range:
+        value: ''
+        quote: ''
+        status: approved
+        model_value: ''
+        model_quote: ''
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      conditions_compared:
+        value: low-, moderate-, and high-volume resistance training protocols
+        quote: low-, moderate-, and high-volume resistance training protocols
+        status: approved
+        model_value: low-, moderate-, and high-volume resistance training protocols
+        model_quote: low-, moderate-, and high-volume resistance training protocols
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      outcome_measure:
+        value: muscle thickness by ultrasound
+        quote: Muscle hypertrophy was evaluated using B-mode ultrasonography for the elbow flexors, elbow
+          extensors, mid-thigh, and lateral thigh.
+        status: approved
+        model_value: muscle thickness by ultrasound
+        model_quote: Muscle hypertrophy was evaluated using B-mode ultrasonography for the elbow flexors,
+          elbow extensors, mid-thigh, and lateral thigh.
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      main_finding:
+        value: The study found that higher-volume training protocols led to greater increases in muscle
+          size for the elbow flexors, mid-thigh, and lateral thigh, compared to lower-volume protocols.
+        quote: Alternatively, while all groups increased muscle size in most of the measured sites from
+          preintervention to postintervention, significant increases favoring the higher-volume conditions
+          were seen for the elbow flexors, mid-thigh, and lateral thigh.
+        status: approved
+        model_value: The study found that higher-volume training protocols led to greater increases in
+          muscle size for the elbow flexors, mid-thigh, and lateral thigh, compared to lower-volume protocols.
+        model_quote: Alternatively, while all groups increased muscle size in most of the measured sites
+          from preintervention to postintervention, significant increases favoring the higher-volume conditions
+          were seen for the elbow flexors, mid-thigh, and lateral thigh.
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+  10.2478/hukin-2022-0017:
+    title: A Systematic Review of the Effects of Different Resistance Training Volumes on Muscle Hypertrophy
+    fields:
+      stance:
+        value: mixed
+        quote: However, it appears that a high training volume is better to induce muscle mass gains in
+          the triceps
+        status: corrected
+        model_value: ''
+        model_quote: ''
+        model_dropped: no_quote
+        model_raw: contradicts
+        blind: true
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      study_design:
+        value: meta_analysis
+        quote: According to the results of this meta-analysis
+        status: corrected
+        model_value: ''
+        model_quote: ''
+        model_dropped: quote_not_verbatim
+        model_raw: systematic_review
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+        audit_fix: 11
+      sample_size:
+        value: ''
+        quote: ''
+        status: approved
+        model_value: ''
+        model_quote: ''
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      duration_weeks:
+        value: '6'
+        quote: interventions lasted at least six weeks
+        status: approved
+        model_value: '6'
+        model_quote: interventions lasted at least six weeks
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      training_status:
+        value: trained
+        quote: participants had a minimum of one year of resistance training experience
+        status: approved
+        model_value: trained
+        model_quote: participants had a minimum of one year of resistance training experience
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      sex:
+        value: male
+        quote: young, trained men
+        status: corrected
+        model_value: ''
+        model_quote: ''
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+        audit_fix: 12
+      age_range:
+        value: 18-35 years
+        quote: participants' age ranged from 18 to 35 years
+        status: approved
+        model_value: 18-35 years
+        model_quote: participants' age ranged from 18 to 35 years
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      conditions_compared:
+        value: low (<12 weekly sets) vs moderate (12-20 weekly sets) vs high (>20 weekly sets) training
+          volume
+        quote: low
+        status: approved
+        model_value: low (<12 weekly sets) vs moderate (12-20 weekly sets) vs high (>20 weekly sets) training
+          volume
+        model_quote: low
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      outcome_measure:
+        value: muscle thickness and/or cross-sectional area
+        quote: direct measurements of muscle thickness and/or the cross-sectional area
+        status: approved
+        model_value: muscle thickness and/or cross-sectional area
+        model_quote: direct measurements of muscle thickness and/or the cross-sectional area
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      main_finding:
+        value: The study found that moderate and high training volumes did not significantly differ in
+          inducing muscle hypertrophy for the quadriceps and biceps, but high volume was more effective
+          for the triceps.
+        quote: According to the results of this meta-analysis, there were no differences between moderate
+          and high training volume responses for the quadriceps (p = 0.19) and the biceps brachii (p =
+          0.59). However, it appears that a high training volume is better to induce muscle mass gains
+          in the triceps brachii (p = 0.01).
+        status: approved
+        model_value: The study found that moderate and high training volumes did not significantly differ
+          in inducing muscle hypertrophy for the quadriceps and biceps, but high volume was more effective
+          for the triceps.
+        model_quote: According to the results of this meta-analysis, there were no differences between
+          moderate and high training volume responses for the quadriceps (p = 0.19) and the biceps brachii
+          (p = 0.59). However, it appears that a high training volume is better to induce muscle mass
+          gains in the triceps brachii (p = 0.01).
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+  10.1007/s40279-025-02344-w:
+    title: 'The Resistance Training Dose Response: Meta-Regressions Exploring the Effects of Weekly Volume
+      and Frequency on Muscle Hypertrophy and Strength Gains.'
+    fields:
+      stance:
+        value: contradicts
+        quote: gains in muscle size and strength increase as volume increases
+        status: corrected
+        model_value: ''
+        model_quote: ''
+        model_dropped: quote_not_verbatim
+        model_raw: supports
+        blind: true
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      study_design:
+        value: meta_analysis
+        quote: A series of multi-level meta-regressions were performed for muscle hypertrophy and strength
+        status: corrected
+        model_value: ''
+        model_quote: ''
+        model_dropped: quote_not_verbatim
+        model_raw: meta_analysis
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+        audit_fix: 8
+      sample_size:
+        value: '2058'
+        quote: 2058 participants
+        status: approved
+        model_value: '2058'
+        model_quote: 2058 participants
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      duration_weeks:
+        value: ''
+        quote: ''
+        status: approved
+        model_value: ''
+        model_quote: ''
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      training_status:
+        value: ''
+        quote: ''
+        status: corrected
+        model_value: mixed
+        model_quote: 79.1% male, 20.9% female; average age 25.16 ± 5.22 years.
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+        audit_fix: 20
+      sex:
+        value: mixed
+        quote: 79.1% male, 20.9% female; average age 25.16 ± 5.22 years.
+        status: approved
+        model_value: mixed
+        model_quote: 79.1% male, 20.9% female; average age 25.16 ± 5.22 years.
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      age_range:
+        value: 25.16 ± 5.22 years
+        quote: 79.1% male, 20.9% female; average age 25.16 ± 5.22 years.
+        status: approved
+        model_value: 25.16 ± 5.22 years
+        model_quote: 79.1% male, 20.9% female; average age 25.16 ± 5.22 years.
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      conditions_compared:
+        value: weekly set volume and frequency (dose-response)
+        quote: key resistance training dosage variables (weekly set volume and frequency)
+        status: corrected
+        model_value: ''
+        model_quote: ''
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+        audit_fix: 13
+      outcome_measure:
+        value: muscle hypertrophy (pooled measures)
+        quote: meta-regressions were performed for muscle hypertrophy and strength
+        status: corrected
+        model_value: ''
+        model_quote: ''
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+        audit_fix: 14
+      main_finding:
+        value: The main finding is that muscle size and strength gains increase as the volume of training
+          increases, with a 100% posterior probability that this relationship holds for both hypertrophy
+          and strength.
+        quote: The posterior probability of the marginal slope exceeding zero for the effect of volume
+          on both hypertrophy and strength was 100%, indicating that gains in muscle size and strength
+          increase as volume increases.
+        status: approved
+        model_value: The main finding is that muscle size and strength gains increase as the volume of
+          training increases, with a 100% posterior probability that this relationship holds for both
+          hypertrophy and strength.
+        model_quote: The posterior probability of the marginal slope exceeding zero for the effect of
+          volume on both hypertrophy and strength was 100%, indicating that gains in muscle size and strength
+          increase as volume increases.
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+  10.1123/ijspp.2018-0427:
+    title: Dose-Response Relationship of Weekly Resistance-Training Volume and Frequency on Muscular Adaptations
+      in Trained Men
+    fields:
+      stance:
+        value: supports
+        quote: There were no significant differences between groups in MT
+        status: corrected
+        model_value: ''
+        model_quote: ''
+        model_dropped: no_quote
+        model_raw: supports
+        blind: true
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      study_design:
+        value: rct
+        quote: The present study aimed to understand the impact of low to high weekly RT volume on muscular
+          adaptations in trained young men over 6 wk of RT.
+        status: approved
+        model_value: rct
+        model_quote: The present study aimed to understand the impact of low to high weekly RT volume
+          on muscular adaptations in trained young men over 6 wk of RT.
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      sample_size:
+        value: '49'
+        quote: N = 49
+        status: corrected
+        model_value: ''
+        model_quote: ''
+        model_dropped: invalid_value
+        model_raw: ','
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+        audit_fix: 1
+      duration_weeks:
+        value: '6'
+        quote: over 6 wk of RT
+        status: corrected
+        model_value: ''
+        model_quote: ''
+        model_dropped: invalid_value
+        model_raw: ','
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+        audit_fix: 2
+      training_status:
+        value: trained
+        quote: RT-experienced
+        status: approved
+        model_value: trained
+        model_quote: RT-experienced
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      sex:
+        value: male
+        quote: men
+        status: approved
+        model_value: male
+        model_quote: men
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      age_range:
+        value: ''
+        quote: ''
+        status: approved
+        model_value: ''
+        model_quote: ''
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      conditions_compared:
+        value: 9 vs 18 vs 27 weekly sets of biceps RT
+        quote: 9, 18, or 27 weekly sets of biceps RT
+        status: corrected
+        model_value: ''
+        model_quote: ''
+        model_dropped: quote_not_verbatim
+        model_raw: low, moderate, and high weekly resistance-training volume groups
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+        audit_fix: 3
+      outcome_measure:
+        value: biceps muscle thickness via ultrasound and strength measures (isometric and 1RM)
+        quote: biceps muscle thickness (MT) via ultrasound, isometric, and 1-repetition-maximum (1RM)
+          strength
+        status: approved
+        model_value: biceps muscle thickness via ultrasound and strength measures (isometric and 1RM)
+        model_quote: biceps muscle thickness (MT) via ultrasound, isometric, and 1-repetition-maximum
+          (1RM) strength
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      main_finding:
+        value: The study found that 9 weekly sets of biceps-focused resistance training, done in one session,
+          were enough to increase muscle thickness, but 18-27 sets spread over two sessions led to greater
+          strength gains.
+        quote: The findings demonstrate that 9 weekly sets of biceps-focused RT, performed in 1 weekly
+          session, are sufficient to increase MT, whereas 18-27 sets performed over 2 weekly sessions
+          may confer greater strength increases.
+        status: approved
+        model_value: The study found that 9 weekly sets of biceps-focused resistance training, done in
+          one session, were enough to increase muscle thickness, but 18-27 sets spread over two sessions
+          led to greater strength gains.
+        model_quote: The findings demonstrate that 9 weekly sets of biceps-focused RT, performed in 1
+          weekly session, are sufficient to increase MT, whereas 18-27 sets performed over 2 weekly sessions
+          may confer greater strength increases.
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'

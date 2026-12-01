@@ -4,15 +4,579 @@
 # whether the model's answer was approved or corrected, and what the model said.
 #
 # The stance rule below was written by the owner (2026-11-30) before any extraction or review.
+# Amended by the owner (2026-11-30, after review): neutral also covers papers that address the
+# question without directional evidence. Field audit fixes 1-20 applied the same day.
 claim: N13
 stance_rule:
-  claim: >-
-    "You don't need a bulk to build muscle", i.e. muscle can be built without a calorie surplus.
-  supports: >-
-    Muscle gained at maintenance or in a deficit, or a larger surplus adds no extra muscle.
-  contradicts: >-
-    Gains require a surplus, or a deficit prevents gains vs maintenance with no
-    maintenance-or-better arm showing gains.
+  claim: '"You don''t need a bulk to build muscle", i.e. muscle can be built without a calorie surplus.'
+  supports: Muscle gained at maintenance or in a deficit, or a larger surplus adds no extra muscle.
+  contradicts: Gains require a surplus, or a deficit prevents gains vs maintenance with no maintenance-or-better
+    arm showing gains.
   mixed: Evidence in both directions.
-  neutral: Doesn't address energy intake vs muscle gain.
-papers: {}
+  neutral: Doesn't address energy intake vs muscle gain, or addresses it without directional evidence
+    (e.g. a review concluding the answer is unknown). Slater 2019 is neutral under this definition.
+papers:
+  10.1519/ssc.0000000000000584:
+    title: 'Body Recomposition: Can Trained Individuals Build Muscle and Lose Fat at the Same Time?'
+    fields:
+      stance:
+        value: supports
+        quote: Although many suggest that this only occurs in untrained/novice and overweight/obese populations,
+          there is a substantial amount of literature demonstrating this body recomposition phenomenon
+          in resistance-trained individuals.
+        status: approved
+        model_value: supports
+        model_quote: Although many suggest that this only occurs in untrained/novice and overweight/obese
+          populations, there is a substantial amount of literature demonstrating this body recomposition
+          phenomenon in resistance-trained individuals.
+        blind: true
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      study_design:
+        value: narrative_review
+        quote: This review examines some of the current literature
+        status: approved
+        model_value: narrative_review
+        model_quote: This review examines some of the current literature
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      sample_size:
+        value: ''
+        quote: ''
+        status: approved
+        model_value: ''
+        model_quote: ''
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      duration_weeks:
+        value: ''
+        quote: ''
+        status: approved
+        model_value: ''
+        model_quote: ''
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      training_status:
+        value: trained
+        quote: resistance-trained individuals
+        status: corrected
+        model_value: ''
+        model_quote: ''
+        model_dropped: quote_not_verbatim
+        model_raw: trained
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+        audit_fix: 16
+      sex:
+        value: ''
+        quote: ''
+        status: approved
+        model_value: ''
+        model_quote: ''
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      age_range:
+        value: ''
+        quote: ''
+        status: approved
+        model_value: ''
+        model_quote: ''
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      conditions_compared:
+        value: ''
+        quote: ''
+        status: approved
+        model_value: ''
+        model_quote: ''
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      outcome_measure:
+        value: ''
+        quote: ''
+        status: approved
+        model_value: ''
+        model_quote: ''
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      main_finding:
+        value: Body recomposition has been shown in resistance-trained individuals, not only novices or
+          people with overweight.
+        quote: there is a substantial amount of literature demonstrating this body recomposition phenomenon
+          in resistance-trained individuals
+        status: corrected
+        model_value: ''
+        model_quote: ''
+        model_dropped: quote_not_verbatim
+        model_raw: Trained individuals can build muscle and lose fat at the same time.
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+        audit_fix: 17
+  10.3389/fnut.2019.00131:
+    title: Is an Energy Surplus Required to Maximize Skeletal Muscle Hypertrophy Associated With Resistance
+      Training
+    fields:
+      stance:
+        value: neutral
+        quote: Common textbook recommendations are often based solely on the assumed energy stored within
+          the tissue being assimilated. Unfortunately, such guidance likely fails to account for other
+          energetically expensive processes associated with muscle hypertrophy, the acute metabolic adjustments
+          that occur in response to an energy surplus, or individual nuances like training experience
+          and energy status of the individual.
+        status: corrected
+        model_value: contradicts
+        model_quote: Common textbook recommendations are often based solely on the assumed energy stored
+          within the tissue being assimilated. Unfortunately, such guidance likely fails to account for
+          other energetically expensive processes associated with muscle hypertrophy, the acute metabolic
+          adjustments that occur in response to an energy surplus, or individual nuances like training
+          experience and energy status of the individual.
+        blind: true
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      study_design:
+        value: narrative_review
+        quote: This review not only addresses the influence of an energy surplus on resistance training
+          outcomes
+        status: corrected
+        model_value: ''
+        model_quote: ''
+        model_dropped: quote_not_verbatim
+        model_raw: narrative_review
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+        audit_fix: 9
+      sample_size:
+        value: ''
+        quote: ''
+        status: approved
+        model_value: ''
+        model_quote: ''
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      duration_weeks:
+        value: ''
+        quote: ''
+        status: approved
+        model_value: ''
+        model_quote: ''
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      training_status:
+        value: ''
+        quote: ''
+        status: corrected
+        model_value: mixed
+        model_quote: training experience, gender, genetic predisposition, and nutritional status of the
+          individual.
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+        audit_fix: 19
+      sex:
+        value: ''
+        quote: ''
+        status: corrected
+        model_value: mixed
+        model_quote: training experience, gender, genetic predisposition, and nutritional status of the
+          individual.
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+        audit_fix: 19
+      age_range:
+        value: ''
+        quote: ''
+        status: approved
+        model_value: ''
+        model_quote: ''
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      conditions_compared:
+        value: ''
+        quote: ''
+        status: approved
+        model_value: ''
+        model_quote: ''
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      outcome_measure:
+        value: ''
+        quote: ''
+        status: approved
+        model_value: ''
+        model_quote: ''
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      main_finding:
+        value: An energy surplus can stimulate muscle growth even without resistance training.
+        quote: However, there is clear evidence of an anabolic stimulus possible from an energy surplus,
+          even independent of resistance training.
+        status: approved
+        model_value: An energy surplus can stimulate muscle growth even without resistance training.
+        model_quote: However, there is clear evidence of an anabolic stimulus possible from an energy
+          surplus, even independent of resistance training.
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+  10.1111/sms.14075:
+    title: 'Energy deficiency impairs resistance training gains in lean mass but not strength: A meta‐analysis
+      and meta‐regression'
+    fields:
+      stance:
+        value: supports
+        quote: 'vs RT+CON (ES: 0.20, p < 0.001)'
+        status: corrected
+        model_value: ''
+        model_quote: ''
+        model_dropped: no_quote
+        model_raw: contradicts
+        blind: true
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      study_design:
+        value: meta_analysis
+        quote: Analysis A consisted of a meta-analysis
+        status: corrected
+        model_value: systematic_review
+        model_quote: we conducted a systematic review of PubMed and SportDiscus for randomized controlled
+          trials performing RT in an energy deficit (RT+ED) for ≥3 weeks. We first divided the literature
+          into studies with a parallel control group without an energy deficit (RT+CON; Analysis A) and
+          studies without RT+CON (Analysis B). Analysis A consisted of a meta-analysis comparing gains
+          in lean mass (LM) and strength between RT+ED and RT+CON. Studies in Analysis B were matched
+          with separate RT+CON studies for participant and intervention characteristics, and we qualitatively
+          compared the gains in LM and strength between RT+ED and RT+CON. Finally, Analyses A and B were
+          pooled into a meta-regression examining the relationship between the magnitude of the energy
+          deficit and LM.
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      sample_size:
+        value: ''
+        quote: ''
+        status: approved
+        model_value: ''
+        model_quote: ''
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      duration_weeks:
+        value: '3'
+        quote: ≥3 weeks
+        status: approved
+        model_value: '3'
+        model_quote: ≥3 weeks
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      training_status:
+        value: ''
+        quote: ''
+        status: approved
+        model_value: ''
+        model_quote: ''
+        model_dropped: quote_not_verbatim
+        model_raw: mixed
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      sex:
+        value: ''
+        quote: ''
+        status: approved
+        model_value: ''
+        model_quote: ''
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      age_range:
+        value: ''
+        quote: ''
+        status: approved
+        model_value: ''
+        model_quote: ''
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      conditions_compared:
+        value: Resistance training in an energy deficit vs resistance training in a normal energy intake
+        quote: RT+ED vs RT+CON
+        status: approved
+        model_value: Resistance training in an energy deficit vs resistance training in a normal energy
+          intake
+        model_quote: RT+ED vs RT+CON
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      outcome_measure:
+        value: Lean mass and strength gains
+        quote: gains in lean mass (LM) and strength
+        status: approved
+        model_value: Lean mass and strength gains
+        model_quote: gains in lean mass (LM) and strength
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      main_finding:
+        value: The paper found that muscle mass (lean mass) gains were impaired in resistance training
+          performed during an energy deficit, while strength gains were not significantly affected.
+        quote: 'Analysis A showed LM gains were impaired in RT+ED vs RT+CON (effect size (ES) = -0.57,
+          p = 0.02), but strength gains were comparable between conditions (ES = -0.31, p = 0.28). Analysis
+          B supports the impairment of LM in RT+ED (ES: -0.11, p = 0.03) vs RT+CON (ES: 0.20, p < 0.001)
+          but not strength (RT+ED ES: 0.84; RT+CON ES: 0.81).'
+        status: approved
+        model_value: The paper found that muscle mass (lean mass) gains were impaired in resistance training
+          performed during an energy deficit, while strength gains were not significantly affected.
+        model_quote: 'Analysis A showed LM gains were impaired in RT+ED vs RT+CON (effect size (ES) =
+          -0.57, p = 0.02), but strength gains were comparable between conditions (ES = -0.31, p = 0.28).
+          Analysis B supports the impairment of LM in RT+ED (ES: -0.11, p = 0.03) vs RT+CON (ES: 0.20,
+          p < 0.001) but not strength (RT+ED ES: 0.84; RT+CON ES: 0.81).'
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+  10.1186/s40798-023-00651-y:
+    title: 'Effect of Small and Large Energy Surpluses on Strength, Muscle, and Skinfold Thickness in
+      Resistance-Trained Individuals: A Parallel Groups Design'
+    fields:
+      stance:
+        value: supports
+        quote: primarily increase rates of fat gain rather than augmenting 1-RM or MT
+        status: corrected
+        model_value: ''
+        model_quote: ''
+        model_dropped: quote_not_verbatim
+        model_raw: supports
+        blind: true
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      study_design:
+        value: rct
+        quote: We randomized 21 trained lifters performing RT 3 d/wk for eight weeks into maintenance
+          energy (MAIN), moderate (5% [MOD]), and high (15% [HIGH]) energy surplus groups to determine
+          if skinfold thicknesses (ST), squat and bench one-repetition maximum (1-RM), or biceps brachii,
+          triceps brachii, or quadriceps muscle thicknesses (MT) differed by group.
+        status: approved
+        model_value: rct
+        model_quote: We randomized 21 trained lifters performing RT 3 d/wk for eight weeks into maintenance
+          energy (MAIN), moderate (5% [MOD]), and high (15% [HIGH]) energy surplus groups to determine
+          if skinfold thicknesses (ST), squat and bench one-repetition maximum (1-RM), or biceps brachii,
+          triceps brachii, or quadriceps muscle thicknesses (MT) differed by group.
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      sample_size:
+        value: '21'
+        quote: '21'
+        status: approved
+        model_value: '21'
+        model_quote: '21'
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      duration_weeks:
+        value: '8'
+        quote: eight weeks
+        status: approved
+        model_value: '8'
+        model_quote: eight weeks
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      training_status:
+        value: trained
+        quote: We randomized 21 trained lifters
+        status: corrected
+        model_value: ''
+        model_quote: ''
+        model_dropped: quote_not_verbatim
+        model_raw: trained
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+        audit_fix: 10
+      sex:
+        value: ''
+        quote: ''
+        status: approved
+        model_value: ''
+        model_quote: ''
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      age_range:
+        value: ''
+        quote: ''
+        status: approved
+        model_value: ''
+        model_quote: ''
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      conditions_compared:
+        value: maintenance energy, moderate energy surplus, and high energy surplus groups
+        quote: maintenance energy (MAIN), moderate (5% [MOD]), and high (15% [HIGH]) energy surplus groups
+        status: approved
+        model_value: maintenance energy, moderate energy surplus, and high energy surplus groups
+        model_quote: maintenance energy (MAIN), moderate (5% [MOD]), and high (15% [HIGH]) energy surplus
+          groups
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      outcome_measure:
+        value: one-repetition maximum (1-RM) for squat and bench press, and muscle thickness (MT) for
+          biceps brachii, triceps brachii, and quadriceps
+        quote: squat and bench one-repetition maximum (1-RM), or biceps brachii, triceps brachii, or quadriceps
+          muscle thicknesses (MT)
+        status: approved
+        model_value: one-repetition maximum (1-RM) for squat and bench press, and muscle thickness (MT)
+          for biceps brachii, triceps brachii, and quadriceps
+        model_quote: squat and bench one-repetition maximum (1-RM), or biceps brachii, triceps brachii,
+          or quadriceps muscle thicknesses (MT)
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      main_finding:
+        value: The study found that faster rates of body mass gain, likely due to larger energy surpluses,
+          primarily increased fat gain rather than muscle size or strength.
+        quote: While some group-based differences were found, our larger N regression provides the most
+          generalizable evidence. Therefore, we conclude faster rates of BM gain (and by proxy larger
+          surpluses) primarily increase rates of fat gain rather than augmenting 1-RM or MT.
+        status: approved
+        model_value: The study found that faster rates of body mass gain, likely due to larger energy
+          surpluses, primarily increased fat gain rather than muscle size or strength.
+        model_quote: While some group-based differences were found, our larger N regression provides the
+          most generalizable evidence. Therefore, we conclude faster rates of BM gain (and by proxy larger
+          surpluses) primarily increase rates of fat gain rather than augmenting 1-RM or MT.
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+  10.3945/ajcn.115.119339:
+    title: 'Higher compared with lower dietary protein during an energy deficit combined with intense
+      exercise promotes greater lean mass gain and fat mass loss: a randomized trial'
+    fields:
+      stance:
+        value: supports
+        quote: LBM increased (P < 0.05) in the PRO group
+        status: corrected
+        model_value: ''
+        model_quote: ''
+        model_dropped: quote_not_verbatim
+        model_raw: supports
+        blind: true
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      study_design:
+        value: rct
+        quote: We used a single-blind, randomized, parallel-group prospective trial.
+        status: approved
+        model_value: rct
+        model_quote: We used a single-blind, randomized, parallel-group prospective trial.
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      sample_size:
+        value: '40'
+        quote: n = 20/group
+        status: corrected
+        model_value: ''
+        model_quote: ''
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      duration_weeks:
+        value: '4'
+        quote: During a 4-wk period
+        status: corrected
+        model_value: ''
+        model_quote: ''
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      training_status:
+        value: ''
+        quote: ''
+        status: approved
+        model_value: ''
+        model_quote: ''
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      sex:
+        value: male
+        quote: young men
+        status: approved
+        model_value: male
+        model_quote: young men
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      age_range:
+        value: ''
+        quote: ''
+        status: approved
+        model_value: ''
+        model_quote: ''
+        model_dropped: quote_not_verbatim
+        model_raw: 24 ± 4 years
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      conditions_compared:
+        value: lower-protein diet (1.2 g · kg(-1) · d(-1)) vs higher-protein diet (2.4 g · kg(-1) · d(-1))
+        quote: a lower-protein (1.2 g · kg(-1) · d(-1)) control diet (CON) or a higher-protein (2.4 g
+          · kg(-1) · d(-1)) diet (PRO)
+        status: approved
+        model_value: lower-protein diet (1.2 g · kg(-1) · d(-1)) vs higher-protein diet (2.4 g · kg(-1)
+          · d(-1))
+        model_quote: a lower-protein (1.2 g · kg(-1) · d(-1)) control diet (CON) or a higher-protein (2.4
+          g · kg(-1) · d(-1)) diet (PRO)
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      outcome_measure:
+        value: 4-compartment model assessment of body composition
+        quote: 4-compartment model assessment of body composition
+        status: approved
+        model_value: 4-compartment model assessment of body composition
+        model_quote: 4-compartment model assessment of body composition
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
+      main_finding:
+        value: The study found that a higher protein diet (2.4 g/kg/day) was more effective than a lower
+          protein diet (1.2 g/kg/day) in increasing lean body mass (LBM) during an energy deficit and
+          intense exercise training.
+        quote: Our results showed that, during a marked energy deficit, consumption of a diet containing
+          2.4 g protein · kg(-1) · d(-1) was more effective than consumption of a diet containing 1.2
+          g protein · kg(-1) · d(-1) in promoting increases in LBM and losses of fat mass when combined
+          with a high volume of resistance and anaerobic exercise.
+        status: approved
+        model_value: The study found that a higher protein diet (2.4 g/kg/day) was more effective than
+          a lower protein diet (1.2 g/kg/day) in increasing lean body mass (LBM) during an energy deficit
+          and intense exercise training.
+        model_quote: Our results showed that, during a marked energy deficit, consumption of a diet containing
+          2.4 g protein · kg(-1) · d(-1) was more effective than consumption of a diet containing 1.2
+          g protein · kg(-1) · d(-1) in promoting increases in LBM and losses of fat mass when combined
+          with a high volume of resistance and anaerobic exercise.
+        model: qwen2.5:7b
+        prompt_version: extract-v1
+        reviewed: '2026-11-30'
