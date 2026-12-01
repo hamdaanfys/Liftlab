@@ -3,10 +3,8 @@
 The abstract is split into numbered sentences. Each field answer names the sentence(s) that
 state it, and the quote is filled in from those sentences, so it is always verbatim; a value
 with no valid sentence is stored empty with the reason. Small LLM calls, run one at a time:
-design, sample size and duration (number first, then the sentence holding it; the number must
-appear there), population, comparison and main finding, then stance in two steps (pick result
-sentences about the claim's outcome; label them with the claim's stance rule). Every structured
-value is then checked by a separate verifier call against its sentence(s), and removed on "no". The owner's reviewed values (`liftlab
+design, population, comparison and main finding, then stance in two steps (pick the result
+sentences; label them with the claim's stance rule). The owner's reviewed values (`liftlab
 review`) live in evals/extractions/<claim>.yaml and are what `liftlab eval extract` scores against.
 """
 
@@ -23,7 +21,7 @@ from liftlab.db import connect
 from liftlab.llm import LLMClient, complete_json, get_client
 from liftlab.sources import fetch_pubmed, normalize_doi, pubmed_ids_for_dois
 
-PROMPT_VERSION = "extract-v3"  # bump on any change to a prompt, schema or the sentence splitter
+PROMPT_VERSION = "extract-v2"  # bump on any change to a prompt, schema or the sentence splitter
 
 ROOT = Path(__file__).resolve().parent.parent
 TRUTH_DIR = ROOT / "evals" / "extractions"
@@ -31,6 +29,13 @@ TRUTH_DIR = ROOT / "evals" / "extractions"
 STUDY_DESIGNS = ["meta_analysis", "systematic_review", "narrative_review", "rct", "crossover",
                  "cohort", "cross_sectional", "case_control", "other"]
 STANCES = ["supports", "contradicts", "mixed", "neutral"]
+
+# Why a value was removed; the eval reports how often each removal was right or wrong.
+# (number_not_in_sentence and verifier_rejected come from extract-v3, kept in git but not frozen.)
+DROP_REASONS = ("no_quote", "quote_not_verbatim", "number_not_in_sentence", "verifier_rejected")
+# Free-text fields whose v2+ wording the owner did not review; the eval reports them as not scored.
+NOT_SCORED_FROM_V2 = ("conditions_compared", "outcome_measure", "main_finding")
+NOT_SCORED_NOTE = "not scored from v2 onward (free-text wording; not human-reviewed)"
 
 # name → (kind, allowed values for enums). Order is the review order (stance is asked first).
 FIELDS: dict[str, tuple[str, list[str] | None]] = {
@@ -46,24 +51,10 @@ FIELDS: dict[str, tuple[str, list[str] | None]] = {
     "stance": ("enum", STANCES),
 }
 
-# Fields a separate verifier call checks against their cited sentence(s).
-VERIFIED = ("study_design", "sample_size", "duration_weeks", "training_status", "sex")
-NUMERIC = ("sample_size", "duration_weeks")
-# Why a value was removed; the eval reports how often each removal was right or wrong.
-DROP_REASONS = ("no_quote", "quote_not_verbatim", "number_not_in_sentence", "verifier_rejected")
-# Free-text fields whose v2+ wording the owner did not review; the eval reports them as not scored.
-NOT_SCORED_FROM_V2 = ("conditions_compared", "outcome_measure", "main_finding")
-NOT_SCORED_NOTE = "not scored from v2 onward (free-text wording; not human-reviewed)"
-
 SYSTEM = """You extract facts from the abstract of a research paper on exercise or nutrition.
 The abstract is given as numbered sentences. Use only what the abstract states. For every
 field, first list in <field>_sentences the number(s) of the sentence(s) that state it, then
 give the value. If the abstract does not state it, give [] and "". Never guess."""
-
-NUMBER_SYSTEM = """You extract one number from the abstract of a research paper on exercise or
-nutrition. The abstract is given as numbered sentences. Read the whole abstract and give the
-number first, then list the number(s) of the sentence(s) that contain it. If the abstract does
-not state it, give "" and []. Never guess."""
 
 # Each call: the fields it fills, and one instruction line per field. Stance has its own two calls.
 CALLS: dict[str, dict[str, str]] = {
@@ -75,12 +66,8 @@ CALLS: dict[str, dict[str, str]] = {
             "without a systematic search. rct: participants randomly assigned to groups. crossover: the "
             "same participants do every condition in turn. cohort, cross_sectional, case_control: "
             "observational designs. other: anything else."),
-    },
-    "sample_size": {
         "sample_size": ("number of participants, as a whole number. For a review or meta-analysis, the "
                         "total participants across included studies, only if the abstract gives it."),
-    },
-    "duration_weeks": {
         "duration_weeks": ("length of the intervention in weeks, as a number (convert days or months to "
                            "weeks; 0 for a single session). Leave empty for reviews unless one length is stated."),
     },
@@ -99,18 +86,6 @@ CALLS: dict[str, dict[str, str]] = {
     "finding": {
         "main_finding": "the paper's main result about muscle size or lean mass, in one sentence of your own.",
     },
-}
-
-FIELD_HELP = {f: instr for instructions in CALLS.values() for f, instr in instructions.items()}
-
-VERIFY_SYSTEM = """You check one extracted fact against sentences from a research paper's
-abstract. Answer yes only if the sentences themselves state the value; answer no if the value
-is inferred, guessed, or about something else."""
-
-VERIFY_SCHEMA = {
-    "type": "object",
-    "properties": {"answer": {"type": "string", "enum": ["yes", "no"]}},
-    "required": ["answer"],
 }
 
 STANCE_SENTENCES_SYSTEM = """You read the abstract of a research paper on exercise or nutrition,
@@ -132,13 +107,12 @@ STANCE_LABEL_SCHEMA = {
 }
 
 
-def call_schema(fields: list[str], value_first: bool = False) -> dict:
+def call_schema(fields: list[str]) -> dict:
     props = {}
     for f in fields:
         kind, allowed = FIELDS[f]
-        value = {"type": "string", "enum": [*allowed, ""]} if kind == "enum" else {"type": "string"}
-        sents = {"type": "array", "items": {"type": "integer"}}
-        props.update({f: value, f"{f}_sentences": sents} if value_first else {f"{f}_sentences": sents, f: value})
+        props[f"{f}_sentences"] = {"type": "array", "items": {"type": "integer"}}
+        props[f] = {"type": "string", "enum": [*allowed, ""]} if kind == "enum" else {"type": "string"}
     return {"type": "object", "properties": props, "required": list(props)}
 
 
@@ -155,26 +129,17 @@ def call_prompt(call: str, paper: dict, claim: dict, sentences: list[str]) -> st
     return "\n".join(lines)
 
 
-def verify_prompt(field: str, value: str, quote: str) -> str:
-    return (f"Sentences from the abstract:\n{quote}\n\n"
-            f"Extracted fact: {field} = {value}\n"
-            f"({field}: {FIELD_HELP[field]})\n\n"
-            "answer: do these sentences state this value?")
-
-
 def stance_sentences_prompt(paper: dict, rule: dict, sentences: list[str]) -> str:
-    return (f"Claim: {rule['claim']}\n"
-            f"Outcome the claim is about: {rule['outcome']}\n\n"
+    return (f"Claim: {rule['claim']}\n\n"
             f"Paper title: {paper['title']}\n"
             f"Abstract:\n{numbered(sentences)}\n\n"
-            "result_sentences: the number(s) of the result or conclusion sentence(s) about this outcome "
-            "only, usually 1-3 sentences. Skip sentences about other outcomes.")
+            "result_sentences: the number(s) of the sentence(s) that state the paper's main result on "
+            "the claim's question, usually 1-3 sentences.")
 
 
 def stance_label_prompt(rule: dict, result: list[str]) -> str:
     definitions = "\n".join(f"- {s}: {rule[s]}" for s in STANCES)
-    return (f"Claim: {rule['claim']}\n"
-            f"Outcome the claim is about: {rule['outcome']}\n\n"
+    return (f"Claim: {rule['claim']}\n\n"
             f"Definitions:\n{definitions}\n\n"
             "The paper's main result:\n" + "\n".join(result) + "\n\n"
             "stance: the definition that fits this result.")
@@ -212,25 +177,6 @@ def sentences_quote(numbers: list, sentences: list[str]) -> str:
         quote += ("" if prev is None else " " if n == prev + 1 else " ... ") + sentences[n - 1]
         prev = n
     return quote
-
-
-_NUMBER_WORDS = {w: i for i, w in enumerate(
-    "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen "
-    "sixteen seventeen eighteen nineteen".split())}
-_TENS = {w: 10 * i for i, w in enumerate("_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()) if i > 1}
-
-
-def numbers_in(text: str) -> set[float]:
-    """Every number written in the text, as digits ("2,058", "0.5") or words up to 99 ("Thirty-four")."""
-    found = {float(n.replace(",", "")) for n in re.findall(r"\d+(?:,\d{3})*(?:\.\d+)?", text)}
-    words = re.findall(r"[a-z]+", text.lower())
-    for i, w in enumerate(words):
-        if w in _TENS:
-            nxt = words[i + 1] if i + 1 < len(words) else ""
-            found.add(_TENS[w] + (_NUMBER_WORDS[nxt] if 0 < _NUMBER_WORDS.get(nxt, 0) < 10 else 0))
-        elif w in _NUMBER_WORDS:
-            found.add(_NUMBER_WORDS[w])
-    return found
 
 
 # ── quotes and values ────────────────────────────────────────────────────────
@@ -337,25 +283,13 @@ def extract_paper(llm: LLMClient, claim: dict, rule: dict, paper: dict) -> tuple
     """({field: (value, quote, dropped_reason)}, {call: raw model output}). One call at a time."""
     sentences = split_sentences(paper["abstract"])
     fields, raw = {}, {"sentences": sentences}
-    verdicts = raw["verifier"] = []
     for call, instructions in CALLS.items():
-        numeric = call in NUMERIC
-        out = complete_json(llm, call_prompt(call, paper, claim, sentences),
-                            call_schema(list(instructions), value_first=numeric),
-                            system=NUMBER_SYSTEM if numeric else SYSTEM)
+        out = complete_json(llm, call_prompt(call, paper, claim, sentences), call_schema(list(instructions)),
+                            system=SYSTEM)
         raw[call] = out
         for f in instructions:
             quote = sentences_quote(out.get(f"{f}_sentences") or [], sentences)
-            value, quote, dropped = check_field(f, str(out.get(f, "")), quote, paper["abstract"])
-            if value and f in NUMERIC and float(value) not in numbers_in(quote):
-                value, quote, dropped = "", "", "number_not_in_sentence"
-            if value and f in VERIFIED:
-                answer = complete_json(llm, verify_prompt(f, value, quote), VERIFY_SCHEMA,
-                                       system=VERIFY_SYSTEM).get("answer")
-                verdicts.append({"field": f, "value": value, "answer": answer})
-                if answer != "yes":
-                    value, quote, dropped = "", "", "verifier_rejected"
-            fields[f] = (value, quote, dropped)
+            fields[f] = check_field(f, str(out.get(f, "")), quote, paper["abstract"])
 
     # Stance in two steps: pick the result sentences, then label only those with the stance rule.
     picked = complete_json(llm, stance_sentences_prompt(paper, rule, sentences), STANCE_SENTENCES_SCHEMA,
@@ -402,7 +336,7 @@ def run_extract(claim_id: str, gold: bool = False, dois: list[str] = (), force: 
         rule = stance_rule(claim_id)
         papers = select_papers(conn, claim_id, gold, list(dois))
         log(f"Extracting {len(papers)} papers for {claim_id} with {llm.model} ({PROMPT_VERSION}), "
-            f"{len(CALLS) + 2} calls each plus up to {len(VERIFIED)} verifier calls, one at a time…")
+            f"{len(CALLS) + 2} calls each, one at a time…")
         start = time.monotonic()
         for i, paper in enumerate(papers, 1):
             log(f"\n[{i}/{len(papers)}] {paper['title'][:90]} ({paper['year'] or 'n.d.'})")
@@ -480,13 +414,12 @@ def save_truth(claim_id: str, data: dict) -> None:
     path.write_text("\n".join(header) + "\n" + body)
 
 
-STANCE_KEYS = ("claim", "outcome", *STANCES)
+STANCE_KEYS = ("claim", *STANCES)
 
 
 def stance_rule(claim_id: str) -> dict:
-    """The owner's stance definitions for the claim, as sent to the model. Only the claim, its
-    outcome and the four definitions are used; anything else under stance_rule (e.g. notes) stays
-    out of prompts."""
+    """The owner's stance definitions for the claim, as sent to the model. Only the claim and the
+    four definitions are used; anything else under stance_rule (e.g. notes) stays out of prompts."""
     rule = load_truth(claim_id).get("stance_rule") or {}
     missing = [k for k in STANCE_KEYS if not rule.get(k)]
     if missing:

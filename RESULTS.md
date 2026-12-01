@@ -270,20 +270,23 @@ abstract. Without one, the field is stored empty with the reason. LLM calls run 
 
 ### Results
 
-| Field | v1 | v2 |
-|---|---|---|
-| study_design | 5/10 | **9/10** |
-| sample_size | 7/10 | 6/10 |
-| duration_weeks | 7/10 | 5/10 |
-| training_status | 6/10 | 6/10 |
-| sex | 8/10 | 8/10 |
-| age_range | 10/10 | 9/9 (+1 unscored) |
-| conditions_compared | 7/10 | 3/5 (+5 unscored) |
-| outcome_measure | 8/10 | 2/5 (+5 unscored) |
-| main_finding | 8/10 | 10 unscored |
-| **stance** | **1/10** | **5/10** |
-| stance with a verbatim quote | 3/10 | 10/10 |
-| runtime (10 papers) | 4.1 min | 4.8 min |
+Only the structured fields and stance are scored. **conditions_compared, outcome_measure and
+main_finding are not scored from v2 onward (free-text wording; not human-reviewed).** Their v1
+scores (7/10, 8/10, 8/10) can't be compared with later versions. age_range is free text too, but
+nearly always empty, and v2 and v3 each have one unscored age_range value.
+
+| Field | v1 | v2 (frozen) | v3 |
+|---|---|---|---|
+| study_design | 5/10 | **9/10** | 4/10 |
+| sample_size | **7/10** | 6/10 | 5/10 |
+| duration_weeks | **7/10** | 5/10 | 4/10 |
+| training_status | 6/10 | 6/10 | **7/10** |
+| sex | 8/10 | 8/10 | 8/10 |
+| age_range | 10/10 | 9/9 | 9/9 |
+| **structured total** | 43/60 | **43/59** | 37/59 |
+| **stance** | 1/10 | **5/10** | 4/10 |
+| stance with a verbatim quote | 3/10 | 10/10 | 10/10 |
+| runtime (10 papers) | 4.1 min | 4.8 min | 7.0 min |
 
 - **extract-v1:** four calls per paper (design, population, comparison, findings + stance), and
   the model types each quote.
@@ -323,8 +326,43 @@ Stance under v2 (rows: owner, columns: model):
 - **Some lost ground, one clear gain.** Sample size and duration were missed for Helms, Longland
   and Schoenfeld 2019, where v1 had found them for Helms. Study design improved the most (5 → 9),
   from the meta-analysis definition.
-- **Free-text fields need the owner's wording review.** v2's free-text answers are worded
-  differently from v1's, so 21 values are unscored until the owner runs `liftlab review`.
+- **Free-text fields aren't scored from v2 on.** v2 words its free-text answers differently
+  from v1, and the owner chose not to review the new wording.
+
+### Change E2 (extract-v3): verifier, number-first numeric fields, outcome-focused stance
+- **What changed:**
+  - **Verifier:** after each structured answer, a separate yes/no call asks whether the cited
+    sentence(s) state the value. "No" empties the field.
+  - **Numeric fields:** sample size and duration each get their own call. The model gives the
+    number first, then its sentence. If that sentence doesn't contain the number, the field is
+    emptied.
+  - **Stance:** both stance calls name the claim's outcome (N13: muscle/lean mass gain; T2:
+    muscle hypertrophy, not strength) and pick only result sentences about it.
+- **Result: worse than v2.** Stance 4/10 against 5/10, and structured fields 37 against 43.
+- **The verifier removed 13 values, 6 of which were right.** It removed 7 wrong values (5
+  invented training status or sex, 2 wrong designs) and 6 correct ones, among them Heaselgrave's
+  "rct", Barakat's "narrative_review", three "trained" answers and Pelland's sex "mixed". It cuts invented values (4 → 0
+  for training status), but it is about as likely to remove a right answer as a wrong one.
+- **The number-first idea wasn't really tested.** With the value before the sentence list,
+  qwen2.5:7b often wrote sentence text into the number field (e.g. `"} [3] Thus, we
+  conducted…"`). Those values failed to parse, so sample size and duration dropped on parsing,
+  not on the number check. The number check itself removed one value, which was right to remove.
+- **Moving sample size and duration out of the design call changed study_design.** Murphy &
+  Koehler and Schoenfeld 2017 went back to systematic_review. That is change 6's lesson again:
+  the other questions in a call change the model's answer to this one.
+- **The outcome hint shuffled stance without improving it.** Heaselgrave improved (strength
+  sentences no longer picked), but Murphy & Koehler and Schoenfeld 2017 flipped to wrong answers.
+
+### Frozen extraction setup: extract-v2 (tag `extract-frozen`)
+The freeze rule was set before the v3 run: higher stance accuracy wins; on a tie, more correct
+structured fields; on a tie, v3. v2 won on stance (5/10 vs 4/10). The frozen extractor is
+`88fe7e6`'s `extract.py`, byte-for-byte. The only additions are constants the eval uses. v3 stays
+in git at `4a2f4d6`.
+
+- **No more prompt changes on the dev set.** The next test runs extract-v2 unchanged on a
+  held-out claim's papers. Write that claim's stance rule and truth file first, then review
+  (stance blind), then score.
+- **Not used by v2:** the truth files' `stance_rule.outcome` (added for v3) and `notes`.
 
 ## Current limitations
 
@@ -350,8 +388,8 @@ Stance under v2 (rows: owner, columns: model):
    5+ gold papers and a labeling rule before running, then run the frozen setup unchanged. The
    first search change worth developing is better population and volume-vs-frequency judgment.
    Develop it on claims other than N13 and T2, and use both as regression checks.
-2. **Evidence extraction** (roadmap step 3): extract-v1 and v2 have run on the dev set (see
-   above). Next, test on a held-out claim's papers: write its stance rule, extract, review, and
-   score without changing prompts.
+2. **Evidence extraction** (roadmap step 3): frozen at extract-v2 (see above). Next, a held-out
+   test: write a new claim's stance rule and truth file, run extract-v2 unchanged on its papers,
+   review blind, and score.
 3. **Evidence scoring** for each claim (roadmap step 5), after the human review flow (step 4).
 4. **Public site** (roadmap step 7): one page per approved claim.

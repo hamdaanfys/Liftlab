@@ -1,0 +1,527 @@
+{
+  "eval": "extract",
+  "claim_ids": [
+    "N13",
+    "T2"
+  ],
+  "timestamp": "2026-12-01T00:49:23+00:00",
+  "git": {
+    "commit": "4a2f4d6",
+    "dirty": false
+  },
+  "prompt_version_filter": "extract-v2",
+  "runs": [
+    {
+      "model": "qwen2.5:7b",
+      "prompt_version": "extract-v2"
+    }
+  ],
+  "n_papers": 10,
+  "not_scored_note": {
+    "conditions_compared": "not scored from v2 onward (free-text wording; not human-reviewed)",
+    "outcome_measure": "not scored from v2 onward (free-text wording; not human-reviewed)",
+    "main_finding": "not scored from v2 onward (free-text wording; not human-reviewed)"
+  },
+  "fields": {
+    "study_design": {
+      "correct": 9,
+      "wrong": 1,
+      "missed": 0,
+      "invented": 0,
+      "unscored": 0,
+      "unreviewed": 0,
+      "not_scored": 0,
+      "given": 10,
+      "quote_dropped": 0,
+      "removed": {
+        "no_quote": {
+          "n": 0,
+          "right": 0
+        },
+        "quote_not_verbatim": {
+          "n": 0,
+          "right": 0
+        },
+        "number_not_in_sentence": {
+          "n": 0,
+          "right": 0
+        },
+        "verifier_rejected": {
+          "n": 0,
+          "right": 0
+        }
+      },
+      "accuracy": 0.9
+    },
+    "sample_size": {
+      "correct": 6,
+      "wrong": 0,
+      "missed": 3,
+      "invented": 1,
+      "unscored": 0,
+      "unreviewed": 0,
+      "not_scored": 0,
+      "given": 3,
+      "quote_dropped": 0,
+      "removed": {
+        "no_quote": {
+          "n": 0,
+          "right": 0
+        },
+        "quote_not_verbatim": {
+          "n": 0,
+          "right": 0
+        },
+        "number_not_in_sentence": {
+          "n": 0,
+          "right": 0
+        },
+        "verifier_rejected": {
+          "n": 0,
+          "right": 0
+        }
+      },
+      "accuracy": 0.6
+    },
+    "duration_weeks": {
+      "correct": 5,
+      "wrong": 1,
+      "missed": 3,
+      "invented": 1,
+      "unscored": 0,
+      "unreviewed": 0,
+      "not_scored": 0,
+      "given": 4,
+      "quote_dropped": 0,
+      "removed": {
+        "no_quote": {
+          "n": 0,
+          "right": 0
+        },
+        "quote_not_verbatim": {
+          "n": 0,
+          "right": 0
+        },
+        "number_not_in_sentence": {
+          "n": 0,
+          "right": 0
+        },
+        "verifier_rejected": {
+          "n": 0,
+          "right": 0
+        }
+      },
+      "accuracy": 0.5
+    },
+    "training_status": {
+      "correct": 6,
+      "wrong": 0,
+      "missed": 0,
+      "invented": 4,
+      "unscored": 0,
+      "unreviewed": 0,
+      "not_scored": 0,
+      "given": 9,
+      "quote_dropped": 0,
+      "removed": {
+        "no_quote": {
+          "n": 0,
+          "right": 0
+        },
+        "quote_not_verbatim": {
+          "n": 0,
+          "right": 0
+        },
+        "number_not_in_sentence": {
+          "n": 0,
+          "right": 0
+        },
+        "verifier_rejected": {
+          "n": 0,
+          "right": 0
+        }
+      },
+      "accuracy": 0.6
+    },
+    "sex": {
+      "correct": 8,
+      "wrong": 0,
+      "missed": 1,
+      "invented": 1,
+      "unscored": 0,
+      "unreviewed": 0,
+      "not_scored": 0,
+      "given": 6,
+      "quote_dropped": 1,
+      "removed": {
+        "no_quote": {
+          "n": 1,
+          "right": 0
+        },
+        "quote_not_verbatim": {
+          "n": 0,
+          "right": 0
+        },
+        "number_not_in_sentence": {
+          "n": 0,
+          "right": 0
+        },
+        "verifier_rejected": {
+          "n": 0,
+          "right": 0
+        }
+      },
+      "accuracy": 0.8
+    },
+    "age_range": {
+      "correct": 9,
+      "wrong": 0,
+      "missed": 0,
+      "invented": 0,
+      "unscored": 1,
+      "unreviewed": 0,
+      "not_scored": 0,
+      "given": 8,
+      "quote_dropped": 6,
+      "removed": {
+        "no_quote": {
+          "n": 6,
+          "right": 0
+        },
+        "quote_not_verbatim": {
+          "n": 0,
+          "right": 0
+        },
+        "number_not_in_sentence": {
+          "n": 0,
+          "right": 0
+        },
+        "verifier_rejected": {
+          "n": 0,
+          "right": 0
+        }
+      },
+      "accuracy": 1.0
+    },
+    "conditions_compared": {
+      "correct": 0,
+      "wrong": 0,
+      "missed": 0,
+      "invented": 0,
+      "unscored": 0,
+      "unreviewed": 0,
+      "not_scored": 10,
+      "given": 6,
+      "quote_dropped": 0,
+      "removed": {
+        "no_quote": {
+          "n": 0,
+          "right": 0
+        },
+        "quote_not_verbatim": {
+          "n": 0,
+          "right": 0
+        },
+        "number_not_in_sentence": {
+          "n": 0,
+          "right": 0
+        },
+        "verifier_rejected": {
+          "n": 0,
+          "right": 0
+        }
+      },
+      "accuracy": null
+    },
+    "outcome_measure": {
+      "correct": 0,
+      "wrong": 0,
+      "missed": 0,
+      "invented": 0,
+      "unscored": 0,
+      "unreviewed": 0,
+      "not_scored": 10,
+      "given": 5,
+      "quote_dropped": 0,
+      "removed": {
+        "no_quote": {
+          "n": 0,
+          "right": 0
+        },
+        "quote_not_verbatim": {
+          "n": 0,
+          "right": 0
+        },
+        "number_not_in_sentence": {
+          "n": 0,
+          "right": 0
+        },
+        "verifier_rejected": {
+          "n": 0,
+          "right": 0
+        }
+      },
+      "accuracy": null
+    },
+    "main_finding": {
+      "correct": 0,
+      "wrong": 0,
+      "missed": 0,
+      "invented": 0,
+      "unscored": 0,
+      "unreviewed": 0,
+      "not_scored": 10,
+      "given": 10,
+      "quote_dropped": 0,
+      "removed": {
+        "no_quote": {
+          "n": 0,
+          "right": 0
+        },
+        "quote_not_verbatim": {
+          "n": 0,
+          "right": 0
+        },
+        "number_not_in_sentence": {
+          "n": 0,
+          "right": 0
+        },
+        "verifier_rejected": {
+          "n": 0,
+          "right": 0
+        }
+      },
+      "accuracy": null
+    },
+    "stance": {
+      "correct": 5,
+      "wrong": 5,
+      "missed": 0,
+      "invented": 0,
+      "unscored": 0,
+      "unreviewed": 0,
+      "not_scored": 0,
+      "given": 10,
+      "quote_dropped": 0,
+      "removed": {
+        "no_quote": {
+          "n": 0,
+          "right": 0
+        },
+        "quote_not_verbatim": {
+          "n": 0,
+          "right": 0
+        },
+        "number_not_in_sentence": {
+          "n": 0,
+          "right": 0
+        },
+        "verifier_rejected": {
+          "n": 0,
+          "right": 0
+        }
+      },
+      "accuracy": 0.5
+    }
+  },
+  "stance_accuracy": 0.5,
+  "stance_confusion": {
+    "supports": {
+      "supports": 1,
+      "contradicts": 3,
+      "mixed": 0,
+      "neutral": 1,
+      "": 0
+    },
+    "contradicts": {
+      "supports": 0,
+      "contradicts": 3,
+      "mixed": 0,
+      "neutral": 0,
+      "": 0
+    },
+    "mixed": {
+      "supports": 0,
+      "contradicts": 1,
+      "mixed": 0,
+      "neutral": 0,
+      "": 0
+    },
+    "neutral": {
+      "supports": 0,
+      "contradicts": 0,
+      "mixed": 0,
+      "neutral": 1,
+      "": 0
+    },
+    "": {
+      "supports": 0,
+      "contradicts": 0,
+      "mixed": 0,
+      "neutral": 0,
+      "": 0
+    }
+  },
+  "papers": [
+    {
+      "claim_id": "N13",
+      "doi": "10.1519/ssc.0000000000000584",
+      "title": "Body Recomposition: Can Trained Individuals Build Muscle and Lose Fat at the Same Time?",
+      "extraction_id": 13,
+      "prompt_version": "extract-v2",
+      "outcomes": {
+        "study_design": "correct",
+        "sample_size": "correct",
+        "duration_weeks": "correct",
+        "training_status": "correct",
+        "sex": "correct",
+        "age_range": "correct",
+        "stance": "wrong"
+      }
+    },
+    {
+      "claim_id": "N13",
+      "doi": "10.3389/fnut.2019.00131",
+      "title": "Is an Energy Surplus Required to Maximize Skeletal Muscle Hypertrophy Associated With Resistance Training",
+      "extraction_id": 15,
+      "prompt_version": "extract-v2",
+      "outcomes": {
+        "study_design": "wrong",
+        "sample_size": "correct",
+        "duration_weeks": "correct",
+        "training_status": "invented",
+        "sex": "invented",
+        "age_range": "correct",
+        "stance": "correct"
+      }
+    },
+    {
+      "claim_id": "N13",
+      "doi": "10.1111/sms.14075",
+      "title": "Energy deficiency impairs resistance training gains in lean mass but not strength: A meta‐analysis and meta‐regression",
+      "extraction_id": 11,
+      "prompt_version": "extract-v2",
+      "outcomes": {
+        "study_design": "correct",
+        "sample_size": "correct",
+        "duration_weeks": "correct",
+        "training_status": "invented",
+        "sex": "correct",
+        "age_range": "correct",
+        "stance": "correct"
+      }
+    },
+    {
+      "claim_id": "N13",
+      "doi": "10.1186/s40798-023-00651-y",
+      "title": "Effect of Small and Large Energy Surpluses on Strength, Muscle, and Skinfold Thickness in Resistance-Trained Individuals: A Parallel Groups Design",
+      "extraction_id": 12,
+      "prompt_version": "extract-v2",
+      "outcomes": {
+        "study_design": "correct",
+        "sample_size": "missed",
+        "duration_weeks": "missed",
+        "training_status": "correct",
+        "sex": "correct",
+        "age_range": "correct",
+        "stance": "wrong"
+      }
+    },
+    {
+      "claim_id": "N13",
+      "doi": "10.3945/ajcn.115.119339",
+      "title": "Higher compared with lower dietary protein during an energy deficit combined with intense exercise promotes greater lean mass gain and fat mass loss: a randomized trial",
+      "extraction_id": 14,
+      "prompt_version": "extract-v2",
+      "outcomes": {
+        "study_design": "correct",
+        "sample_size": "missed",
+        "duration_weeks": "missed",
+        "training_status": "invented",
+        "sex": "correct",
+        "age_range": "correct",
+        "stance": "wrong"
+      }
+    },
+    {
+      "claim_id": "T2",
+      "doi": "10.1080/02640414.2016.1210197",
+      "title": "Dose-response relationship between weekly resistance training volume and increases in muscle mass: A systematic review and meta-analysis",
+      "extraction_id": 16,
+      "prompt_version": "extract-v2",
+      "outcomes": {
+        "study_design": "correct",
+        "sample_size": "correct",
+        "duration_weeks": "correct",
+        "training_status": "correct",
+        "sex": "correct",
+        "age_range": "correct",
+        "stance": "correct"
+      }
+    },
+    {
+      "claim_id": "T2",
+      "doi": "10.1249/mss.0000000000001764",
+      "title": "Resistance Training Volume Enhances Muscle Hypertrophy but Not Strength in Trained Men",
+      "extraction_id": 17,
+      "prompt_version": "extract-v2",
+      "outcomes": {
+        "study_design": "correct",
+        "sample_size": "missed",
+        "duration_weeks": "missed",
+        "training_status": "correct",
+        "sex": "correct",
+        "age_range": "correct",
+        "stance": "correct"
+      }
+    },
+    {
+      "claim_id": "T2",
+      "doi": "10.2478/hukin-2022-0017",
+      "title": "A Systematic Review of the Effects of Different Resistance Training Volumes on Muscle Hypertrophy",
+      "extraction_id": 18,
+      "prompt_version": "extract-v2",
+      "outcomes": {
+        "study_design": "correct",
+        "sample_size": "invented",
+        "duration_weeks": "wrong",
+        "training_status": "correct",
+        "sex": "missed",
+        "age_range": "unscored",
+        "stance": "wrong"
+      }
+    },
+    {
+      "claim_id": "T2",
+      "doi": "10.1007/s40279-025-02344-w",
+      "title": "The Resistance Training Dose Response: Meta-Regressions Exploring the Effects of Weekly Volume and Frequency on Muscle Hypertrophy and Strength Gains.",
+      "extraction_id": 19,
+      "prompt_version": "extract-v2",
+      "outcomes": {
+        "study_design": "correct",
+        "sample_size": "correct",
+        "duration_weeks": "invented",
+        "training_status": "invented",
+        "sex": "correct",
+        "age_range": "correct",
+        "stance": "correct"
+      }
+    },
+    {
+      "claim_id": "T2",
+      "doi": "10.1123/ijspp.2018-0427",
+      "title": "Dose-Response Relationship of Weekly Resistance-Training Volume and Frequency on Muscular Adaptations in Trained Men",
+      "extraction_id": 20,
+      "prompt_version": "extract-v2",
+      "outcomes": {
+        "study_design": "correct",
+        "sample_size": "correct",
+        "duration_weeks": "correct",
+        "training_status": "correct",
+        "sex": "correct",
+        "age_range": "correct",
+        "stance": "wrong"
+      }
+    }
+  ]
+}

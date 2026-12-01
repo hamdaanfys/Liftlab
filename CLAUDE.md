@@ -42,7 +42,7 @@ Nothing AI-produced is treated as final until a human approves it.
 ## Roadmap
 1. ✅ Schema, seed, docker.
 2. ✅ Paper search + relevance screening (`python -m liftlab search <id>`).
-3. (in progress: extract-v2) Evidence extraction: stance, study design, sample size, trained/untrained, duration,
+3. (frozen at extract-v2; held-out test next) Evidence extraction: stance, study design, sample size, trained/untrained, duration,
    main finding, summary per claim–paper link.
 4. Human review flow (approve/reject links, approve claims).
 5. Evidence scoring per claim.
@@ -65,9 +65,12 @@ Result: recall 5/5, @10 2/5, P@10 8/10, mean rank 33.0, ~40 min per run.
 - Future search changes are developed and judged on other claims. Re-run N13 only as a
   regression check, and report its numbers without acting on them.
 
-## Extraction dev set
-The 10 gold papers of N13 and T2 are the extraction dev set (RESULTS.md). Extraction changes are
-judged on a held-out claim's papers. Don't report dev-set gains as improvements.
+## Extraction: frozen at extract-v2 (tag `extract-frozen`, 2026-12-01)
+The 10 gold papers of N13 and T2 are the extraction dev set (RESULTS.md). Extraction is frozen at
+extract-v2 (sentence selection; two-step stance), chosen over v3 by a rule set before the v3 run.
+- Don't change extraction prompts, the sentence splitter or the truth files before the held-out
+  test. The held-out claim's stance rule and truth file must exist before its extraction runs.
+- conditions_compared, outcome_measure and main_finding are not scored from v2 onward.
 
 ## Conventions
 - Run Postgres with `docker compose up -d --wait`; tests/dev assume the default
