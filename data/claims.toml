@@ -55,6 +55,32 @@ statement = "3–7 reps beats higher reps for size"
 read = "mixed"
 note = "Growth is similar from roughly 5 to 30 reps when sets go close to failure. Heavy is clearly better for strength."
 
+[[claims.criteria]]
+name = "resistance_training"
+question = "Does it study resistance training (or resistance-trained people)?"
+terms = ["resistance train", "resistance-train", "resistance exercise", "strength train", "weight train",
+         "trained individuals", "trained men", "trained women", "lifters", "bodybuilder", "powerlift"]
+
+[[claims.criteria]]
+name = "training_load"
+question = "Does it compare different training loads (e.g. heavy vs light, % of 1RM) or repetition ranges?"
+terms = ["load", "heavy", "light", "1rm", "repetition maximum", "repetition", "rep range", "reps",
+         "low-load", "high-load", "moderate-load", "training intensity"]
+
+[[claims.criteria]]
+name = "muscle_size"
+question = "Does it measure muscle size (e.g. muscle thickness, cross-sectional area, muscle volume, lean mass)?"
+terms = ["hypertroph", "muscle thickness", "cross-sectional area", "muscle volume", "muscle size",
+         "muscle mass", "lean mass", "fat-free mass", "muscle growth"]
+
+[[claims.criteria]]
+name = "healthy_young_adults"
+question = "Are the participants healthy young or middle-aged adults (trained or untrained)?"
+terms = ["resistance-trained", "resistance trained", "trained individuals", "trained men", "trained women",
+         "trained males", "trained females", "trained lifters", "lifters", "athletes", "bodybuilder",
+         "powerlift", "healthy", "untrained", "young men", "young women", "young adults", "middle-aged",
+         "recreationally active", "physically active"]
+
 [[claims]]
 id = "T4"
 statement = "Breathing focus during sets helps performance"

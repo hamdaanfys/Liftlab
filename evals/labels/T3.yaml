@@ -1,0 +1,16 @@
+# The owner's relevance labels for T3's top-ranked papers, keyed by DOI (or
+# openalex:/paper: id). `eval search` uses them for precision@10;
+# `eval label T3` asks only about top papers not labeled yet.
+# Gold papers (evals/gold_papers.yaml) count as relevant without a label.
+#
+# Rule (owner, 2026-12-01): relevant = compares different loads/rep ranges and measures muscle
+# hypertrophy in healthy young or middle-aged adults.
+# Rule 1 (owner, 2026-11-30, shared with N13 and T2): "Healthy adults" means healthy younger and
+#   middle-aged adults; studies in older adults (roughly 60+), clinical populations, or obese
+#   populations are not relevant, even if healthy or trained.
+#
+# T3 is a held-out test of the search setup frozen on N13 (tag n13-frozen) and of the extraction
+# setup frozen at extract-v2 (tag extract-frozen): these criteria, this rule, the gold papers and
+# the stance rule were written before any T3 run, and nothing is tuned on T3.
+claim: T3
+labels: {}

@@ -26,3 +26,17 @@ T2:
     label: Pelland et al. 2025, dose-response meta-regressions (Sports Med; peer-reviewed version of the SportRxiv preprint)
   - doi: 10.1123/ijspp.2018-0427
     label: Heaselgrave et al. 2019, RCT, weekly volume in trained men
+
+# T3 is a held-out test of the frozen search (n13-frozen) and extraction (extract-frozen):
+# gold set chosen by the owner before any T3 run. A paper with no DOI is matched by PMID.
+T3:
+  - doi: 10.1519/JSC.0000000000002200
+    label: Schoenfeld et al. 2017, low- vs high-load meta-analysis (JSCR)
+  - doi: 10.1249/MSS.0000000000002585
+    label: Lopez et al. 2021, load network meta-analysis (MSSE)
+  - doi: 10.1152/japplphysiol.00154.2016
+    label: Morton et al. 2016, RCT, load in resistance-trained young men (J Appl Physiol)
+  - doi: 10.1519/JSC.0000000000000958
+    label: Schoenfeld et al. 2015, RCT, low- vs high-load in well-trained men (JSCR)
+  - pmid: "27928218"
+    label: Schoenfeld et al. 2016, heavy vs moderate loads in resistance-trained men (J Sports Sci Med; no DOI, PMC5131226)

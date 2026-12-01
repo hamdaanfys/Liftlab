@@ -1,0 +1,19 @@
+# The owner's ground truth for evidence extraction from T3's papers, keyed by DOI.
+# Written by `liftlab review T3`; scored by `liftlab eval extract T3`.
+# Each field holds the owner's value and a verbatim quote from the abstract ("" = not reported),
+# whether the model's answer was approved or corrected, and what the model said.
+#
+# T3 is the held-out test of extraction frozen at extract-v2 (tag extract-frozen).
+# The stance rule below was written by the owner (2026-12-01) before any T3 search or extraction.
+# extract-v2 sends the claim and the four definitions to the model; `outcome` is not used by v2.
+claim: T3
+stance_rule:
+  claim: '"3-7 reps beats higher reps for size"'
+  outcome: muscle hypertrophy, not strength
+  supports: Heavier/lower-rep training produces more hypertrophy than lighter/higher-rep training.
+  contradicts: >-
+    Similar hypertrophy across loads (when sets go to or near failure), or lighter/moderate-load
+    training produces more hypertrophy.
+  mixed: Depends on muscle, measure or population.
+  neutral: Doesn't compare loads for hypertrophy, or is inconclusive.
+papers: {}
