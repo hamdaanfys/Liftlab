@@ -1,0 +1,362 @@
+{
+  "eval": "extract",
+  "claim_ids": [
+    "N13",
+    "T2"
+  ],
+  "timestamp": "2026-12-01T00:35:52+00:00",
+  "git": {
+    "commit": "88fe7e6",
+    "dirty": false
+  },
+  "prompt_version_filter": "extract-v2",
+  "runs": [
+    {
+      "model": "qwen2.5:7b",
+      "prompt_version": "extract-v2"
+    }
+  ],
+  "n_papers": 10,
+  "fields": {
+    "study_design": {
+      "correct": 9,
+      "wrong": 1,
+      "missed": 0,
+      "invented": 0,
+      "unscored": 0,
+      "unreviewed": 0,
+      "given": 10,
+      "quote_dropped": 0,
+      "dropped_but_right": 0,
+      "accuracy": 0.9
+    },
+    "sample_size": {
+      "correct": 6,
+      "wrong": 0,
+      "missed": 3,
+      "invented": 1,
+      "unscored": 0,
+      "unreviewed": 0,
+      "given": 3,
+      "quote_dropped": 0,
+      "dropped_but_right": 0,
+      "accuracy": 0.6
+    },
+    "duration_weeks": {
+      "correct": 5,
+      "wrong": 1,
+      "missed": 3,
+      "invented": 1,
+      "unscored": 0,
+      "unreviewed": 0,
+      "given": 4,
+      "quote_dropped": 0,
+      "dropped_but_right": 0,
+      "accuracy": 0.5
+    },
+    "training_status": {
+      "correct": 6,
+      "wrong": 0,
+      "missed": 0,
+      "invented": 4,
+      "unscored": 0,
+      "unreviewed": 0,
+      "given": 9,
+      "quote_dropped": 0,
+      "dropped_but_right": 0,
+      "accuracy": 0.6
+    },
+    "sex": {
+      "correct": 8,
+      "wrong": 0,
+      "missed": 1,
+      "invented": 1,
+      "unscored": 0,
+      "unreviewed": 0,
+      "given": 6,
+      "quote_dropped": 1,
+      "dropped_but_right": 0,
+      "accuracy": 0.8
+    },
+    "age_range": {
+      "correct": 9,
+      "wrong": 0,
+      "missed": 0,
+      "invented": 0,
+      "unscored": 1,
+      "unreviewed": 0,
+      "given": 8,
+      "quote_dropped": 6,
+      "dropped_but_right": 0,
+      "accuracy": 1.0
+    },
+    "conditions_compared": {
+      "correct": 3,
+      "wrong": 0,
+      "missed": 2,
+      "invented": 0,
+      "unscored": 5,
+      "unreviewed": 0,
+      "given": 6,
+      "quote_dropped": 0,
+      "dropped_but_right": 0,
+      "accuracy": 0.6
+    },
+    "outcome_measure": {
+      "correct": 2,
+      "wrong": 0,
+      "missed": 3,
+      "invented": 0,
+      "unscored": 5,
+      "unreviewed": 0,
+      "given": 5,
+      "quote_dropped": 0,
+      "dropped_but_right": 0,
+      "accuracy": 0.4
+    },
+    "main_finding": {
+      "correct": 0,
+      "wrong": 0,
+      "missed": 0,
+      "invented": 0,
+      "unscored": 10,
+      "unreviewed": 0,
+      "given": 10,
+      "quote_dropped": 0,
+      "dropped_but_right": 0,
+      "accuracy": null
+    },
+    "stance": {
+      "correct": 5,
+      "wrong": 5,
+      "missed": 0,
+      "invented": 0,
+      "unscored": 0,
+      "unreviewed": 0,
+      "given": 10,
+      "quote_dropped": 0,
+      "dropped_but_right": 0,
+      "accuracy": 0.5
+    }
+  },
+  "stance_accuracy": 0.5,
+  "stance_confusion": {
+    "supports": {
+      "supports": 1,
+      "contradicts": 3,
+      "mixed": 0,
+      "neutral": 1,
+      "": 0
+    },
+    "contradicts": {
+      "supports": 0,
+      "contradicts": 3,
+      "mixed": 0,
+      "neutral": 0,
+      "": 0
+    },
+    "mixed": {
+      "supports": 0,
+      "contradicts": 1,
+      "mixed": 0,
+      "neutral": 0,
+      "": 0
+    },
+    "neutral": {
+      "supports": 0,
+      "contradicts": 0,
+      "mixed": 0,
+      "neutral": 1,
+      "": 0
+    },
+    "": {
+      "supports": 0,
+      "contradicts": 0,
+      "mixed": 0,
+      "neutral": 0,
+      "": 0
+    }
+  },
+  "papers": [
+    {
+      "claim_id": "N13",
+      "doi": "10.1519/ssc.0000000000000584",
+      "title": "Body Recomposition: Can Trained Individuals Build Muscle and Lose Fat at the Same Time?",
+      "extraction_id": 13,
+      "outcomes": {
+        "study_design": "correct",
+        "sample_size": "correct",
+        "duration_weeks": "correct",
+        "training_status": "correct",
+        "sex": "correct",
+        "age_range": "correct",
+        "conditions_compared": "correct",
+        "outcome_measure": "correct",
+        "main_finding": "unscored",
+        "stance": "wrong"
+      }
+    },
+    {
+      "claim_id": "N13",
+      "doi": "10.3389/fnut.2019.00131",
+      "title": "Is an Energy Surplus Required to Maximize Skeletal Muscle Hypertrophy Associated With Resistance Training",
+      "extraction_id": 15,
+      "outcomes": {
+        "study_design": "wrong",
+        "sample_size": "correct",
+        "duration_weeks": "correct",
+        "training_status": "invented",
+        "sex": "invented",
+        "age_range": "correct",
+        "conditions_compared": "correct",
+        "outcome_measure": "correct",
+        "main_finding": "unscored",
+        "stance": "correct"
+      }
+    },
+    {
+      "claim_id": "N13",
+      "doi": "10.1111/sms.14075",
+      "title": "Energy deficiency impairs resistance training gains in lean mass but not strength: A meta‐analysis and meta‐regression",
+      "extraction_id": 11,
+      "outcomes": {
+        "study_design": "correct",
+        "sample_size": "correct",
+        "duration_weeks": "correct",
+        "training_status": "invented",
+        "sex": "correct",
+        "age_range": "correct",
+        "conditions_compared": "unscored",
+        "outcome_measure": "missed",
+        "main_finding": "unscored",
+        "stance": "correct"
+      }
+    },
+    {
+      "claim_id": "N13",
+      "doi": "10.1186/s40798-023-00651-y",
+      "title": "Effect of Small and Large Energy Surpluses on Strength, Muscle, and Skinfold Thickness in Resistance-Trained Individuals: A Parallel Groups Design",
+      "extraction_id": 12,
+      "outcomes": {
+        "study_design": "correct",
+        "sample_size": "missed",
+        "duration_weeks": "missed",
+        "training_status": "correct",
+        "sex": "correct",
+        "age_range": "correct",
+        "conditions_compared": "unscored",
+        "outcome_measure": "unscored",
+        "main_finding": "unscored",
+        "stance": "wrong"
+      }
+    },
+    {
+      "claim_id": "N13",
+      "doi": "10.3945/ajcn.115.119339",
+      "title": "Higher compared with lower dietary protein during an energy deficit combined with intense exercise promotes greater lean mass gain and fat mass loss: a randomized trial",
+      "extraction_id": 14,
+      "outcomes": {
+        "study_design": "correct",
+        "sample_size": "missed",
+        "duration_weeks": "missed",
+        "training_status": "invented",
+        "sex": "correct",
+        "age_range": "correct",
+        "conditions_compared": "unscored",
+        "outcome_measure": "unscored",
+        "main_finding": "unscored",
+        "stance": "wrong"
+      }
+    },
+    {
+      "claim_id": "T2",
+      "doi": "10.1080/02640414.2016.1210197",
+      "title": "Dose-response relationship between weekly resistance training volume and increases in muscle mass: A systematic review and meta-analysis",
+      "extraction_id": 16,
+      "outcomes": {
+        "study_design": "correct",
+        "sample_size": "correct",
+        "duration_weeks": "correct",
+        "training_status": "correct",
+        "sex": "correct",
+        "age_range": "correct",
+        "conditions_compared": "missed",
+        "outcome_measure": "missed",
+        "main_finding": "unscored",
+        "stance": "correct"
+      }
+    },
+    {
+      "claim_id": "T2",
+      "doi": "10.1249/mss.0000000000001764",
+      "title": "Resistance Training Volume Enhances Muscle Hypertrophy but Not Strength in Trained Men",
+      "extraction_id": 17,
+      "outcomes": {
+        "study_design": "correct",
+        "sample_size": "missed",
+        "duration_weeks": "missed",
+        "training_status": "correct",
+        "sex": "correct",
+        "age_range": "correct",
+        "conditions_compared": "correct",
+        "outcome_measure": "unscored",
+        "main_finding": "unscored",
+        "stance": "correct"
+      }
+    },
+    {
+      "claim_id": "T2",
+      "doi": "10.2478/hukin-2022-0017",
+      "title": "A Systematic Review of the Effects of Different Resistance Training Volumes on Muscle Hypertrophy",
+      "extraction_id": 18,
+      "outcomes": {
+        "study_design": "correct",
+        "sample_size": "invented",
+        "duration_weeks": "wrong",
+        "training_status": "correct",
+        "sex": "missed",
+        "age_range": "unscored",
+        "conditions_compared": "unscored",
+        "outcome_measure": "unscored",
+        "main_finding": "unscored",
+        "stance": "wrong"
+      }
+    },
+    {
+      "claim_id": "T2",
+      "doi": "10.1007/s40279-025-02344-w",
+      "title": "The Resistance Training Dose Response: Meta-Regressions Exploring the Effects of Weekly Volume and Frequency on Muscle Hypertrophy and Strength Gains.",
+      "extraction_id": 19,
+      "outcomes": {
+        "study_design": "correct",
+        "sample_size": "correct",
+        "duration_weeks": "invented",
+        "training_status": "invented",
+        "sex": "correct",
+        "age_range": "correct",
+        "conditions_compared": "missed",
+        "outcome_measure": "missed",
+        "main_finding": "unscored",
+        "stance": "correct"
+      }
+    },
+    {
+      "claim_id": "T2",
+      "doi": "10.1123/ijspp.2018-0427",
+      "title": "Dose-Response Relationship of Weekly Resistance-Training Volume and Frequency on Muscular Adaptations in Trained Men",
+      "extraction_id": 20,
+      "outcomes": {
+        "study_design": "correct",
+        "sample_size": "correct",
+        "duration_weeks": "correct",
+        "training_status": "correct",
+        "sex": "correct",
+        "age_range": "correct",
+        "conditions_compared": "unscored",
+        "outcome_measure": "unscored",
+        "main_finding": "unscored",
+        "stance": "wrong"
+      }
+    }
+  ]
+}

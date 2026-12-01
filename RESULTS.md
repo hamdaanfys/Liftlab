@@ -238,6 +238,94 @@ Gold ranks on T2:
   criteria given to the LLM were not changed. P@10 is therefore measured against a stricter rule
   than the one written beforehand, and T2's 6/10 is not strictly comparable to N13's 8/10.
 
+## Evidence extraction (roadmap step 3): dev set
+
+### Dev set
+**The 10 gold papers of N13 and T2 are the extraction dev set.** Prompts are developed and judged
+on them, so their numbers are in-sample from extract-v2 onward. A change is tested on a held-out
+claim's papers, never on these 10. They are re-run only as a regression check.
+
+### Setup
+`liftlab extract <claim> --gold` extracts 10 fields from each abstract: study design, sample size,
+duration in weeks, training status, sex, age range, conditions compared, outcome measure, main
+finding, and stance toward the claim. Every field needs a supporting quote that is verbatim in the
+abstract. Without one, the field is stored empty with the reason. LLM calls run one at a time
+(qwen2.5:7b), and each run is stored with its model and prompt version.
+
+- **Ground truth.** The owner reviewed every field of the extract-v1 output with `liftlab review`
+  and corrected it where needed, in `evals/extractions/<claim>.yaml`. Stance was asked blind:
+  the owner picked one from the abstract before seeing the model's answer. The owner's stance rule
+  for each claim was written before any extraction. After review, neutral was widened to cover
+  papers that address the question without directional evidence. An audit then fixed 20 fields
+  where the abstract states a value (each fix is tagged `audit_fix`).
+- **Metrics.** `liftlab eval extract N13 T2 [--prompt-version …]` scores each field as one of:
+  - *correct*;
+  - *wrong*;
+  - *missed*: empty, but the owner's value isn't;
+  - *invented*: a value where the owner's is empty;
+  - *unscored*: free text worded differently from the reviewed value. The owner judges these
+    with `review`.
+
+  "Both empty" counts as correct, which flatters fields that are rarely reported (age range).
+
+### Results
+
+| Field | v1 | v2 |
+|---|---|---|
+| study_design | 5/10 | **9/10** |
+| sample_size | 7/10 | 6/10 |
+| duration_weeks | 7/10 | 5/10 |
+| training_status | 6/10 | 6/10 |
+| sex | 8/10 | 8/10 |
+| age_range | 10/10 | 9/9 (+1 unscored) |
+| conditions_compared | 7/10 | 3/5 (+5 unscored) |
+| outcome_measure | 8/10 | 2/5 (+5 unscored) |
+| main_finding | 8/10 | 10 unscored |
+| **stance** | **1/10** | **5/10** |
+| stance with a verbatim quote | 3/10 | 10/10 |
+| runtime (10 papers) | 4.1 min | 4.8 min |
+
+- **extract-v1:** four calls per paper (design, population, comparison, findings + stance), and
+  the model types each quote.
+- **extract-v2 (change E1):**
+  - The abstract is split into numbered sentences. Each field names its sentence(s), and the quote
+    is filled in from them.
+  - Stance takes two calls: (1) pick the result sentences; (2) label only those sentences using
+    the owner's stance definitions.
+  - The design call defines a meta-analysis as one that pools data or runs a meta-regression,
+    even if it is also called a systematic review.
+
+Stance under v2 (rows: owner, columns: model):
+
+|  | supports | contradicts | mixed | neutral |
+|---|---|---|---|---|
+| **supports** | 1 | 3 | 0 | 1 |
+| **contradicts** | 0 | 3 | 0 | 0 |
+| **mixed** | 0 | 1 | 0 | 0 |
+| **neutral** | 0 | 0 | 0 | 1 |
+
+### What E1 taught us
+- **Sentence selection fixes the quote problem.** Under v1, 7 of 10 stances were dropped because
+  of their quote: 4 empty, and 3 with the label typed where the quote should be. Under v2, every
+  stance has a verbatim quote, and stance accuracy goes from 1/10 to 5/10.
+- **The remaining stance errors lean toward "contradicts".** v2 says contradicts on 7 of 10
+  papers, and on all 5 of T2's.
+  - Heaselgrave: the model read "18–27 sets… greater strength increases" as a hypertrophy result.
+  - Helms: it picked the bench-press sentences, which are about strength.
+  - Longland: it labeled lean-mass gain in a deficit as contradicts.
+  - Barakat: it picked a sentence about key factors, not the result.
+  - Baz-Valle (owner: mixed): it picked the 12–20 weekly sets recommendation. The owner flagged
+    this stance as borderline.
+- **Verbatim no longer means supported.** In v1, a guessed value usually had no real quote and was
+  dropped. In v2, the model can cite a real sentence that doesn't state the value. Example: for
+  Pelland it gave training status "mixed" from "adjusted for… training status". Invented training
+  status went from 2 to 4.
+- **Some lost ground, one clear gain.** Sample size and duration were missed for Helms, Longland
+  and Schoenfeld 2019, where v1 had found them for Helms. Study design improved the most (5 → 9),
+  from the meta-analysis definition.
+- **Free-text fields need the owner's wording review.** v2's free-text answers are worded
+  differently from v1's, so 21 values are unscored until the owner runs `liftlab review`.
+
 ## Current limitations
 
 - **Two claims.** Everything was tuned on N13 and tested on one held-out claim, T2. Both
@@ -262,7 +350,8 @@ Gold ranks on T2:
    5+ gold papers and a labeling rule before running, then run the frozen setup unchanged. The
    first search change worth developing is better population and volume-vs-frequency judgment.
    Develop it on claims other than N13 and T2, and use both as regression checks.
-2. **Evidence extraction** (roadmap step 3): for each claim–paper link, record stance, study
-   design, sample size, trained or untrained, duration, main finding and a summary.
+2. **Evidence extraction** (roadmap step 3): extract-v1 and v2 have run on the dev set (see
+   above). Next, test on a held-out claim's papers: write its stance rule, extract, review, and
+   score without changing prompts.
 3. **Evidence scoring** for each claim (roadmap step 5), after the human review flow (step 4).
 4. **Public site** (roadmap step 7): one page per approved claim.
