@@ -9,6 +9,7 @@
 claim: N13
 stance_rule:
   claim: '"You don''t need a bulk to build muscle", i.e. muscle can be built without a calorie surplus.'
+  outcome: muscle/lean mass gain
   supports: Muscle gained at maintenance or in a deficit, or a larger surplus adds no extra muscle.
   contradicts: Gains require a surplus, or a deficit prevents gains vs maintenance with no maintenance-or-better
     arm showing gains.

@@ -120,6 +120,10 @@ CREATE TABLE IF NOT EXISTS extraction_fields (
     field           text   NOT NULL,
     value           text   NOT NULL DEFAULT '',   -- '' = not reported
     quote           text   NOT NULL DEFAULT '',
-    dropped_reason  text   CHECK (dropped_reason IN ('no_quote', 'quote_not_verbatim', 'invalid_value')),
+    dropped_reason  text,   -- why a value was removed; allowed values: constraint below
     PRIMARY KEY (extraction_id, field)
 );
+-- Re-created on every init-db, so the allowed reasons can grow (extract-v3 added the last two).
+ALTER TABLE extraction_fields DROP CONSTRAINT IF EXISTS extraction_fields_dropped_reason_check;
+ALTER TABLE extraction_fields ADD CONSTRAINT extraction_fields_dropped_reason_check CHECK (dropped_reason IN (
+    'no_quote', 'quote_not_verbatim', 'invalid_value', 'number_not_in_sentence', 'verifier_rejected'));

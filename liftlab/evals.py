@@ -370,11 +370,13 @@ def score_field(field: str, model_value: str, truth: dict) -> str:
 def eval_extract(claim_ids: list[str], prompt_version: str | None = None) -> dict:
     """Score each paper's latest extraction (of `prompt_version`, if given) against the owner's
     truth files, pooled over claims."""
-    from liftlab.extract import FIELDS, STANCES, latest_extractions, load_truth, parse_value
+    from liftlab.extract import DROP_REASONS, FIELDS, NOT_SCORED_FROM_V2, NOT_SCORED_NOTE, STANCES, \
+        latest_extractions, load_truth, parse_value
     from liftlab.review import model_answer
 
-    per_field = {f: {**{o: 0 for o in OUTCOMES}, "unreviewed": 0, "given": 0, "quote_dropped": 0,
-                     "dropped_but_right": 0} for f in FIELDS}
+    per_field = {f: {**{o: 0 for o in OUTCOMES}, "unreviewed": 0, "not_scored": 0, "given": 0,
+                     "quote_dropped": 0, "removed": {r: {"n": 0, "right": 0} for r in DROP_REASONS}}
+                 for f in FIELDS}
     labels = [*STANCES, ""]
     confusion = {t: {m: 0 for m in labels} for t in labels}
     papers, runs = [], set()
@@ -391,19 +393,25 @@ def eval_extract(claim_ids: list[str], prompt_version: str | None = None) -> dic
                     if value or dropped in ("no_quote", "quote_not_verbatim"):
                         stats["given"] += 1
                         stats["quote_dropped"] += bool(dropped)
+                    if f in NOT_SCORED_FROM_V2 and ext["prompt_version"] != "extract-v1":
+                        stats["not_scored"] += 1
+                        continue
                     if f not in truth:
                         stats["unreviewed"] += 1
                         continue
                     outcomes[f] = score_field(f, value, truth[f])
                     stats[outcomes[f]] += 1
-                    if dropped in ("no_quote", "quote_not_verbatim") and truth[f]["value"]:
+                    if dropped in DROP_REASONS:
+                        # A removal was wrong ("right" here) if the value it removed matched the owner's.
                         raw_value = parse_value(f, raw)
-                        stats["dropped_but_right"] += bool(raw_value) and score_field(
+                        stats["removed"][dropped]["n"] += 1
+                        stats["removed"][dropped]["right"] += bool(raw_value) and score_field(
                             f, raw_value, truth[f]) == "correct"
                     if f == "stance":
                         confusion[truth[f]["value"]][value] += 1
                 papers.append({"claim_id": claim_id, "doi": ext["doi"], "title": ext["title"],
-                               "extraction_id": ext["id"], "outcomes": outcomes})
+                               "extraction_id": ext["id"], "prompt_version": ext["prompt_version"],
+                               "outcomes": outcomes})
 
     for stats in per_field.values():
         scored = sum(stats[o] for o in OUTCOMES if o != "unscored")
@@ -416,6 +424,7 @@ def eval_extract(claim_ids: list[str], prompt_version: str | None = None) -> dic
         "prompt_version_filter": prompt_version,
         "runs": [{"model": m, "prompt_version": v} for m, v in sorted(runs)],
         "n_papers": len(papers),
+        "not_scored_note": {f: NOT_SCORED_NOTE for f in NOT_SCORED_FROM_V2 if per_field[f]["not_scored"]},
         "fields": per_field,
         "stance_accuracy": per_field["stance"]["accuracy"],
         "stance_confusion": confusion,
@@ -434,18 +443,30 @@ def print_extract_report(rep: dict) -> None:
     runs = ", ".join(f"{r['model']} {r['prompt_version']}" for r in rep["runs"]) or "none"
     print(f"Extraction eval: {' + '.join(rep['claim_ids'])} · {rep['n_papers']} papers · {runs}\n")
     head = (f"  {'field':<20} {'accuracy':>9} {'correct':>8} {'wrong':>6} {'missed':>7} {'invented':>9} "
-            f"{'unscored':>9} {'unreviewed':>11} {'quotes ok':>10} {'dropped/right':>14}")
+            f"{'unscored':>9} {'unreviewed':>11} {'quotes ok':>10}")
     print(head)
     print("  " + "-" * (len(head) - 2))
     for f, s in rep["fields"].items():
+        if s["not_scored"] and f in rep.get("not_scored_note", {}):
+            print(f"  {f:<20} {rep['not_scored_note'][f]}")
+            continue
         scored = s["correct"] + s["wrong"] + s["missed"] + s["invented"]
         acc = f"{s['correct']}/{scored}" if scored else "—"
         quotes = f"{s['given'] - s['quote_dropped']}/{s['given']}" if s["given"] else "—"
         print(f"  {f:<20} {acc:>9} {s['correct']:>8} {s['wrong']:>6} {s['missed']:>7} {s['invented']:>9} "
-              f"{s['unscored']:>9} {s['unreviewed']:>11} {quotes:>10} "
-              f"{(str(s['dropped_but_right']) if s['quote_dropped'] else '—'):>14}")
+              f"{s['unscored']:>9} {s['unreviewed']:>11} {quotes:>10}")
     print("\n  quotes ok: values whose quote was found verbatim, of values the model gave.")
-    print("  dropped/right: values dropped for their quote that would have been correct.")
+
+    reasons = [r for r in next(iter(rep["fields"].values()))["removed"]
+               if any(s["removed"][r]["n"] for s in rep["fields"].values())]
+    if reasons:
+        print("\n  Values removed (removed · of which the removed value was right):")
+        print("  " + f"{'field':<20}" + "".join(f"{r:>26}" for r in reasons))
+        for f, s in rep["fields"].items():
+            if any(s["removed"][r]["n"] for r in reasons):
+                print("  " + f"{f:<20}" + "".join(
+                    f"{(str(s['removed'][r]['n']) + ' · ' + str(s['removed'][r]['right'])) if s['removed'][r]['n'] else '—':>26}"
+                    for r in reasons))
 
     conf = rep["stance_confusion"]
     labels = list(conf)

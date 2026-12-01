@@ -10,7 +10,7 @@ import textwrap
 from datetime import date
 
 from liftlab.db import connect
-from liftlab.extract import (FIELDS, PROMPT_VERSION, latest_extractions, load_truth, normalize_doi,
+from liftlab.extract import (FIELDS, NOT_SCORED_FROM_V2, PROMPT_VERSION, latest_extractions, load_truth, normalize_doi,
                              parse_value, quote_spans, same_text, save_truth, truth_path)
 
 WIDTH = 96
@@ -110,7 +110,7 @@ def pending_fields(ext: dict, truth: dict) -> list[tuple[str, str]]:
         value = model_answer(ext, f)[0]
         if t is None:
             out.append((f, "review"))
-        elif (kind == "text" and value and t["value"] and not same_text(value, t["value"])
+        elif (kind == "text" and f not in NOT_SCORED_FROM_V2 and value and t["value"] and not same_text(value, t["value"])
               and not any(same_text(value, v) for v in t.get("accepted", []) + t.get("rejected", []))):
             out.append((f, "wording"))
     return out

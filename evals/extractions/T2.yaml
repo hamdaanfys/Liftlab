@@ -9,6 +9,7 @@
 claim: T2
 stance_rule:
   claim: '"1-2 sets to failure per exercise is enough"'
+  outcome: muscle hypertrophy, not strength
   supports: Low volume produces similar hypertrophy to higher volume.
   contradicts: Higher volume produces meaningfully more hypertrophy.
   mixed: Depends on muscle, measure or population.
