@@ -24,16 +24,29 @@ PRECISION_K = 10
 
 
 def load_gold(claim_id: str) -> list[dict]:
+    """Gold papers, each with doi and/or pmid, and `key`: the DOI, or "pmid:<id>" for a paper
+    without one (matched by PMID instead)."""
     gold = yaml.safe_load(GOLD_PATH.read_text()) or {}
     if claim_id not in gold:
         raise SystemExit(f"No gold papers for {claim_id} in {GOLD_PATH.relative_to(ROOT)}")
-    return [{**g, "doi": normalize_doi(str(g["doi"]))} for g in gold[claim_id]]
+    out = []
+    for g in gold[claim_id]:
+        doi = normalize_doi(str(g["doi"])) if g.get("doi") else None
+        pmid = str(g["pmid"]) if g.get("pmid") else None
+        if not doi and not pmid:
+            raise SystemExit(f"Gold paper for {claim_id} needs a doi or pmid: {g}")
+        out.append({**g, "doi": doi, "pmid": pmid, "key": doi or f"pmid:{pmid}"})
+    return out
+
+
+def is_gold(link: dict, g: dict) -> bool:
+    return bool((g["doi"] and link["doi"] == g["doi"]) or (g["pmid"] and link.get("pmid") == g["pmid"]))
 
 
 def ranked_links(conn, claim_id: str) -> list[dict]:
     # Same ordering as `liftlab top`; unrated papers go last.
     return conn.execute(
-        """SELECT p.id, lower(p.doi) AS doi, p.openalex_id, p.title, p.year, p.journal,
+        """SELECT p.id, lower(p.doi) AS doi, p.pmid, p.openalex_id, p.title, p.year, p.journal,
                   cp.relevance, cp.relevance_reason, cp.prefilter_score, cp.found_via
            FROM claim_papers cp JOIN papers p ON p.id = cp.paper_id
            WHERE cp.claim_id = %s
@@ -84,13 +97,13 @@ def save_labels(claim_id: str, labels: dict[str, dict]) -> None:
     _labels_path(claim_id).write_text(header + body)
 
 
-def top_relevance(links: list[dict], gold_dois: set[str], labels: dict[str, dict],
+def top_relevance(links: list[dict], gold: list[dict], labels: dict[str, dict],
                   k: int = PRECISION_K) -> list[dict]:
     """The top-k papers, each marked relevant (True/False) or unlabeled (None)."""
     top = []
     for rank, link in enumerate(links[:k], 1):
         key = paper_key(link)
-        if link["doi"] in gold_dois:
+        if any(is_gold(link, g) for g in gold):
             relevant, source = True, "gold"
         elif key in labels:
             relevant, source = bool(labels[key]["relevant"]), "label"
@@ -104,7 +117,7 @@ def top_relevance(links: list[dict], gold_dois: set[str], labels: dict[str, dict
 def label_top(claim_id: str, yes: list[str] = (), no: list[str] = (), k: int = PRECISION_K) -> None:
     """Record relevance labels: from --yes/--no keys, or by asking about unlabeled top-k papers."""
     labels = load_labels(claim_id)
-    gold_dois = {g["doi"] for g in load_gold(claim_id)}
+    gold = load_gold(claim_id)
     with connect() as conn:
         links = ranked_links(conn, claim_id)
     by_key = {paper_key(l): l for l in links}
@@ -126,7 +139,7 @@ def label_top(claim_id: str, yes: list[str] = (), no: list[str] = (), k: int = P
         print(f"Saved {len(given)} label(s) to {_labels_path(claim_id).relative_to(ROOT)}")
         return
 
-    todo = [l for l in links[:k] if l["doi"] not in gold_dois and paper_key(l) not in labels]
+    todo = [l for l in links[:k] if not any(is_gold(l, g) for g in gold) and paper_key(l) not in labels]
     if not todo:
         print(f"All of {claim_id}'s top {k} papers are gold or already labeled.")
         return
@@ -209,17 +222,17 @@ def eval_search(claim_id: str, label: str | None = None) -> dict:
             "ORDER BY run_at DESC LIMIT 1",
             (claim_id,),
         ).fetchone()
-        in_db = {r["doi"]: r["id"] for r in conn.execute(
-            "SELECT lower(doi) AS doi, id FROM papers WHERE lower(doi) = ANY(%s)",
-            ([g["doi"] for g in gold],),
-        ).fetchall()}
+        in_db = conn.execute(
+            "SELECT lower(doi) AS doi, pmid, id FROM papers WHERE lower(doi) = ANY(%s) OR pmid = ANY(%s)",
+            ([g["doi"] for g in gold if g["doi"]], [g["pmid"] for g in gold if g["pmid"]]),
+        ).fetchall()
 
-    by_doi = {l["doi"]: (rank, l) for rank, l in enumerate(links, 1) if l["doi"]}
     results = []
     for g in gold:
-        r = {"doi": g["doi"], "label": g.get("label")}
-        if g["doi"] in by_doi:
-            rank, link = by_doi[g["doi"]]
+        r = {"doi": g["doi"], "label": g.get("label"), **({"pmid": g["pmid"]} if g["pmid"] else {})}
+        hit = next(((rank, l) for rank, l in enumerate(links, 1) if is_gold(l, g)), None)
+        if hit:
+            rank, link = hit
             r.update(found=True, rank=rank, title=link["title"], found_via=link["found_via"],
                      relevance=float(link["relevance"]) if link["relevance"] is not None else None)
             if link["relevance"] is not None:
@@ -227,12 +240,16 @@ def eval_search(claim_id: str, label: str | None = None) -> dict:
                         if (l["relevance"], l["prefilter_score"]) == (link["relevance"], link["prefilter_score"])]
                 r["tied_ranks"] = [tied[0], tied[-1]]
         else:
-            r.update(found=False, in_db_other_claim=g["doi"] in in_db, **check_reachability(g["doi"]))
+            reach = check_reachability(g["doi"]) if g["doi"] else {
+                # No DOI to look up; PubMed has it by definition (the PMID is how we know it).
+                "pubmed_pmid": g["pmid"], "reachable_via": ["pubmed"], "reachable": True,
+                "notes": ["no DOI; matched by PMID"]}
+            r.update(found=False, in_db_other_claim=any(is_gold(row, g) for row in in_db), **reach)
         results.append(r)
 
     n = len(gold)
     found = [r for r in results if r["found"]]
-    top = top_relevance(links, {g["doi"] for g in gold}, load_labels(claim_id))
+    top = top_relevance(links, gold, load_labels(claim_id))
     n_relevant = sum(t["relevant"] is True for t in top)
     n_unlabeled = sum(t["relevant"] is None for t in top)
     report = {
@@ -385,7 +402,7 @@ def eval_extract(claim_ids: list[str], prompt_version: str | None = None) -> dic
             truth_papers = load_truth(claim_id)["papers"]
             for ext in latest_extractions(conn, claim_id, prompt_version):
                 runs.add((ext["model"], ext["prompt_version"]))
-                truth = (truth_papers.get(ext["doi"]) or {}).get("fields", {})
+                truth = (truth_papers.get(ext["key"]) or {}).get("fields", {})
                 outcomes = {}
                 for f in FIELDS:
                     value, _, dropped, raw = model_answer(ext, f)
@@ -409,7 +426,7 @@ def eval_extract(claim_ids: list[str], prompt_version: str | None = None) -> dic
                             f, raw_value, truth[f]) == "correct"
                     if f == "stance":
                         confusion[truth[f]["value"]][value] += 1
-                papers.append({"claim_id": claim_id, "doi": ext["doi"], "title": ext["title"],
+                papers.append({"claim_id": claim_id, "doi": ext["key"], "title": ext["title"],
                                "extraction_id": ext["id"], "prompt_version": ext["prompt_version"],
                                "outcomes": outcomes})
 

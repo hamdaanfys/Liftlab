@@ -308,23 +308,31 @@ def extract_paper(llm: LLMClient, claim: dict, rule: dict, paper: dict) -> tuple
     return fields, raw
 
 
-def select_papers(conn, claim_id: str, gold: bool, dois: list[str]) -> list[dict]:
+def paper_key(doi: str | None, pmid: str | None) -> str:
+    """How truth files key a paper: its DOI, or "pmid:<id>" if it has none."""
+    return doi or f"pmid:{pmid}"
+
+
+def select_papers(conn, claim_id: str, gold: bool, keys: list[str]) -> list[dict]:
+    """Linked papers by key (DOI, or "pmid:<id>"); with `gold`, the claim's gold papers."""
     if gold:
         from liftlab.evals import load_gold
 
-        dois = [g["doi"] for g in load_gold(claim_id)]
-    dois = [normalize_doi(d) for d in dois]
+        keys = [g["key"] for g in load_gold(claim_id)]
+    keys = [k if k.startswith("pmid:") else normalize_doi(k) for k in keys]
     rows = conn.execute(
         """SELECT p.id, lower(p.doi) AS doi, p.pmid, p.title, p.year, p.abstract
            FROM claim_papers cp JOIN papers p ON p.id = cp.paper_id
-           WHERE cp.claim_id = %s AND lower(p.doi) = ANY(%s)""",
-        (claim_id, dois),
+           WHERE cp.claim_id = %s AND (lower(p.doi) = ANY(%s) OR 'pmid:' || p.pmid = ANY(%s))""",
+        (claim_id, keys, keys),
     ).fetchall()
-    missing = set(dois) - {r["doi"] for r in rows}
+    for r in rows:
+        r["key"] = next(k for k in keys if k in (r["doi"], f"pmid:{r['pmid']}"))
+    missing = set(keys) - {r["key"] for r in rows}
     if missing:
         raise SystemExit(f"Not linked to {claim_id}: {', '.join(sorted(missing))}")
-    order = {d: i for i, d in enumerate(dois)}
-    return sorted(rows, key=lambda r: order[r["doi"]])
+    order = {k: i for i, k in enumerate(keys)}
+    return sorted(rows, key=lambda r: order[r["key"]])
 
 
 def run_extract(claim_id: str, gold: bool = False, dois: list[str] = (), force: bool = False, log=print) -> None:
@@ -377,13 +385,14 @@ def latest_extractions(conn, claim_id: str, prompt_version: str | None = None) -
     """Each paper's most recent extraction for the claim (optionally of one prompt version),
     with its fields as {name: row}."""
     exts = conn.execute(
-        """SELECT DISTINCT ON (e.paper_id) e.*, lower(p.doi) AS doi, p.title, p.year, p.abstract
+        """SELECT DISTINCT ON (e.paper_id) e.*, lower(p.doi) AS doi, p.pmid, p.title, p.year, p.abstract
            FROM extractions e JOIN papers p ON p.id = e.paper_id
            WHERE e.claim_id = %s AND (%s::text IS NULL OR e.prompt_version = %s)
            ORDER BY e.paper_id, e.created_at DESC""",
         (claim_id, prompt_version, prompt_version),
     ).fetchall()
     for e in exts:
+        e["key"] = paper_key(e["doi"], e["pmid"])
         e["fields"] = {r["field"]: r for r in conn.execute(
             "SELECT field, value, quote, dropped_reason FROM extraction_fields WHERE extraction_id = %s",
             (e["id"],)).fetchall()}

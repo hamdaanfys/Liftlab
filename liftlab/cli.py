@@ -25,12 +25,12 @@ def main() -> None:
     x.add_argument("claim_id")
     xs = x.add_mutually_exclusive_group(required=True)
     xs.add_argument("--gold", action="store_true", help="the claim's gold papers (evals/gold_papers.yaml)")
-    xs.add_argument("--paper", nargs="+", metavar="DOI", help="these linked papers")
+    xs.add_argument("--paper", nargs="+", metavar="DOI", help="these linked papers (DOI, or pmid:<id>)")
     x.add_argument("--force", action="store_true", help="redo papers already extracted with this model and prompt")
 
     r = sub.add_parser("review", help="approve or correct a claim's extractions (writes evals/extractions/)")
     r.add_argument("claim_id")
-    r.add_argument("--paper", nargs="+", metavar="DOI", help="only these papers")
+    r.add_argument("--paper", nargs="+", metavar="DOI", help="only these papers (DOI, or pmid:<id>)")
 
     t = sub.add_parser("top", help="show the highest-relevance papers for a claim")
     t.add_argument("claim_id")

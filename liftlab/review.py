@@ -163,11 +163,11 @@ def review_wording(ext: dict, field: str, t: dict) -> None:
 def review(claim_id: str, dois: list[str] = ()) -> None:
     data = load_truth(claim_id)
     rule = data.get("stance_rule") or {}
-    wanted = {normalize_doi(d) for d in dois}
+    wanted = {d if d.startswith("pmid:") else normalize_doi(d) for d in dois}
     with connect() as conn:
         claim = conn.execute("SELECT statement FROM claims WHERE id = %s", (claim_id,)).fetchone()
-        exts = [e for e in latest_extractions(conn, claim_id) if not wanted or e["doi"] in wanted]
-    todo = [(e, p) for e in exts if (p := pending_fields(e, (data["papers"].get(e["doi"]) or {}).get("fields", {})))]
+        exts = [e for e in latest_extractions(conn, claim_id) if not wanted or e["key"] in wanted]
+    todo = [(e, p) for e in exts if (p := pending_fields(e, (data["papers"].get(e["key"]) or {}).get("fields", {})))]
     if not todo:
         print(f"Nothing to review for {claim_id}: every extracted field has a reviewed value.")
         return
@@ -175,11 +175,11 @@ def review(claim_id: str, dois: list[str] = ()) -> None:
     print(f"{len(todo)} paper(s) to review. Answers are saved to {truth_path(claim_id).name} after each field.\n")
     try:
         for i, (ext, pending) in enumerate(todo, 1):
-            paper = data["papers"].setdefault(ext["doi"], {"title": ext["title"], "fields": {}})
+            paper = data["papers"].setdefault(ext["key"], {"title": ext["title"], "fields": {}})
             truth = paper["fields"]
             print("━" * WIDTH)
             print(f"[{i}/{len(todo)}] {ext['title']} ({ext['year'] or 'n.d.'})")
-            print(f"    doi:{ext['doi']} · extraction {ext['id']} · {ext['model']} · {ext['prompt_version']}"
+            print(f"    {'doi:' + ext['doi'] if ext['doi'] else ext['key']} · extraction {ext['id']} · {ext['model']} · {ext['prompt_version']}"
                   + ("" if ext["prompt_version"] == PROMPT_VERSION else f" (current: {PROMPT_VERSION})"))
             print()
             names = [f for f, _ in pending]
