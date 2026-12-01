@@ -10,12 +10,11 @@ import textwrap
 from datetime import date
 
 from liftlab.db import connect
-from liftlab.extract import (CALLS, FIELDS, PROMPT_VERSION, latest_extractions, load_truth, normalize_doi,
+from liftlab.extract import (FIELDS, PROMPT_VERSION, latest_extractions, load_truth, normalize_doi,
                              parse_value, quote_spans, same_text, save_truth, truth_path)
 
 WIDTH = 96
 STANCE_KEYS = {"s": "supports", "c": "contradicts", "m": "mixed", "n": "neutral"}
-CALL_OF = {f: call for call, fields in CALLS.items() for f in fields}
 BOLD, PLAIN = ("\033[1m", "\033[0m") if sys.stdout.isatty() else ("", "")
 
 
@@ -59,7 +58,7 @@ def show_abstract(abstract: str, quotes: list[str] = ()) -> None:
 def model_answer(ext: dict, field: str) -> tuple[str, str, str | None, str]:
     """(kept value, quote, dropped_reason, the model's raw value)."""
     row = ext["fields"].get(field) or {"value": "", "quote": "", "dropped_reason": None}
-    raw = str((ext["raw"].get(CALL_OF[field]) or {}).get(field, ""))
+    raw = str(next((out[field] for out in ext["raw"].values() if isinstance(out, dict) and field in out), ""))
     return row["value"], row["quote"], row["dropped_reason"], raw
 
 

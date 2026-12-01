@@ -367,8 +367,9 @@ def score_field(field: str, model_value: str, truth: dict) -> str:
     return "wrong" if any(same_text(model_value, v) for v in truth.get("rejected", [])) else "unscored"
 
 
-def eval_extract(claim_ids: list[str]) -> dict:
-    """Score each paper's latest extraction against the owner's truth files (pooled over claims)."""
+def eval_extract(claim_ids: list[str], prompt_version: str | None = None) -> dict:
+    """Score each paper's latest extraction (of `prompt_version`, if given) against the owner's
+    truth files, pooled over claims."""
     from liftlab.extract import FIELDS, STANCES, latest_extractions, load_truth, parse_value
     from liftlab.review import model_answer
 
@@ -380,7 +381,7 @@ def eval_extract(claim_ids: list[str]) -> dict:
     with connect() as conn:
         for claim_id in claim_ids:
             truth_papers = load_truth(claim_id)["papers"]
-            for ext in latest_extractions(conn, claim_id):
+            for ext in latest_extractions(conn, claim_id, prompt_version):
                 runs.add((ext["model"], ext["prompt_version"]))
                 truth = (truth_papers.get(ext["doi"]) or {}).get("fields", {})
                 outcomes = {}
@@ -412,6 +413,7 @@ def eval_extract(claim_ids: list[str]) -> dict:
         "claim_ids": claim_ids,
         "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "git": _git_state(),
+        "prompt_version_filter": prompt_version,
         "runs": [{"model": m, "prompt_version": v} for m, v in sorted(runs)],
         "n_papers": len(papers),
         "fields": per_field,
@@ -421,7 +423,8 @@ def eval_extract(claim_ids: list[str]) -> dict:
     }
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     stamp = report["timestamp"].replace(":", "").replace("-", "").replace("+0000", "Z")
-    path = RESULTS_DIR / f"extract_{'_'.join(claim_ids)}_{stamp}.json"
+    tag = f"_{prompt_version}" if prompt_version else ""
+    path = RESULTS_DIR / f"extract_{'_'.join(claim_ids)}{tag}_{stamp}.json"
     path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
     report["path"] = str(path.relative_to(ROOT))
     return report

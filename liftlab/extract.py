@@ -1,9 +1,11 @@
 """`liftlab extract <claim>`: pull study facts out of each paper's abstract, with verbatim quotes.
 
-Four small LLM calls per paper (design, population, comparison, findings + stance), run one at
-a time. A field keeps its value only if the model quoted the abstract verbatim; otherwise it is
-stored empty with the reason. The owner's reviewed values (`liftlab review`) live in
-evals/extractions/<claim>.yaml and are what `liftlab eval extract` scores against.
+The abstract is split into numbered sentences. Each field answer names the sentence(s) that
+state it, and the quote is filled in from those sentences, so it is always verbatim; a value
+with no valid sentence is stored empty with the reason. Small LLM calls, run one at a time:
+design, population, comparison and main finding, then stance in two steps (pick the result
+sentences; label them with the claim's stance rule). The owner's reviewed values (`liftlab
+review`) live in evals/extractions/<claim>.yaml and are what `liftlab eval extract` scores against.
 """
 
 import hashlib
@@ -19,7 +21,7 @@ from liftlab.db import connect
 from liftlab.llm import LLMClient, complete_json, get_client
 from liftlab.sources import fetch_pubmed, normalize_doi, pubmed_ids_for_dois
 
-PROMPT_VERSION = "extract-v1"  # bump on any change to a prompt or schema below
+PROMPT_VERSION = "extract-v2"  # bump on any change to a prompt, schema or the sentence splitter
 
 ROOT = Path(__file__).resolve().parent.parent
 TRUTH_DIR = ROOT / "evals" / "extractions"
@@ -43,16 +45,17 @@ FIELDS: dict[str, tuple[str, list[str] | None]] = {
 }
 
 SYSTEM = """You extract facts from the abstract of a research paper on exercise or nutrition.
-Use only what the abstract states. For every field, first copy into <field>_quote the exact
-words from the abstract that state it, character for character, then give the value.
-If the abstract does not state it, leave both the quote and the value as "". Never guess."""
+The abstract is given as numbered sentences. Use only what the abstract states. For every
+field, first list in <field>_sentences the number(s) of the sentence(s) that state it, then
+give the value. If the abstract does not state it, give [] and "". Never guess."""
 
-# Each call: the fields it fills, and one instruction line per field.
+# Each call: the fields it fills, and one instruction line per field. Stance has its own two calls.
 CALLS: dict[str, dict[str, str]] = {
     "design": {
         "study_design": (
-            "how the study was done. meta_analysis: statistically pools results of several studies. "
-            "systematic_review: systematic literature search, no pooling. narrative_review: a review "
+            "how the study was done. meta_analysis: pools data from several studies statistically, or "
+            "runs a meta-regression, even if it is also called a systematic review. systematic_review: "
+            "systematic literature search, with no pooling or meta-regression. narrative_review: a review "
             "without a systematic search. rct: participants randomly assigned to groups. crossover: the "
             "same participants do every condition in turn. cohort, cross_sectional, case_control: "
             "observational designs. other: anything else."),
@@ -73,11 +76,27 @@ CALLS: dict[str, dict[str, str]] = {
         "outcome_measure": ("how muscle size or lean mass was measured, e.g. \"muscle thickness by "
                             "ultrasound\" or \"lean mass by DXA\"."),
     },
-    "findings": {
+    "finding": {
         "main_finding": "the paper's main result about muscle size or lean mass, in one sentence of your own.",
-        "stance": ("toward the claim: supports, contradicts, mixed (evidence both ways), or neutral (the "
-                   "paper doesn't address the claim)."),
     },
+}
+
+STANCE_SENTENCES_SYSTEM = """You read the abstract of a research paper on exercise or nutrition,
+given as numbered sentences, and find the sentences that state its main result."""
+
+STANCE_SENTENCES_SCHEMA = {
+    "type": "object",
+    "properties": {"result_sentences": {"type": "array", "items": {"type": "integer"}, "minItems": 1}},
+    "required": ["result_sentences"],
+}
+
+STANCE_LABEL_SYSTEM = """You judge where a paper's result stands on a claim, using the definitions
+given. Judge only from the sentences given."""
+
+STANCE_LABEL_SCHEMA = {
+    "type": "object",
+    "properties": {"stance": {"type": "string", "enum": STANCES}},
+    "required": ["stance"],
 }
 
 
@@ -85,18 +104,72 @@ def call_schema(fields: list[str]) -> dict:
     props = {}
     for f in fields:
         kind, allowed = FIELDS[f]
-        props[f"{f}_quote"] = {"type": "string"}
+        props[f"{f}_sentences"] = {"type": "array", "items": {"type": "integer"}}
         props[f] = {"type": "string", "enum": [*allowed, ""]} if kind == "enum" else {"type": "string"}
     return {"type": "object", "properties": props, "required": list(props)}
 
 
-def call_prompt(call: str, paper: dict, claim: dict) -> str:
-    lines = [f"Paper title: {paper['title']}", f"Abstract: {paper['abstract']}", ""]
-    if call == "findings":
+def numbered(sentences: list[str]) -> str:
+    return "\n".join(f"[{i}] {s}" for i, s in enumerate(sentences, 1))
+
+
+def call_prompt(call: str, paper: dict, claim: dict, sentences: list[str]) -> str:
+    lines = [f"Paper title: {paper['title']}", f"Abstract:\n{numbered(sentences)}", ""]
+    if call == "finding":
         lines += [f"Claim: {claim['statement']}", ""]
     lines.append("Fields:")
     lines += [f"- {f}: {instr}" for f, instr in CALLS[call].items()]
     return "\n".join(lines)
+
+
+def stance_sentences_prompt(paper: dict, rule: dict, sentences: list[str]) -> str:
+    return (f"Claim: {rule['claim']}\n\n"
+            f"Paper title: {paper['title']}\n"
+            f"Abstract:\n{numbered(sentences)}\n\n"
+            "result_sentences: the number(s) of the sentence(s) that state the paper's main result on "
+            "the claim's question, usually 1-3 sentences.")
+
+
+def stance_label_prompt(rule: dict, result: list[str]) -> str:
+    definitions = "\n".join(f"- {s}: {rule[s]}" for s in STANCES)
+    return (f"Claim: {rule['claim']}\n\n"
+            f"Definitions:\n{definitions}\n\n"
+            "The paper's main result:\n" + "\n".join(result) + "\n\n"
+            "stance: the definition that fits this result.")
+
+
+# ── sentences ────────────────────────────────────────────────────────────────
+
+_ABBREV = re.compile(r"\b(?:e\.g|i\.e|vs|et al|approx|cf|ca|Fig|ref)\.$", re.I)
+_BOUNDARY = re.compile(r"(?<=[.!?])[\"')\]]?\s+(?=[A-Z0-9(\[\"'])")
+
+
+def split_sentences(abstract: str) -> list[str]:
+    """The abstract's sentences, in order. Breaks after . ! ? before a capital, digit or bracket,
+    except after abbreviations like "e.g." or "vs."; each line (PubMed section) starts a new one."""
+    out = []
+    for para in abstract.splitlines():
+        pos, pieces = 0, []
+        for m in _BOUNDARY.finditer(para):
+            pieces.append(para[pos:m.end()].strip())
+            pos = m.end()
+        pieces.append(para[pos:].strip())
+        for i, piece in enumerate(p for p in pieces if p):
+            if i and _ABBREV.search(out[-1]):
+                out[-1] += " " + piece
+            else:
+                out.append(piece)
+    return out
+
+
+def sentences_quote(numbers: list, sentences: list[str]) -> str:
+    """The chosen sentences as one quote: adjacent ones joined by a space, gaps by " ... "."""
+    valid = sorted({n for n in numbers if isinstance(n, int) and 1 <= n <= len(sentences)})
+    quote, prev = "", None
+    for n in valid:
+        quote += ("" if prev is None else " " if n == prev + 1 else " ... ") + sentences[n - 1]
+        prev = n
+    return quote
 
 
 # ── quotes and values ────────────────────────────────────────────────────────
@@ -199,14 +272,32 @@ def ensure_abstract(conn, paper: dict, log=print) -> str | None:
 
 # ── command ──────────────────────────────────────────────────────────────────
 
-def extract_paper(llm: LLMClient, claim: dict, paper: dict) -> tuple[dict, dict]:
+def extract_paper(llm: LLMClient, claim: dict, rule: dict, paper: dict) -> tuple[dict, dict]:
     """({field: (value, quote, dropped_reason)}, {call: raw model output}). One call at a time."""
-    fields, raw = {}, {}
+    sentences = split_sentences(paper["abstract"])
+    fields, raw = {}, {"sentences": sentences}
     for call, instructions in CALLS.items():
-        out = complete_json(llm, call_prompt(call, paper, claim), call_schema(list(instructions)), system=SYSTEM)
+        out = complete_json(llm, call_prompt(call, paper, claim, sentences), call_schema(list(instructions)),
+                            system=SYSTEM)
         raw[call] = out
         for f in instructions:
-            fields[f] = check_field(f, str(out.get(f, "")), str(out.get(f"{f}_quote", "")), paper["abstract"])
+            quote = sentences_quote(out.get(f"{f}_sentences") or [], sentences)
+            fields[f] = check_field(f, str(out.get(f, "")), quote, paper["abstract"])
+
+    # Stance in two steps: pick the result sentences, then label only those with the stance rule.
+    picked = complete_json(llm, stance_sentences_prompt(paper, rule, sentences), STANCE_SENTENCES_SCHEMA,
+                           system=STANCE_SENTENCES_SYSTEM)
+    raw["stance_sentences"] = picked
+    numbers = sorted({n for n in picked.get("result_sentences") or []
+                      if isinstance(n, int) and 1 <= n <= len(sentences)})
+    if not numbers:
+        raw["stance"], fields["stance"] = {}, ("", "", "no_quote")
+        return fields, raw
+    label = complete_json(llm, stance_label_prompt(rule, [sentences[n - 1] for n in numbers]),
+                          STANCE_LABEL_SCHEMA, system=STANCE_LABEL_SYSTEM)
+    raw["stance"] = label
+    fields["stance"] = check_field("stance", str(label.get("stance", "")), sentences_quote(numbers, sentences),
+                                   paper["abstract"])
     return fields, raw
 
 
@@ -235,9 +326,10 @@ def run_extract(claim_id: str, gold: bool = False, dois: list[str] = (), force: 
         claim = conn.execute("SELECT id, statement FROM claims WHERE id = %s", (claim_id,)).fetchone()
         if not claim:
             raise SystemExit(f"No claim with id {claim_id!r}")
+        rule = stance_rule(claim_id)
         papers = select_papers(conn, claim_id, gold, list(dois))
         log(f"Extracting {len(papers)} papers for {claim_id} with {llm.model} ({PROMPT_VERSION}), "
-            f"{len(CALLS)} calls each, one at a time…")
+            f"{len(CALLS) + 2} calls each, one at a time…")
         start = time.monotonic()
         for i, paper in enumerate(papers, 1):
             log(f"\n[{i}/{len(papers)}] {paper['title'][:90]} ({paper['year'] or 'n.d.'})")
@@ -252,7 +344,7 @@ def run_extract(claim_id: str, gold: bool = False, dois: list[str] = (), force: 
                 continue
             t0 = time.monotonic()
             try:
-                fields, raw = extract_paper(llm, claim, paper)
+                fields, raw = extract_paper(llm, claim, rule, paper)
             except Exception as e:
                 log(f"  ! extraction failed: {e}")
                 continue
@@ -274,13 +366,15 @@ def run_extract(claim_id: str, gold: bool = False, dois: list[str] = (), force: 
         log(f"\nDone in {(time.monotonic() - start) / 60:.1f} min.")
 
 
-def latest_extractions(conn, claim_id: str) -> list[dict]:
-    """Each paper's most recent extraction for the claim, with its fields as {name: row}."""
+def latest_extractions(conn, claim_id: str, prompt_version: str | None = None) -> list[dict]:
+    """Each paper's most recent extraction for the claim (optionally of one prompt version),
+    with its fields as {name: row}."""
     exts = conn.execute(
         """SELECT DISTINCT ON (e.paper_id) e.*, lower(p.doi) AS doi, p.title, p.year, p.abstract
            FROM extractions e JOIN papers p ON p.id = e.paper_id
-           WHERE e.claim_id = %s ORDER BY e.paper_id, e.created_at DESC""",
-        (claim_id,),
+           WHERE e.claim_id = %s AND (%s::text IS NULL OR e.prompt_version = %s)
+           ORDER BY e.paper_id, e.created_at DESC""",
+        (claim_id, prompt_version, prompt_version),
     ).fetchall()
     for e in exts:
         e["fields"] = {r["field"]: r for r in conn.execute(
@@ -311,3 +405,16 @@ def save_truth(claim_id: str, data: dict) -> None:
     header = lines[:next((i for i, l in enumerate(lines) if not l.startswith("#")), len(lines))]
     body = yaml.safe_dump(data, sort_keys=False, allow_unicode=True, width=100)
     path.write_text("\n".join(header) + "\n" + body)
+
+
+STANCE_KEYS = ("claim", *STANCES)
+
+
+def stance_rule(claim_id: str) -> dict:
+    """The owner's stance definitions for the claim, as sent to the model. Only the claim and the
+    four definitions are used; anything else under stance_rule (e.g. notes) stays out of prompts."""
+    rule = load_truth(claim_id).get("stance_rule") or {}
+    missing = [k for k in STANCE_KEYS if not rule.get(k)]
+    if missing:
+        raise SystemExit(f"{truth_path(claim_id).relative_to(ROOT)}: stance_rule needs {', '.join(missing)}")
+    return {k: " ".join(str(rule[k]).split()) for k in STANCE_KEYS}

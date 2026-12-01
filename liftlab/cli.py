@@ -43,6 +43,7 @@ def main() -> None:
     es.add_argument("--label", help="tag this run in the saved results, e.g. 'baseline'")
     ex = esub.add_parser("extract", help="per-field extraction accuracy vs. the owner's reviewed values")
     ex.add_argument("claim_ids", nargs="+", metavar="claim_id")
+    ex.add_argument("--prompt-version", help="score this prompt version's extractions (default: the latest)")
     eh = esub.add_parser("history", help="table of saved search eval results for a claim")
     eh.add_argument("claim_id")
     el = esub.add_parser("label", help="label a claim's top papers relevant or not (for precision@10)")
@@ -90,7 +91,7 @@ def main() -> None:
     elif args.command == "eval" and args.eval_command == "extract":
         from liftlab.evals import eval_extract, print_extract_report
 
-        print_extract_report(eval_extract([c.upper() for c in args.claim_ids]))
+        print_extract_report(eval_extract([c.upper() for c in args.claim_ids], args.prompt_version))
     elif args.command == "eval" and args.eval_command == "history":
         from liftlab.evals import print_history
 

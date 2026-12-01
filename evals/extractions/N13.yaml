@@ -14,7 +14,8 @@ stance_rule:
     arm showing gains.
   mixed: Evidence in both directions.
   neutral: Doesn't address energy intake vs muscle gain, or addresses it without directional evidence
-    (e.g. a review concluding the answer is unknown). Slater 2019 is neutral under this definition.
+    (e.g. a review concluding the answer is unknown).
+  notes: Slater 2019 is neutral under this definition. (Notes are for the owner; not sent to the model.)
 papers:
   10.1519/ssc.0000000000000584:
     title: 'Body Recomposition: Can Trained Individuals Build Muscle and Lose Fat at the Same Time?'
