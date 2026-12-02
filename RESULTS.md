@@ -238,6 +238,60 @@ Gold ranks on T2:
   criteria given to the LLM were not changed. P@10 is therefore measured against a stricter rule
   than the one written beforehand, and T2's 6/10 is not strictly comparable to N13's 8/10.
 
+## Held-out test: T3
+
+T3, **"3–7 reps beats higher reps for size"**, is a second held-out claim for the frozen setup,
+with no pipeline changes. Before any T3 search was run, three things were committed (`c88247a`):
+- four criteria in `data/claims.toml`: resistance training; compares training loads or rep
+  ranges; measures muscle size; healthy young or middle-aged adults;
+- the labeling rule in `evals/labels/T3.yaml`, with T2's rule 1 (older, clinical and obese
+  populations are not relevant) included from the start;
+- a 5-paper gold set chosen by the owner. One gold paper, Schoenfeld 2016 (J Sports Sci Med), has
+  no DOI and is matched by PMID.
+
+| Claim | Recall | @10 | @20 | Mean rank | P@10 | Candidates | Judged | Runtime |
+|---|---|---|---|---|---|---|---|---|
+| N13 (development claim, change 7) | 5/5 | 2/5 | 3/5 | 33.0 | 8/10 | 267 | 150 | 40.6 min |
+| T2 (held out) | 5/5 | 2/5 | 4/5 | 14.8 | 6/10 | 402 | 150 | 40.0 min |
+| **T3 (held out)** | **5/5** | **4/5** | **4/5** | **8.0** | **10/10** | 92 | 92 | 24.3 min |
+
+The run was paused once after citation chaining and finished with `--resume`. The runtime is the
+sum of both parts (11.3 + 13.1 min). The search eval reports only the resumed part.
+
+Gold ranks on T3:
+
+| Paper | Rank | Found via |
+|---|---|---|
+| Lopez et al. 2021, load network meta-analysis (MSSE) | 2 | search |
+| Morton et al. 2016, RCT, load in resistance-trained young men | 4 | references (chaining) |
+| Schoenfeld et al. 2016, heavy vs moderate loads in resistance-trained men | 5 | references (chaining) |
+| Schoenfeld et al. 2015, RCT, low- vs high-load in well-trained men | 6 | references (chaining) |
+| Schoenfeld et al. 2017, low- vs high-load meta-analysis (JSCR) | 23 (tied 21–23) | references (chaining) |
+
+- **The best numbers so far, but almost all from one chained review.** The keyword search found
+  only 1 gold paper, Lopez 2021. The other 4, and 14 of the 16 non-gold papers in the top 20,
+  came from chaining on Lopez 2021. It was the only one of 3 candidate reviews that passed the seed
+  check. Without chaining, recall would have been 1/5. T3's result depends on that one paper
+  being among the search hits.
+- **The LLM-written queries were weak.** Three of the five copy the claim's wording ("3-7 reps vs
+  higher reps"), one is about strength rather than size, and one is "5-30 reps muscle hypertrophy
+  comparison". They fetched 50 records, which deduplicated to 43 papers. 19 of those 43 met none
+  of the 4 criteria, and only 3 were rated 0.8 or higher. The candidate pool (92) was too small to
+  reach the 150-call budget, so every paper was judged and the run took 24 min instead of 40.
+- **The population criterion now errs the other way.** On T2, the judge accepted older-adult
+  meta-analyses as "healthy adults". On T3, it rejected three load meta-analyses, including gold
+  Schoenfeld 2017, on healthy_young_adults, apparently because their abstracts give no ages (Schoenfeld
+  2017's says only "participants with no known medical conditions"). Each was rated
+  0.79 and ranked 21–23 instead of near the top. qwen2.5:7b's population judgments are
+  inconsistent in both directions, not just loose.
+- **P@10 is 10/10 under a rule written beforehand.** The owner labeled all 6 unlabeled top-10
+  papers relevant under the pre-committed rule, which was not changed during labeling. Unlike
+  T2's 6/10, this number isn't affected by a sharpened rule. It does reflect an easy top 10,
+  though: 9 of the 10 are load trials or load reviews linked to Lopez 2021 by citation.
+- **Comparing claims:** all three claims have 5/5 recall, so mean ranks are comparable: 33.0
+  (N13), 14.8 (T2) and 8.0 (T3). But T3's pool was a quarter to a third the size of the others,
+  which makes high ranks easier.
+
 ## Evidence extraction (roadmap step 3): dev set
 
 ### Dev set
@@ -422,8 +476,9 @@ contradicts for 4 and neutral for 1.
 
 ## Current limitations
 
-- **Two claims.** Everything was tuned on N13 and tested on one held-out claim, T2. Both
-  depend heavily on citation chaining. Supplement claims, and claims with little review
+- **Three claims.** Everything was tuned on N13 and tested on two held-out claims, T2 and T3.
+  All three depend heavily on citation chaining (T3 most of all: 4 of 5 gold papers came from one
+  chained review). Supplement claims, and claims with little review
   literature, are untested.
 - **A 5-paper gold set.** One paper is 20 points of recall, so a single miss or find dominates
   the comparison. P@10 rests on one person's labels (the owner's) over 10 papers per run, and was
@@ -439,13 +494,13 @@ contradicts for 4 and neutral for 1.
 
 ## Next steps
 
-1. **More held-out claims: T3 and T12.** T2 is done (see above). T3 ("3–7 reps beats higher
-   reps for size") has run on the frozen search: recall 5/5, @10 4/5, @20 4/5, mean rank 8.0,
-   P@10 10/10, in 24.3 min (`e844f7d`; write-up pending). T12 is "training legs boosts strength
-   everywhere else". For each, write
-   5+ gold papers and a labeling rule before running, then run the frozen setup unchanged. The
-   first search change worth developing is better population and volume-vs-frequency judgment.
-   Develop it on claims other than N13 and T2, and use both as regression checks.
+1. **More held-out claims: T12 next.** T2 and T3 are done (see above). T12 is "training legs
+   boosts strength everywhere else". Write 5+ gold papers and a labeling rule before running, then
+   run the frozen setup unchanged. The first search change worth developing is better population
+   judgment, which errs in both directions (T2: older adults accepted; T3: meta-analyses without
+   ages rejected), and volume-vs-frequency judgment. Better queries are next: T3's search alone
+   found 1 of 5 gold papers. Develop changes on claims other than N13, T2 and T3, and use those
+   three as regression checks.
 2. **Evidence extraction** (roadmap step 3): frozen at extract-v2 and tested held out on T3
    (see above): stance 4/5, structured 19/30. Sample size and duration are the weakest fields.
    The next held-out claim should have a mix of stances, because T3's are all "contradicts".
