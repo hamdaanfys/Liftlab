@@ -543,6 +543,15 @@ weighting. The sensitivity column gives P with equal weights, then with design w
   category under all three weightings for every claim. The interval comes almost entirely from
   having only 5 papers: with a flat prior, five agreeing RCTs give at most P ≈ 0.9 or ≈ 0.1.
 
+### Data correction: Schoenfeld 2016's journal (2026-12-02)
+- **The fix:** OpenAlex lists Schoenfeld et al. 2016 (PMID 27928218) as published in "Europe PMC
+  (PubMed Central)". It is in the *Journal of Sports Science & Medicine* (PMC5131226).
+  `data/paper_overrides.yaml` now holds the correct name, keyed like the truth files. `liftlab
+  score` applies it when building the claim JSON and marks the entry with `metadata_corrected`.
+  The `papers` table is left as fetched.
+- **Not a scoring change.** The scoring config, its hash and every weight, P and verdict are
+  unchanged. Only the evidence table's journal field differs.
+
 ### Scoring limitations
 - **5 owner-reviewed papers per claim.** These are the gold papers, chosen by the owner, not
   everything the search found. Scoring the whole relevant set needs the review flow (roadmap step 4).
@@ -552,8 +561,8 @@ weighting. The sensitivity column gives P with equal weights, then with design w
   Koehler, N13's key meta-analysis, weighs 2.1, not 3. 4 of the 6 meta-analyses have no
   participant count, so their size factor is the neutral 1.0. The number of pooled studies isn't
   a reviewed field.
-- **Paper metadata comes from OpenAlex.** One error is visible: Schoenfeld 2016's journal is
-  listed as "Europe PMC (PubMed Central)", not J Sports Sci Med.
+- **Paper metadata comes from OpenAlex and can be wrong.** Corrections go in
+  `data/paper_overrides.yaml` (see the data correction below).
 
 ## Current limitations
 

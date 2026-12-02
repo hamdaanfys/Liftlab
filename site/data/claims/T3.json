@@ -91,7 +91,7 @@
       "key": "pmid:27928218",
       "title": "Differential Effects of Heavy Versus Moderate Loads on Measures of Strength and Hypertrophy in Resistance-Trained Men.",
       "year": 2016,
-      "journal": "Europe PMC (PubMed Central)",
+      "journal": "Journal of Sports Science & Medicine",
       "url": "https://pubmed.ncbi.nlm.nih.gov/27928218/",
       "study_design": "rct",
       "sample_size": 19,
@@ -103,7 +103,10 @@
         "population": 1.0,
         "size": 0.8197,
         "total": 1.6394
-      }
+      },
+      "metadata_corrected": [
+        "journal"
+      ]
     },
     {
       "key": "10.1519/jsc.0000000000000958",
@@ -132,9 +135,9 @@
       "beta": 11.769,
       "prior": 1.0
     },
-    "generated_at": "2026-12-02T22:16:38+00:00",
+    "generated_at": "2026-12-02T22:46:44+00:00",
     "git": {
-      "commit": "966f293",
+      "commit": "cda211b",
       "dirty": false
     }
   }

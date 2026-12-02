@@ -29,6 +29,7 @@ Nothing AI-produced is treated as final until a human approves it.
   no LLM). Every weight and threshold is in `data/scoring.toml`; bump its `version` on any change.
   Writes `site/data/claims/<claim>.json` for the website. `eval verdicts` compares the verdicts with
   the owner's expected ones in `evals/verdicts.yaml`.
+- `data/paper_overrides.yaml`: manual paper-metadata fixes (title/year/journal) applied to claim output.
 - `liftlab/cli.py`: argparse entry point (`python -m liftlab <command>`).
 
 ## Data model
