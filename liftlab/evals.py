@@ -202,8 +202,8 @@ def _git_state() -> dict:
     try:
         sha = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT,
                              capture_output=True, text=True, check=True).stdout.strip()
-        # Saved results don't count as code changes.
-        dirty = bool(subprocess.run(["git", "status", "--porcelain", "--", ".", ":!evals/results"], cwd=ROOT,
+        # Saved results and generated site data don't count as code changes.
+        dirty = bool(subprocess.run(["git", "status", "--porcelain", "--", ".", ":!evals/results", ":!site/data"], cwd=ROOT,
                                     capture_output=True, text=True, check=True).stdout.strip())
         return {"commit": sha, "dirty": dirty}
     except (OSError, subprocess.CalledProcessError):
