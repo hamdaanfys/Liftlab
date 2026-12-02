@@ -13,4 +13,32 @@
 # setup frozen at extract-v2 (tag extract-frozen): these criteria, this rule, the gold papers and
 # the stance rule were written before any T3 run, and nothing is tuned on T3.
 claim: T3
-labels: {}
+labels:
+  10.3390/ijerph182111237:
+    relevant: true
+    title: 'Effects of Resistance Training Performed with Different Loads in Untrained and Trained Male
+      Adult Individuals on Maximal Strength and Muscle Hypertrophy: A Systematic Review'
+    labeled: '2026-12-02'
+  10.1113/jp289684:
+    relevant: true
+    title: Resistance training load does not determine resistance training‐induced hypertrophy across
+      upper and lower limbs in healthy young males
+    labeled: '2026-12-02'
+  10.1152/japplphysiol.00307.2012:
+    relevant: true
+    title: Resistance exercise load does not determine training-mediated hypertrophic gains in young men
+    labeled: '2026-12-02'
+  10.1080/02640414.2018.1559536:
+    relevant: true
+    title: Comparing the effects of low and high load resistance exercise to failure on adaptive responses
+      to resistance exercise in young women
+    labeled: '2026-12-02'
+  10.1519/jsc.0000000000002048:
+    relevant: true
+    title: The Effects of Moderate- Versus High-Load Resistance Training on Muscle Growth, Body Composition,
+      and Performance in Collegiate Women
+    labeled: '2026-12-02'
+  10.1249/mss.0000000000002088:
+    relevant: true
+    title: Resistance Exercise–induced Changes in Muscle Phenotype Are Load Dependent
+    labeled: '2026-12-02'

@@ -1,0 +1,188 @@
+{
+  "eval": "search",
+  "claim_id": "T3",
+  "claim": "3–7 reps beats higher reps for size",
+  "timestamp": "2026-12-01T23:44:59+00:00",
+  "git": {
+    "commit": "c88247a",
+    "dirty": false
+  },
+  "label": "T3 held-out (frozen setup)",
+  "search_run": {
+    "id": 52,
+    "queries": [
+      "resistance training hypertrophy 3-7 reps vs higher reps",
+      "resistance-trained individuals muscle growth 3-7 reps vs higher reps",
+      "strength training lean mass gain 3-7 reps vs higher reps",
+      "5-30 reps muscle hypertrophy comparison",
+      "heavy resistance training vs higher rep training for strength"
+    ],
+    "model": "qwen2.5:7b",
+    "per_query": 10,
+    "n_found": 92,
+    "duration_s": 784.7,
+    "peak_rss_mb": 46.0,
+    "run_at": "2026-12-01T18:21:22.381928+00:00"
+  },
+  "n_linked": 92,
+  "n_rated": 92,
+  "n_gold": 5,
+  "recall": 1.0,
+  "recall_at_10": 0.8,
+  "recall_at_20": 0.8,
+  "mean_rank": 8.0,
+  "n_missed_reachable": 0,
+  "precision_at_10": null,
+  "relevant_at_10": 4,
+  "unlabeled_at_10": 6,
+  "gold": [
+    {
+      "doi": "10.1519/jsc.0000000000002200",
+      "label": "Schoenfeld et al. 2017, low- vs high-load meta-analysis (JSCR)",
+      "found": true,
+      "rank": 23,
+      "title": "Strength and Hypertrophy Adaptations Between Low- vs. High-Load Resistance Training: A Systematic Review and Meta-analysis",
+      "found_via": "references",
+      "relevance": 0.79,
+      "tied_ranks": [
+        21,
+        23
+      ]
+    },
+    {
+      "doi": "10.1249/mss.0000000000002585",
+      "label": "Lopez et al. 2021, load network meta-analysis (MSSE)",
+      "found": true,
+      "rank": 2,
+      "title": "Resistance Training Load Effects on Muscle Hypertrophy and Strength Gain: Systematic Review and Network Meta-analysis",
+      "found_via": "search",
+      "relevance": 1.0,
+      "tied_ranks": [
+        2,
+        2
+      ]
+    },
+    {
+      "doi": "10.1152/japplphysiol.00154.2016",
+      "label": "Morton et al. 2016, RCT, load in resistance-trained young men (J Appl Physiol)",
+      "found": true,
+      "rank": 4,
+      "title": "Neither load nor systemic hormones determine resistance training-mediated hypertrophy or strength gains in resistance-trained young men",
+      "found_via": "references",
+      "relevance": 0.95,
+      "tied_ranks": [
+        3,
+        6
+      ]
+    },
+    {
+      "doi": "10.1519/jsc.0000000000000958",
+      "label": "Schoenfeld et al. 2015, RCT, low- vs high-load in well-trained men (JSCR)",
+      "found": true,
+      "rank": 6,
+      "title": "Effects of Low- vs. High-Load Resistance Training on Muscle Strength and Hypertrophy in Well-Trained Men",
+      "found_via": "references",
+      "relevance": 0.95,
+      "tied_ranks": [
+        3,
+        6
+      ]
+    },
+    {
+      "doi": null,
+      "label": "Schoenfeld et al. 2016, heavy vs moderate loads in resistance-trained men (J Sports Sci Med; no DOI, PMC5131226)",
+      "pmid": "27928218",
+      "found": true,
+      "rank": 5,
+      "title": "Differential Effects of Heavy Versus Moderate Loads on Measures of Strength and Hypertrophy in Resistance-Trained Men.",
+      "found_via": "references",
+      "relevance": 0.95,
+      "tied_ranks": [
+        3,
+        6
+      ]
+    }
+  ],
+  "top": [
+    {
+      "rank": 1,
+      "key": "10.3390/ijerph182111237",
+      "title": "Effects of Resistance Training Performed with Different Loads in Untrained and Trained Male Adult Individuals on Maximal Strength and Muscle Hypertrophy: A Systematic Review",
+      "relevant": null,
+      "source": null,
+      "relevance": 1.0
+    },
+    {
+      "rank": 2,
+      "key": "10.1249/mss.0000000000002585",
+      "title": "Resistance Training Load Effects on Muscle Hypertrophy and Strength Gain: Systematic Review and Network Meta-analysis",
+      "relevant": true,
+      "source": "gold",
+      "relevance": 1.0
+    },
+    {
+      "rank": 3,
+      "key": "10.1113/jp289684",
+      "title": "Resistance training load does not determine resistance training‐induced hypertrophy across upper and lower limbs in healthy young males",
+      "relevant": null,
+      "source": null,
+      "relevance": 0.95
+    },
+    {
+      "rank": 4,
+      "key": "10.1152/japplphysiol.00154.2016",
+      "title": "Neither load nor systemic hormones determine resistance training-mediated hypertrophy or strength gains in resistance-trained young men",
+      "relevant": true,
+      "source": "gold",
+      "relevance": 0.95
+    },
+    {
+      "rank": 5,
+      "key": "openalex:W2566375797",
+      "title": "Differential Effects of Heavy Versus Moderate Loads on Measures of Strength and Hypertrophy in Resistance-Trained Men.",
+      "relevant": true,
+      "source": "gold",
+      "relevance": 0.95
+    },
+    {
+      "rank": 6,
+      "key": "10.1519/jsc.0000000000000958",
+      "title": "Effects of Low- vs. High-Load Resistance Training on Muscle Strength and Hypertrophy in Well-Trained Men",
+      "relevant": true,
+      "source": "gold",
+      "relevance": 0.95
+    },
+    {
+      "rank": 7,
+      "key": "10.1152/japplphysiol.00307.2012",
+      "title": "Resistance exercise load does not determine training-mediated hypertrophic gains in young men",
+      "relevant": null,
+      "source": null,
+      "relevance": 0.95
+    },
+    {
+      "rank": 8,
+      "key": "10.1080/02640414.2018.1559536",
+      "title": "Comparing the effects of low and high load resistance exercise to failure on adaptive responses to resistance exercise in young women",
+      "relevant": null,
+      "source": null,
+      "relevance": 0.95
+    },
+    {
+      "rank": 9,
+      "key": "10.1519/jsc.0000000000002048",
+      "title": "The Effects of Moderate- Versus High-Load Resistance Training on Muscle Growth, Body Composition, and Performance in Collegiate Women",
+      "relevant": null,
+      "source": null,
+      "relevance": 0.95
+    },
+    {
+      "rank": 10,
+      "key": "10.1249/mss.0000000000002088",
+      "title": "Resistance Exercise–induced Changes in Muscle Phenotype Are Load Dependent",
+      "relevant": null,
+      "source": null,
+      "relevance": 0.95
+    }
+  ]
+}
