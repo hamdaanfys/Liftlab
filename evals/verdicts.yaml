@@ -1,0 +1,13 @@
+# The owner's expected verdict per claim, written from the gold meta-analyses' conclusions
+# BEFORE any claim-scoring code or weights existed (2026-12-02). `eval verdicts` compares the
+# scorer's verdicts against these. Verdicts: supported, leaning_supported, mixed,
+# leaning_contradicted, contradicted.
+N13:
+  verdict: supported
+  basis: Muscle can be built at maintenance; energy deficits impair lean-mass gains (Murphy & Koehler 2022).
+T2:
+  verdict: contradicted
+  basis: More volume gives more hypertrophy, with diminishing returns (Schoenfeld, Ogborn & Krieger 2017; Pelland et al. 2025).
+T3:
+  verdict: contradicted
+  basis: Load doesn't determine hypertrophy when sets go to failure; heavy loads help strength only (Schoenfeld et al. 2017; Lopez et al. 2021).
