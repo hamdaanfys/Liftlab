@@ -257,7 +257,9 @@ abstract. Without one, the field is stored empty with the reason. LLM calls run 
   the owner picked one from the abstract before seeing the model's answer. The owner's stance rule
   for each claim was written before any extraction. After review, neutral was widened to cover
   papers that address the question without directional evidence. An audit then fixed 20 fields
-  where the abstract states a value (each fix is tagged `audit_fix`).
+  where the abstract states a value (each fix is tagged `audit_fix`). On 2026-12-02, a
+  meta-analysis's inclusion minimum ("≥3 weeks", "at least six weeks") stopped counting as its
+  duration (tagged `convention_fix`; Murphy & Koehler and Baz-Valle), and all versions were re-scored.
 - **Metrics.** `liftlab eval extract N13 T2 [--prompt-version …]` scores each field as one of:
   - *correct*;
   - *wrong*;
@@ -279,14 +281,18 @@ nearly always empty, and v2 and v3 each have one unscored age_range value.
 |---|---|---|---|
 | study_design | 5/10 | **9/10** | 4/10 |
 | sample_size | **7/10** | 6/10 | 5/10 |
-| duration_weeks | **7/10** | 5/10 | 4/10 |
+| duration_weeks | 5/10 | 4/10 | **6/10** |
 | training_status | 6/10 | 6/10 | **7/10** |
 | sex | 8/10 | 8/10 | 8/10 |
 | age_range | 10/10 | 9/9 | 9/9 |
-| **structured total** | 43/60 | **43/59** | 37/59 |
+| **structured total** | 41/60 | **42/59** | 39/59 |
 | **stance** | 1/10 | **5/10** | 4/10 |
 | stance with a verbatim quote | 3/10 | 10/10 | 10/10 |
 | runtime (10 papers) | 4.1 min | 4.8 min | 7.0 min |
+
+Re-scored 2026-12-02 after the duration convention fix. Only duration_weeks changed. It was 7, 5
+and 4 out of 10, and the structured totals were 43, 43 and 37: v1 and v2 had reported the two
+inclusion minimums as durations, and v3 had left them empty.
 
 - **extract-v1:** four calls per paper (design, population, comparison, findings + stance), and
   the model types each quote.
@@ -338,7 +344,8 @@ Stance under v2 (rows: owner, columns: model):
     emptied.
   - **Stance:** both stance calls name the claim's outcome (N13: muscle/lean mass gain; T2:
     muscle hypertrophy, not strength) and pick only result sentences about it.
-- **Result: worse than v2.** Stance 4/10 against 5/10, and structured fields 37 against 43.
+- **Result: worse than v2.** Stance 4/10 against 5/10, and structured fields 37 against 43
+  (39 against 42 after the 2026-12-02 duration re-score).
 - **The verifier removed 13 values, 6 of which were right.** It removed 7 wrong values (5
   invented training status or sex, 2 wrong designs) and 6 correct ones, among them Heaselgrave's
   "rct", Barakat's "narrative_review", three "trained" answers and Pelland's sex "mixed". It cuts invented values (4 → 0
@@ -355,7 +362,8 @@ Stance under v2 (rows: owner, columns: model):
 
 ### Frozen extraction setup: extract-v2 (tag `extract-frozen`)
 The freeze rule was set before the v3 run: higher stance accuracy wins; on a tie, more correct
-structured fields; on a tie, v3. v2 won on stance (5/10 vs 4/10). The frozen extractor is
+structured fields; on a tie, v3. v2 won on stance (5/10 vs 4/10), which the duration re-score
+doesn't change. The frozen extractor is
 `88fe7e6`'s `extract.py`, byte-for-byte. The only additions are constants the eval uses. v3 stays
 in git at `4a2f4d6`.
 
@@ -363,6 +371,49 @@ in git at `4a2f4d6`.
   held-out claim's papers. Write that claim's stance rule and truth file first, then review
   (stance blind), then score.
 - **Not used by v2:** the truth files' `stance_rule.outcome` (added for v3) and `notes`.
+
+### Held-out test: T3 (extract-v2, unchanged)
+T3 is "3–7 reps beats higher reps for size". Its stance rule and empty truth file were committed
+before any T3 run (`c88247a`). Frozen extract-v2 then ran on T3's 5 gold papers in 2.5 min: 2
+meta-analyses and 3 RCTs in trained men. All 5 abstracts were already stored. The owner reviewed
+them with stance blind. An audit then fixed 9 fields, 8 of them values the abstracts state that
+had been approved as not reported. All 5 of the owner's stances are "contradicts" (similar
+hypertrophy across loads).
+
+| Field | Dev set, v2 (10 papers) | **T3, held out (5 papers)** |
+|---|---|---|
+| study_design | 9/10 | 5/5 |
+| sample_size | 6/10 | **0/5** |
+| duration_weeks | 4/10 | **1/5** |
+| training_status | 6/10 | 4/5 |
+| sex | 8/10 | 5/5 |
+| age_range | 9/9 | 5/5 |
+| **structured total** | 42/59 | 20/30 |
+| **stance** | 5/10 | 4/5 |
+| stance with a verbatim quote | 10/10 | 5/5 |
+
+Stance on T3 (rows: owner, columns: model): of the owner's 5 "contradicts", the model said
+contradicts for 4 and neutral for 1.
+
+- **The stance score doesn't show a gain over the dev set.** On the dev set, v2 said
+  "contradicts" for 7 of 10 papers, and every T3 paper is "contradicts". So 4/5 is what that
+  lean alone would produce. A held-out claim with a mix of stances is needed to measure stance.
+- **The one stance miss is a strength-vs-hypertrophy mix-up.** For Lopez 2021, the model picked
+  sentences mostly about strength ("increases in muscle strength are superior in high-load RT")
+  and answered neutral. The owner chose contradicts from "muscle hypertrophy improvements seem to
+  be load independent". This is the same failure as Heaselgrave on the dev set.
+- **Numeric fields are the weak spot.** Sample size was 0/5 and duration 1/5. The 1 correct
+  duration is Lopez, where both the model and the owner have it empty.
+  - The model missed every RCT's sample size and duration, plus Lopez's 747 participants.
+  - In 3 of the 4 missed counts, the abstract spells the number in words ("Forty-nine",
+    "Eighteen", "Nineteen").
+  - For Schoenfeld 2016 the model chose the right sentences but filled in placeholder text
+    ("goes here", "/8=10"). Those values were dropped as invalid. The eval doesn't list
+    invalid-value drops in its removed-values table, so these show only as missed.
+  - For Schoenfeld 2017 it invented a sample size of 21 (the number of studies) and a duration
+    of 6 (the inclusion minimum).
+- **Population fields held up.** Training status was 4/5: Lopez was answered "untrained", but
+  its participants were both untrained and trained. Sex and age range were 5/5.
 
 ## Current limitations
 
@@ -383,13 +434,15 @@ in git at `4a2f4d6`.
 
 ## Next steps
 
-1. **More held-out claims: T3 and T12.** T2 is done (see above). T3 is "3–7 reps beats higher
-   reps for size", and T12 is "training legs boosts strength everywhere else". For each, write
+1. **More held-out claims: T3 and T12.** T2 is done (see above). T3 ("3–7 reps beats higher
+   reps for size") has run on the frozen search: recall 5/5, @10 4/5, @20 4/5, mean rank 8.0,
+   P@10 10/10, in 24.3 min (`e844f7d`; write-up pending). T12 is "training legs boosts strength
+   everywhere else". For each, write
    5+ gold papers and a labeling rule before running, then run the frozen setup unchanged. The
    first search change worth developing is better population and volume-vs-frequency judgment.
    Develop it on claims other than N13 and T2, and use both as regression checks.
-2. **Evidence extraction** (roadmap step 3): frozen at extract-v2 (see above). Next, a held-out
-   test: write a new claim's stance rule and truth file, run extract-v2 unchanged on its papers,
-   review blind, and score.
+2. **Evidence extraction** (roadmap step 3): frozen at extract-v2 and tested held out on T3
+   (see above): stance 4/5, structured 20/30. Sample size and duration are the weakest fields.
+   The next held-out claim should have a mix of stances, because T3's are all "contradicts".
 3. **Evidence scoring** for each claim (roadmap step 5), after the human review flow (step 4).
 4. **Public site** (roadmap step 7): one page per approved claim.

@@ -1,0 +1,446 @@
+{
+  "eval": "extract",
+  "claim_ids": [
+    "T3"
+  ],
+  "timestamp": "2026-12-02T21:42:37+00:00",
+  "git": {
+    "commit": "6418c67",
+    "dirty": false
+  },
+  "prompt_version_filter": null,
+  "runs": [
+    {
+      "model": "qwen2.5:7b",
+      "prompt_version": "extract-v2"
+    }
+  ],
+  "n_papers": 5,
+  "not_scored_note": {
+    "conditions_compared": "not scored from v2 onward (free-text wording; not human-reviewed)",
+    "outcome_measure": "not scored from v2 onward (free-text wording; not human-reviewed)",
+    "main_finding": "not scored from v2 onward (free-text wording; not human-reviewed)"
+  },
+  "fields": {
+    "study_design": {
+      "correct": 5,
+      "wrong": 0,
+      "missed": 0,
+      "invented": 0,
+      "unscored": 0,
+      "unreviewed": 0,
+      "not_scored": 0,
+      "given": 5,
+      "quote_dropped": 0,
+      "removed": {
+        "no_quote": {
+          "n": 0,
+          "right": 0
+        },
+        "quote_not_verbatim": {
+          "n": 0,
+          "right": 0
+        },
+        "number_not_in_sentence": {
+          "n": 0,
+          "right": 0
+        },
+        "verifier_rejected": {
+          "n": 0,
+          "right": 0
+        }
+      },
+      "accuracy": 1.0
+    },
+    "sample_size": {
+      "correct": 0,
+      "wrong": 0,
+      "missed": 4,
+      "invented": 1,
+      "unscored": 0,
+      "unreviewed": 0,
+      "not_scored": 0,
+      "given": 1,
+      "quote_dropped": 0,
+      "removed": {
+        "no_quote": {
+          "n": 0,
+          "right": 0
+        },
+        "quote_not_verbatim": {
+          "n": 0,
+          "right": 0
+        },
+        "number_not_in_sentence": {
+          "n": 0,
+          "right": 0
+        },
+        "verifier_rejected": {
+          "n": 0,
+          "right": 0
+        }
+      },
+      "accuracy": 0.0
+    },
+    "duration_weeks": {
+      "correct": 1,
+      "wrong": 0,
+      "missed": 3,
+      "invented": 1,
+      "unscored": 0,
+      "unreviewed": 0,
+      "not_scored": 0,
+      "given": 1,
+      "quote_dropped": 0,
+      "removed": {
+        "no_quote": {
+          "n": 0,
+          "right": 0
+        },
+        "quote_not_verbatim": {
+          "n": 0,
+          "right": 0
+        },
+        "number_not_in_sentence": {
+          "n": 0,
+          "right": 0
+        },
+        "verifier_rejected": {
+          "n": 0,
+          "right": 0
+        }
+      },
+      "accuracy": 0.2
+    },
+    "training_status": {
+      "correct": 4,
+      "wrong": 1,
+      "missed": 0,
+      "invented": 0,
+      "unscored": 0,
+      "unreviewed": 0,
+      "not_scored": 0,
+      "given": 5,
+      "quote_dropped": 0,
+      "removed": {
+        "no_quote": {
+          "n": 0,
+          "right": 0
+        },
+        "quote_not_verbatim": {
+          "n": 0,
+          "right": 0
+        },
+        "number_not_in_sentence": {
+          "n": 0,
+          "right": 0
+        },
+        "verifier_rejected": {
+          "n": 0,
+          "right": 0
+        }
+      },
+      "accuracy": 0.8
+    },
+    "sex": {
+      "correct": 5,
+      "wrong": 0,
+      "missed": 0,
+      "invented": 0,
+      "unscored": 0,
+      "unreviewed": 0,
+      "not_scored": 0,
+      "given": 4,
+      "quote_dropped": 0,
+      "removed": {
+        "no_quote": {
+          "n": 0,
+          "right": 0
+        },
+        "quote_not_verbatim": {
+          "n": 0,
+          "right": 0
+        },
+        "number_not_in_sentence": {
+          "n": 0,
+          "right": 0
+        },
+        "verifier_rejected": {
+          "n": 0,
+          "right": 0
+        }
+      },
+      "accuracy": 1.0
+    },
+    "age_range": {
+      "correct": 5,
+      "wrong": 0,
+      "missed": 0,
+      "invented": 0,
+      "unscored": 0,
+      "unreviewed": 0,
+      "not_scored": 0,
+      "given": 2,
+      "quote_dropped": 1,
+      "removed": {
+        "no_quote": {
+          "n": 1,
+          "right": 0
+        },
+        "quote_not_verbatim": {
+          "n": 0,
+          "right": 0
+        },
+        "number_not_in_sentence": {
+          "n": 0,
+          "right": 0
+        },
+        "verifier_rejected": {
+          "n": 0,
+          "right": 0
+        }
+      },
+      "accuracy": 1.0
+    },
+    "conditions_compared": {
+      "correct": 0,
+      "wrong": 0,
+      "missed": 0,
+      "invented": 0,
+      "unscored": 0,
+      "unreviewed": 0,
+      "not_scored": 5,
+      "given": 5,
+      "quote_dropped": 0,
+      "removed": {
+        "no_quote": {
+          "n": 0,
+          "right": 0
+        },
+        "quote_not_verbatim": {
+          "n": 0,
+          "right": 0
+        },
+        "number_not_in_sentence": {
+          "n": 0,
+          "right": 0
+        },
+        "verifier_rejected": {
+          "n": 0,
+          "right": 0
+        }
+      },
+      "accuracy": null
+    },
+    "outcome_measure": {
+      "correct": 0,
+      "wrong": 0,
+      "missed": 0,
+      "invented": 0,
+      "unscored": 0,
+      "unreviewed": 0,
+      "not_scored": 5,
+      "given": 5,
+      "quote_dropped": 0,
+      "removed": {
+        "no_quote": {
+          "n": 0,
+          "right": 0
+        },
+        "quote_not_verbatim": {
+          "n": 0,
+          "right": 0
+        },
+        "number_not_in_sentence": {
+          "n": 0,
+          "right": 0
+        },
+        "verifier_rejected": {
+          "n": 0,
+          "right": 0
+        }
+      },
+      "accuracy": null
+    },
+    "main_finding": {
+      "correct": 0,
+      "wrong": 0,
+      "missed": 0,
+      "invented": 0,
+      "unscored": 0,
+      "unreviewed": 0,
+      "not_scored": 5,
+      "given": 5,
+      "quote_dropped": 0,
+      "removed": {
+        "no_quote": {
+          "n": 0,
+          "right": 0
+        },
+        "quote_not_verbatim": {
+          "n": 0,
+          "right": 0
+        },
+        "number_not_in_sentence": {
+          "n": 0,
+          "right": 0
+        },
+        "verifier_rejected": {
+          "n": 0,
+          "right": 0
+        }
+      },
+      "accuracy": null
+    },
+    "stance": {
+      "correct": 4,
+      "wrong": 1,
+      "missed": 0,
+      "invented": 0,
+      "unscored": 0,
+      "unreviewed": 0,
+      "not_scored": 0,
+      "given": 5,
+      "quote_dropped": 0,
+      "removed": {
+        "no_quote": {
+          "n": 0,
+          "right": 0
+        },
+        "quote_not_verbatim": {
+          "n": 0,
+          "right": 0
+        },
+        "number_not_in_sentence": {
+          "n": 0,
+          "right": 0
+        },
+        "verifier_rejected": {
+          "n": 0,
+          "right": 0
+        }
+      },
+      "accuracy": 0.8
+    }
+  },
+  "stance_accuracy": 0.8,
+  "stance_confusion": {
+    "supports": {
+      "supports": 0,
+      "contradicts": 0,
+      "mixed": 0,
+      "neutral": 0,
+      "": 0
+    },
+    "contradicts": {
+      "supports": 0,
+      "contradicts": 4,
+      "mixed": 0,
+      "neutral": 1,
+      "": 0
+    },
+    "mixed": {
+      "supports": 0,
+      "contradicts": 0,
+      "mixed": 0,
+      "neutral": 0,
+      "": 0
+    },
+    "neutral": {
+      "supports": 0,
+      "contradicts": 0,
+      "mixed": 0,
+      "neutral": 0,
+      "": 0
+    },
+    "": {
+      "supports": 0,
+      "contradicts": 0,
+      "mixed": 0,
+      "neutral": 0,
+      "": 0
+    }
+  },
+  "papers": [
+    {
+      "claim_id": "T3",
+      "doi": "10.1519/jsc.0000000000002200",
+      "title": "Strength and Hypertrophy Adaptations Between Low- vs. High-Load Resistance Training: A Systematic Review and Meta-analysis",
+      "extraction_id": 31,
+      "prompt_version": "extract-v2",
+      "outcomes": {
+        "study_design": "correct",
+        "sample_size": "invented",
+        "duration_weeks": "invented",
+        "training_status": "correct",
+        "sex": "correct",
+        "age_range": "correct",
+        "stance": "correct"
+      }
+    },
+    {
+      "claim_id": "T3",
+      "doi": "10.1152/japplphysiol.00154.2016",
+      "title": "Neither load nor systemic hormones determine resistance training-mediated hypertrophy or strength gains in resistance-trained young men",
+      "extraction_id": 33,
+      "prompt_version": "extract-v2",
+      "outcomes": {
+        "study_design": "correct",
+        "sample_size": "missed",
+        "duration_weeks": "missed",
+        "training_status": "correct",
+        "sex": "correct",
+        "age_range": "correct",
+        "stance": "correct"
+      }
+    },
+    {
+      "claim_id": "T3",
+      "doi": "10.1249/mss.0000000000002585",
+      "title": "Resistance Training Load Effects on Muscle Hypertrophy and Strength Gain: Systematic Review and Network Meta-analysis",
+      "extraction_id": 32,
+      "prompt_version": "extract-v2",
+      "outcomes": {
+        "study_design": "correct",
+        "sample_size": "missed",
+        "duration_weeks": "correct",
+        "training_status": "wrong",
+        "sex": "correct",
+        "age_range": "correct",
+        "stance": "wrong"
+      }
+    },
+    {
+      "claim_id": "T3",
+      "doi": "10.1519/jsc.0000000000000958",
+      "title": "Effects of Low- vs. High-Load Resistance Training on Muscle Strength and Hypertrophy in Well-Trained Men",
+      "extraction_id": 34,
+      "prompt_version": "extract-v2",
+      "outcomes": {
+        "study_design": "correct",
+        "sample_size": "missed",
+        "duration_weeks": "missed",
+        "training_status": "correct",
+        "sex": "correct",
+        "age_range": "correct",
+        "stance": "correct"
+      }
+    },
+    {
+      "claim_id": "T3",
+      "doi": "pmid:27928218",
+      "title": "Differential Effects of Heavy Versus Moderate Loads on Measures of Strength and Hypertrophy in Resistance-Trained Men.",
+      "extraction_id": 35,
+      "prompt_version": "extract-v2",
+      "outcomes": {
+        "study_design": "correct",
+        "sample_size": "missed",
+        "duration_weeks": "missed",
+        "training_status": "correct",
+        "sex": "correct",
+        "age_range": "correct",
+        "stance": "correct"
+      }
+    }
+  ]
+}
