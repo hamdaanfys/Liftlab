@@ -1,0 +1,141 @@
+{
+  "claim_id": "T2",
+  "statement": "1–2 sets to failure per exercise is enough",
+  "verdict": "leaning_contradicted",
+  "probability": 0.326,
+  "interval_90": [
+    0.138,
+    0.544
+  ],
+  "confidence": "medium",
+  "agreement": 0.705,
+  "support_weight": 3.345,
+  "contradict_weight": 7.991,
+  "neutral_weight": 0.0,
+  "n_papers": 5,
+  "sensitivity": {
+    "equal": {
+      "verdict": "leaning_contradicted",
+      "probability": 0.357,
+      "interval": [
+        0.104,
+        0.659
+      ]
+    },
+    "design_only": {
+      "verdict": "leaning_contradicted",
+      "probability": 0.3,
+      "interval": [
+        0.128,
+        0.503
+      ]
+    },
+    "verdict_changes": false
+  },
+  "evidence": [
+    {
+      "key": "10.2478/hukin-2022-0017",
+      "title": "A Systematic Review of the Effects of Different Resistance Training Volumes on Muscle Hypertrophy",
+      "year": 2022,
+      "journal": "Journal of Human Kinetics",
+      "url": "https://doi.org/10.2478/hukin-2022-0017",
+      "study_design": "meta_analysis",
+      "sample_size": null,
+      "training_status": "trained",
+      "stance": "mixed",
+      "stance_quote": "However, it appears that a high training volume is better to induce muscle mass gains in the triceps",
+      "weight": {
+        "design": 3.0,
+        "population": 1.0,
+        "size": 1.0,
+        "total": 3.0
+      }
+    },
+    {
+      "key": "10.1007/s40279-025-02344-w",
+      "title": "The Resistance Training Dose Response: Meta-Regressions Exploring the Effects of Weekly Volume and Frequency on Muscle Hypertrophy and Strength Gains.",
+      "year": 2026,
+      "journal": "Sports medicine (Auckland, N.Z.)",
+      "url": "https://doi.org/10.1007/s40279-025-02344-w",
+      "study_design": "meta_analysis",
+      "sample_size": 2058,
+      "training_status": "",
+      "stance": "contradicts",
+      "stance_quote": "gains in muscle size and strength increase as volume increases",
+      "weight": {
+        "design": 3.0,
+        "population": 0.7,
+        "size": 1.25,
+        "total": 2.625
+      }
+    },
+    {
+      "key": "10.1080/02640414.2016.1210197",
+      "title": "Dose-response relationship between weekly resistance training volume and increases in muscle mass: A systematic review and meta-analysis",
+      "year": 2016,
+      "journal": "Journal of Sports Sciences",
+      "url": "https://doi.org/10.1080/02640414.2016.1210197",
+      "study_design": "meta_analysis",
+      "sample_size": null,
+      "training_status": "",
+      "stance": "contradicts",
+      "stance_quote": "increases in RT volume produce greater gains in muscle",
+      "weight": {
+        "design": 3.0,
+        "population": 0.7,
+        "size": 1.0,
+        "total": 2.1
+      }
+    },
+    {
+      "key": "10.1123/ijspp.2018-0427",
+      "title": "Dose-Response Relationship of Weekly Resistance-Training Volume and Frequency on Muscular Adaptations in Trained Men",
+      "year": 2018,
+      "journal": "International Journal of Sports Physiology and Performance",
+      "url": "https://doi.org/10.1123/ijspp.2018-0427",
+      "study_design": "rct",
+      "sample_size": 49,
+      "training_status": "trained",
+      "stance": "supports",
+      "stance_quote": "There were no significant differences between groups in MT",
+      "weight": {
+        "design": 2.0,
+        "population": 1.0,
+        "size": 0.9225,
+        "total": 1.8451
+      }
+    },
+    {
+      "key": "10.1249/mss.0000000000001764",
+      "title": "Resistance Training Volume Enhances Muscle Hypertrophy but Not Strength in Trained Men",
+      "year": 2018,
+      "journal": "Medicine & Science in Sports & Exercise",
+      "url": "https://doi.org/10.1249/mss.0000000000001764",
+      "study_design": "rct",
+      "sample_size": 34,
+      "training_status": "trained",
+      "stance": "contradicts",
+      "stance_quote": "muscle hypertrophy follows a dose-response relationship",
+      "weight": {
+        "design": 2.0,
+        "population": 1.0,
+        "size": 0.8829,
+        "total": 1.7657
+      }
+    }
+  ],
+  "method": {
+    "scoring_version": "score-v1",
+    "config_sha": "8d3f176c5dbe",
+    "beta": {
+      "alpha": 4.345,
+      "beta": 8.991,
+      "prior": 1.0
+    },
+    "generated_at": "2026-12-02T22:16:38+00:00",
+    "git": {
+      "commit": "966f293",
+      "dirty": false
+    }
+  }
+}

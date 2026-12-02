@@ -1,0 +1,141 @@
+{
+  "claim_id": "N13",
+  "statement": "You don’t need a bulk to build muscle",
+  "verdict": "supported",
+  "probability": 0.875,
+  "interval_90": [
+    0.653,
+    0.993
+  ],
+  "confidence": "high",
+  "agreement": 1.0,
+  "support_weight": 6.022,
+  "contradict_weight": 0.0,
+  "neutral_weight": 0.7,
+  "n_papers": 5,
+  "sensitivity": {
+    "equal": {
+      "verdict": "supported",
+      "probability": 0.833,
+      "interval": [
+        0.549,
+        0.99
+      ]
+    },
+    "design_only": {
+      "verdict": "supported",
+      "probability": 0.9,
+      "interval": [
+        0.717,
+        0.994
+      ]
+    },
+    "verdict_changes": false
+  },
+  "evidence": [
+    {
+      "key": "10.1111/sms.14075",
+      "title": "Energy deficiency impairs resistance training gains in lean mass but not strength: A meta‐analysis and meta‐regression",
+      "year": 2021,
+      "journal": "Scandinavian Journal of Medicine and Science in Sports",
+      "url": "https://doi.org/10.1111/sms.14075",
+      "study_design": "meta_analysis",
+      "sample_size": null,
+      "training_status": "",
+      "stance": "supports",
+      "stance_quote": "vs RT+CON (ES: 0.20, p < 0.001)",
+      "weight": {
+        "design": 3.0,
+        "population": 0.7,
+        "size": 1.0,
+        "total": 2.1
+      }
+    },
+    {
+      "key": "10.1186/s40798-023-00651-y",
+      "title": "Effect of Small and Large Energy Surpluses on Strength, Muscle, and Skinfold Thickness in Resistance-Trained Individuals: A Parallel Groups Design",
+      "year": 2023,
+      "journal": "Sports Medicine - Open",
+      "url": "https://doi.org/10.1186/s40798-023-00651-y",
+      "study_design": "rct",
+      "sample_size": 21,
+      "training_status": "trained",
+      "stance": "supports",
+      "stance_quote": "primarily increase rates of fat gain rather than augmenting 1-RM or MT",
+      "weight": {
+        "design": 2.0,
+        "population": 1.0,
+        "size": 0.8306,
+        "total": 1.6611
+      }
+    },
+    {
+      "key": "10.3945/ajcn.115.119339",
+      "title": "Higher compared with lower dietary protein during an energy deficit combined with intense exercise promotes greater lean mass gain and fat mass loss: a randomized trial",
+      "year": 2016,
+      "journal": "American Journal of Clinical Nutrition",
+      "url": "https://doi.org/10.3945/ajcn.115.119339",
+      "study_design": "rct",
+      "sample_size": 40,
+      "training_status": "",
+      "stance": "supports",
+      "stance_quote": "LBM increased (P < 0.05) in the PRO group",
+      "weight": {
+        "design": 2.0,
+        "population": 0.7,
+        "size": 0.9005,
+        "total": 1.2607
+      }
+    },
+    {
+      "key": "10.1519/ssc.0000000000000584",
+      "title": "Body Recomposition: Can Trained Individuals Build Muscle and Lose Fat at the Same Time?",
+      "year": 2020,
+      "journal": "Strength and conditioning journal",
+      "url": "https://doi.org/10.1519/ssc.0000000000000584",
+      "study_design": "narrative_review",
+      "sample_size": null,
+      "training_status": "trained",
+      "stance": "supports",
+      "stance_quote": "Although many suggest that this only occurs in untrained/novice and overweight/obese populations, there is a substantial amount of literature demonstrating this body recomposition phenomenon in resistance-trained individuals.",
+      "weight": {
+        "design": 1.0,
+        "population": 1.0,
+        "size": 1.0,
+        "total": 1.0
+      }
+    },
+    {
+      "key": "10.3389/fnut.2019.00131",
+      "title": "Is an Energy Surplus Required to Maximize Skeletal Muscle Hypertrophy Associated With Resistance Training",
+      "year": 2019,
+      "journal": "Frontiers in Nutrition",
+      "url": "https://doi.org/10.3389/fnut.2019.00131",
+      "study_design": "narrative_review",
+      "sample_size": null,
+      "training_status": "",
+      "stance": "neutral",
+      "stance_quote": "Common textbook recommendations are often based solely on the assumed energy stored within the tissue being assimilated. Unfortunately, such guidance likely fails to account for other energetically expensive processes associated with muscle hypertrophy, the acute metabolic adjustments that occur in response to an energy surplus, or individual nuances like training experience and energy status of the individual.",
+      "weight": {
+        "design": 1.0,
+        "population": 0.7,
+        "size": 1.0,
+        "total": 0.7
+      }
+    }
+  ],
+  "method": {
+    "scoring_version": "score-v1",
+    "config_sha": "8d3f176c5dbe",
+    "beta": {
+      "alpha": 7.022,
+      "beta": 1.0,
+      "prior": 1.0
+    },
+    "generated_at": "2026-12-02T22:16:38+00:00",
+    "git": {
+      "commit": "966f293",
+      "dirty": false
+    }
+  }
+}

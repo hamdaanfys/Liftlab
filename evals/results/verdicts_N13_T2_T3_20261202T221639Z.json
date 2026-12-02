@@ -1,0 +1,74 @@
+{
+  "eval": "verdicts",
+  "claim_ids": [
+    "N13",
+    "T2",
+    "T3"
+  ],
+  "timestamp": "2026-12-02T22:16:39+00:00",
+  "git": {
+    "commit": "966f293",
+    "dirty": false
+  },
+  "scoring_version": "score-v1",
+  "config_sha": "8d3f176c5dbe",
+  "exact": 2,
+  "direction": 3,
+  "n": 3,
+  "claims": [
+    {
+      "claim_id": "N13",
+      "expected": "supported",
+      "verdict": "supported",
+      "probability": 0.875,
+      "interval_90": [
+        0.653,
+        0.993
+      ],
+      "confidence": "high",
+      "exact": true,
+      "direction": true,
+      "sensitivity": {
+        "equal": "supported",
+        "design_only": "supported"
+      },
+      "verdict_changes": false
+    },
+    {
+      "claim_id": "T2",
+      "expected": "contradicted",
+      "verdict": "leaning_contradicted",
+      "probability": 0.326,
+      "interval_90": [
+        0.138,
+        0.544
+      ],
+      "confidence": "medium",
+      "exact": false,
+      "direction": true,
+      "sensitivity": {
+        "equal": "leaning_contradicted",
+        "design_only": "leaning_contradicted"
+      },
+      "verdict_changes": false
+    },
+    {
+      "claim_id": "T3",
+      "expected": "contradicted",
+      "verdict": "contradicted",
+      "probability": 0.078,
+      "interval_90": [
+        0.004,
+        0.225
+      ],
+      "confidence": "high",
+      "exact": true,
+      "direction": true,
+      "sensitivity": {
+        "equal": "contradicted",
+        "design_only": "contradicted"
+      },
+      "verdict_changes": false
+    }
+  ]
+}

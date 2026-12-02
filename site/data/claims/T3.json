@@ -1,0 +1,141 @@
+{
+  "claim_id": "T3",
+  "statement": "3–7 reps beats higher reps for size",
+  "verdict": "contradicted",
+  "probability": 0.078,
+  "interval_90": [
+    0.004,
+    0.225
+  ],
+  "confidence": "high",
+  "agreement": 1.0,
+  "support_weight": 0.0,
+  "contradict_weight": 10.769,
+  "neutral_weight": 0.0,
+  "n_papers": 5,
+  "sensitivity": {
+    "equal": {
+      "verdict": "contradicted",
+      "probability": 0.143,
+      "interval": [
+        0.009,
+        0.393
+      ]
+    },
+    "design_only": {
+      "verdict": "contradicted",
+      "probability": 0.071,
+      "interval": [
+        0.004,
+        0.206
+      ]
+    },
+    "verdict_changes": false
+  },
+  "evidence": [
+    {
+      "key": "10.1249/mss.0000000000002585",
+      "title": "Resistance Training Load Effects on Muscle Hypertrophy and Strength Gain: Systematic Review and Network Meta-analysis",
+      "year": 2020,
+      "journal": "Medicine & Science in Sports & Exercise",
+      "url": "https://doi.org/10.1249/mss.0000000000002585",
+      "study_design": "meta_analysis",
+      "sample_size": 747,
+      "training_status": "mixed",
+      "stance": "contradicts",
+      "stance_quote": "muscle hypertrophy improvements seem to be load independent",
+      "weight": {
+        "design": 3.0,
+        "population": 0.85,
+        "size": 1.2183,
+        "total": 3.1067
+      }
+    },
+    {
+      "key": "10.1519/jsc.0000000000002200",
+      "title": "Strength and Hypertrophy Adaptations Between Low- vs. High-Load Resistance Training: A Systematic Review and Meta-analysis",
+      "year": 2017,
+      "journal": "The Journal of Strength and Conditioning Research",
+      "url": "https://doi.org/10.1519/jsc.0000000000002200",
+      "study_design": "meta_analysis",
+      "sample_size": null,
+      "training_status": "mixed",
+      "stance": "contradicts",
+      "stance_quote": "Changes in measures of muscle hypertrophy were similar between conditions",
+      "weight": {
+        "design": 3.0,
+        "population": 0.85,
+        "size": 1.0,
+        "total": 2.55
+      }
+    },
+    {
+      "key": "10.1152/japplphysiol.00154.2016",
+      "title": "Neither load nor systemic hormones determine resistance training-mediated hypertrophy or strength gains in resistance-trained young men",
+      "year": 2016,
+      "journal": "Journal of Applied Physiology",
+      "url": "https://doi.org/10.1152/japplphysiol.00154.2016",
+      "study_design": "rct",
+      "sample_size": 49,
+      "training_status": "trained",
+      "stance": "contradicts",
+      "stance_quote": "Our data show that in resistance-trained individuals, load, when exercises are performed to volitional failure, does not dictate hypertrophy or, for the most part, strength gains.",
+      "weight": {
+        "design": 2.0,
+        "population": 1.0,
+        "size": 0.9225,
+        "total": 1.8451
+      }
+    },
+    {
+      "key": "pmid:27928218",
+      "title": "Differential Effects of Heavy Versus Moderate Loads on Measures of Strength and Hypertrophy in Resistance-Trained Men.",
+      "year": 2016,
+      "journal": "Europe PMC (PubMed Central)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/27928218/",
+      "study_design": "rct",
+      "sample_size": 19,
+      "training_status": "trained",
+      "stance": "contradicts",
+      "stance_quote": "moderate load training is more suited to hypertrophy-related goals",
+      "weight": {
+        "design": 2.0,
+        "population": 1.0,
+        "size": 0.8197,
+        "total": 1.6394
+      }
+    },
+    {
+      "key": "10.1519/jsc.0000000000000958",
+      "title": "Effects of Low- vs. High-Load Resistance Training on Muscle Strength and Hypertrophy in Well-Trained Men",
+      "year": 2015,
+      "journal": "The Journal of Strength and Conditioning Research",
+      "url": "https://doi.org/10.1519/jsc.0000000000000958",
+      "study_design": "rct",
+      "sample_size": 18,
+      "training_status": "trained",
+      "stance": "contradicts",
+      "stance_quote": "with no significant differences noted between groups",
+      "weight": {
+        "design": 2.0,
+        "population": 1.0,
+        "size": 0.8138,
+        "total": 1.6276
+      }
+    }
+  ],
+  "method": {
+    "scoring_version": "score-v1",
+    "config_sha": "8d3f176c5dbe",
+    "beta": {
+      "alpha": 1.0,
+      "beta": 11.769,
+      "prior": 1.0
+    },
+    "generated_at": "2026-12-02T22:16:38+00:00",
+    "git": {
+      "commit": "966f293",
+      "dirty": false
+    }
+  }
+}
