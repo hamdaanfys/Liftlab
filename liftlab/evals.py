@@ -497,3 +497,56 @@ def print_extract_report(rep: dict) -> None:
     scored = s["correct"] + s["wrong"] + s["missed"] + s["invented"]
     print(f"\n  Stance accuracy {s['correct']}/{scored}" if scored else "\n  Stance: nothing reviewed yet")
     print(f"\nSaved {rep['path']}")
+
+
+# --- Claim verdicts (`eval verdicts`) ---
+
+VERDICTS_PATH = ROOT / "evals" / "verdicts.yaml"
+DIRECTION = {"supported": "supports", "leaning_supported": "supports", "mixed": "mixed",
+             "leaning_contradicted": "contradicts", "contradicted": "contradicts"}
+
+
+def eval_verdicts(claim_ids: list[str] = ()) -> dict:
+    """The scorer's verdicts vs. the owner's expected ones in evals/verdicts.yaml: exact match,
+    and direction match (supported/leaning supported vs. contradicted/leaning contradicted)."""
+    from liftlab.score import load_config, score_claims, scored_claims
+
+    expected = yaml.safe_load(VERDICTS_PATH.read_text()) or {}
+    claim_ids = list(claim_ids) or [c for c in scored_claims() if c in expected]
+    rows = []
+    for s in score_claims(claim_ids, write=False):
+        want = (expected.get(s["claim_id"]) or {}).get("verdict")
+        rows.append({"claim_id": s["claim_id"], "expected": want, "verdict": s["verdict"],
+                     "probability": s["probability"], "interval_90": s["interval_90"], "confidence": s["confidence"],
+                     "exact": s["verdict"] == want,
+                     "direction": want is not None and DIRECTION[s["verdict"]] == DIRECTION.get(want),
+                     "sensitivity": {m: v["verdict"] for m, v in s["sensitivity"].items() if m != "verdict_changes"},
+                     "verdict_changes": s["sensitivity"]["verdict_changes"]})
+    cfg = load_config()
+    report = {
+        "eval": "verdicts", "claim_ids": claim_ids,
+        "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"), "git": _git_state(),
+        "scoring_version": cfg["version"], "config_sha": cfg["sha"],
+        "exact": sum(r["exact"] for r in rows), "direction": sum(r["direction"] for r in rows), "n": len(rows),
+        "claims": rows,
+    }
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    stamp = report["timestamp"].replace(":", "").replace("-", "").replace("+0000", "Z")
+    path = RESULTS_DIR / f"verdicts_{'_'.join(claim_ids)}_{stamp}.json"
+    path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
+    report["path"] = str(path.relative_to(ROOT))
+    return report
+
+
+def print_verdicts_report(rep: dict) -> None:
+    print(f"Verdict eval · {rep['scoring_version']} (config {rep['config_sha']})\n")
+    print(f"  {'claim':6} {'expected':21} {'computed':21} {'P':>5}  {'90% interval':12} {'confidence':10} "
+          f"{'exact':5} {'direction':9} sensitivity")
+    for r in rep["claims"]:
+        lo, hi = r["interval_90"]
+        sens = ", ".join(f"{m}: {v}" for m, v in r["sensitivity"].items())
+        print(f"  {r['claim_id']:6} {r['expected'] or '—':21} {r['verdict']:21} {r['probability']:5.2f}  "
+              f"{lo:.2f}–{hi:.2f}    {r['confidence']:10} {'yes' if r['exact'] else 'no':5} "
+              f"{'yes' if r['direction'] else 'no':9} {sens}{'  ← changes' if r['verdict_changes'] else ''}")
+    print(f"\n  Exact {rep['exact']}/{rep['n']} · direction {rep['direction']}/{rep['n']}")
+    print(f"\nSaved {rep['path']}")

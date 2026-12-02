@@ -36,6 +36,10 @@ def main() -> None:
     t.add_argument("claim_id")
     t.add_argument("-n", type=int, default=10)
 
+    sc = sub.add_parser("score", help="verdict per claim from the reviewed evidence (writes site/data/claims/)")
+    sc.add_argument("claim_ids", nargs="*", metavar="claim_id")
+    sc.add_argument("--all", action="store_true", help="every claim with a truth file in evals/extractions/")
+
     e = sub.add_parser("eval", help="evaluate pipeline output against gold data in evals/")
     esub = e.add_subparsers(dest="eval_command", required=True)
     es = esub.add_parser("search", help="recall of a claim's linked papers vs. evals/gold_papers.yaml")
@@ -46,6 +50,8 @@ def main() -> None:
     ex.add_argument("--prompt-version", help="score this prompt version's extractions (default: the latest)")
     eh = esub.add_parser("history", help="table of saved search eval results for a claim")
     eh.add_argument("claim_id")
+    ev = esub.add_parser("verdicts", help="computed claim verdicts vs. evals/verdicts.yaml")
+    ev.add_argument("claim_ids", nargs="*", metavar="claim_id")
     el = esub.add_parser("label", help="label a claim's top papers relevant or not (for precision@10)")
     el.add_argument("claim_id")
     el.add_argument("--yes", nargs="+", default=[], metavar="DOI", help="mark these papers relevant")
@@ -84,6 +90,18 @@ def main() -> None:
         review(args.claim_id.upper(), dois=args.paper or [])
     elif args.command == "top":
         print_top(args.claim_id.upper(), args.n)
+    elif args.command == "score":
+        from liftlab.score import print_score, score_claims, scored_claims
+
+        claim_ids = scored_claims() if args.all else [c.upper() for c in args.claim_ids]
+        if not claim_ids:
+            raise SystemExit("give claim ids or --all")
+        for s in score_claims(claim_ids):
+            print_score(s)
+    elif args.command == "eval" and args.eval_command == "verdicts":
+        from liftlab.evals import eval_verdicts, print_verdicts_report
+
+        print_verdicts_report(eval_verdicts([c.upper() for c in args.claim_ids]))
     elif args.command == "eval" and args.eval_command == "search":
         from liftlab.evals import eval_search, print_report
 
