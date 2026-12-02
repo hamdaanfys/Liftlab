@@ -25,6 +25,10 @@ Nothing AI-produced is treated as final until a human approves it.
 - `liftlab/review.py`: `review` command; stance is asked blind (owner first, then the model's answer).
 - `evals/extractions/<claim>.yaml`: the owner's reviewed extraction values (ground truth) and the
   claim's stance rule. `eval extract <claim...>` scores the latest extraction against it.
+- `liftlab/score.py`: `score` command; a verdict per claim from the reviewed truth files (Beta model,
+  no LLM). Every weight and threshold is in `data/scoring.toml`; bump its `version` on any change.
+  Writes `site/data/claims/<claim>.json` for the website. `eval verdicts` compares the verdicts with
+  the owner's expected ones in `evals/verdicts.yaml`.
 - `liftlab/cli.py`: argparse entry point (`python -m liftlab <command>`).
 
 ## Data model
@@ -42,10 +46,10 @@ Nothing AI-produced is treated as final until a human approves it.
 ## Roadmap
 1. ✅ Schema, seed, docker.
 2. ✅ Paper search + relevance screening (`python -m liftlab search <id>`).
-3. (frozen at extract-v2; held-out test next) Evidence extraction: stance, study design, sample size, trained/untrained, duration,
-   main finding, summary per claim–paper link.
+3. ✅ Evidence extraction (frozen at extract-v2; held-out test on T3 done): stance, study design, sample size,
+   trained/untrained, duration, main finding per claim–paper link.
 4. Human review flow (approve/reject links, approve claims).
-5. Evidence scoring per claim.
+5. (score-v1 on the gold papers) Evidence scoring per claim (`python -m liftlab score <id>`).
 6. Weekly watcher for new papers on existing claims.
 7. Public website, one page per approved claim.
 

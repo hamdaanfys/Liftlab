@@ -474,6 +474,87 @@ contradicts for 4 and neutral for 1.
   systematic review … and a meta-analysis", the model answered systematic_review. That is the
   same paper type that moved to meta_analysis on the dev set under the definition.
 
+## Claim scoring (roadmap step 5)
+
+`liftlab score <claim...>` turns a claim's reviewed evidence into a verdict. It makes no LLM
+calls, and every weight and threshold is in `data/scoring.toml` (score-v1).
+- **Evidence:** the owner's truth files, i.e. each gold paper's reviewed stance, study design,
+  training status and sample size.
+- **Protocol:** the owner's expected verdicts (`evals/verdicts.yaml`, `670b5b7`) and the config
+  (`320be3d`) were committed before any scoring code ran. Any later change to the config is a
+  logged scoring change, re-run on every claim.
+- **Output:** `site/data/claims/<claim>.json`, for the website. It holds the verdict, P, interval,
+  confidence and sensitivity, plus an evidence table with weights, the owner's stance quotes and
+  links (DOI, or PubMed when there is no DOI).
+
+### Method (score-v1)
+Each paper's weight is design × population × size:
+
+| Factor | Values |
+|---|---|
+| Design | meta-analysis 3 · RCT / crossover 2 · cohort, systematic review (no pooling), narrative review 1 · other / unknown 0.5 |
+| Population (training status) | trained 1.0 · mixed 0.85 · untrained or not reported 0.7 |
+| Size (participants) | 0.75 + 0.25 × (log10 n − 1), clamped to 0.75–1.25: n ≤ 10 → 0.75, n = 100 → 1.0, n ≥ 1000 → 1.25 · unknown 1.0 |
+
+- **Stance:**
+  - supports adds the paper's weight to S;
+  - contradicts adds it to C;
+  - mixed adds half to each;
+  - neutral adds nothing.
+- **Beta model:**
+  - α = 1 + S, β = 1 + C (flat prior; one unit of weight is one pseudo-observation);
+  - P = α / (α + β), the weighted share of the evidence on the claim's side. It is not the
+    probability that the claim is true;
+  - the interval is the central 90% of Beta(α, β).
+- **Verdict** from P:
+  - ≥ 0.80 supported;
+  - 0.60–0.80 leaning supported;
+  - 0.40–0.60 mixed;
+  - 0.20–0.40 leaning contradicted;
+  - < 0.20 contradicted.
+- **Confidence:**
+  - agreement = max(S, C) / (S + C);
+  - high: interval width ≤ 0.35 and agreement ≥ 0.85;
+  - medium: width ≤ 0.50 and agreement ≥ 0.65;
+  - otherwise low.
+- **Sensitivity:** the claim is re-scored with equal weights (every paper 1) and with design
+  weights only. It is flagged if either changes the verdict.
+
+### Results
+
+| Claim | Expected | Computed | P | 90% interval | Confidence | Agreement | Sensitivity | Match |
+|---|---|---|---|---|---|---|---|---|
+| N13 | supported | supported | 0.88 | 0.65–0.99 | high | 1.00 | stable (0.83, 0.90) | exact |
+| T2 | contradicted | leaning contradicted | 0.33 | 0.14–0.54 | medium | 0.70 | stable (0.36, 0.30) | direction only |
+| T3 | contradicted | contradicted | 0.08 | 0.00–0.23 | high | 1.00 | stable (0.14, 0.07) | exact |
+
+Exact agreement is 2/3 and direction agreement 3/3. No verdict changes under either sensitivity
+weighting. The sensitivity column gives P with equal weights, then with design weights only.
+
+- **T2 falls one category short of "contradicted".** Three papers contradict: two dose-response
+  meta-analyses and Schoenfeld 2019. But Baz-Valle, a meta-analysis of trained men that the
+  owner reviewed as mixed, is the heaviest single paper (3.0), and half of it goes to "supports".
+  Heaselgrave, a trained-men RCT, supports. That gives S = 3.35 against C = 7.99, so P = 0.33.
+  With 5 papers, one supporting and one mixed paper are enough to move a claim a category.
+  Raising the cut-off to fit T2 would be tuning on the result, so the thresholds stay as committed.
+- **N13 is "high" confidence by a small margin.** Its interval width is 0.34 against the 0.35
+  cut-off. One more neutral or not-reported paper would make it medium.
+- **The verdict is robust to the weighting, but the interval isn't.** P stays in the same
+  category under all three weightings for every claim. The interval comes almost entirely from
+  having only 5 papers: with a flat prior, five agreeing RCTs give at most P ≈ 0.9 or ≈ 0.1.
+
+### Scoring limitations
+- **5 owner-reviewed papers per claim.** These are the gold papers, chosen by the owner, not
+  everything the search found. Scoring the whole relevant set needs the review flow (roadmap step 4).
+- **Overlap is double-counted.** Meta-analyses pool the RCTs that are also scored on their own.
+  For example, Lopez 2021 includes Morton 2016 and Schoenfeld 2015 and 2016.
+- **Missing fields lower weights.** "Not reported" training status costs 30%, so Murphy &
+  Koehler, N13's key meta-analysis, weighs 2.1, not 3. 4 of the 6 meta-analyses have no
+  participant count, so their size factor is the neutral 1.0. The number of pooled studies isn't
+  a reviewed field.
+- **Paper metadata comes from OpenAlex.** One error is visible: Schoenfeld 2016's journal is
+  listed as "Europe PMC (PubMed Central)", not J Sports Sci Med.
+
 ## Current limitations
 
 - **Three claims.** Everything was tuned on N13 and tested on two held-out claims, T2 and T3.
@@ -504,5 +585,8 @@ contradicts for 4 and neutral for 1.
 2. **Evidence extraction** (roadmap step 3): frozen at extract-v2 and tested held out on T3
    (see above): stance 4/5, structured 19/30. Sample size and duration are the weakest fields.
    The next held-out claim should have a mix of stances, because T3's are all "contradicts".
-3. **Evidence scoring** for each claim (roadmap step 5), after the human review flow (step 4).
+3. **Evidence scoring** (roadmap step 5): score-v1 runs on the 5 reviewed gold papers per claim
+   (see above). Next: the human review flow (step 4), so that scoring covers every relevant
+   paper, not just the gold set, and then a held-out claim for scoring with its expected
+   verdict committed first.
 4. **Public site** (roadmap step 7): one page per approved claim.
