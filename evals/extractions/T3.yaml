@@ -35,18 +35,10 @@ papers:
         prompt_version: extract-v2
         reviewed: '2026-12-02'
       study_design:
-        value: systematic_review
-        quote: 'J Strength Cond Res 31(12): 3508-3523, 2017-The purpose of this article was to conduct
-          a systematic review of the current body of literature and a meta-analysis to compare changes
-          in strength and hypertrophy between low- vs. high-load resistance training protocols. Searches
-          of PubMed/MEDLINE, Cochrane Library, and Scopus were conducted for studies that met the following
-          criteria: (a) an experimental trial involving both low-load training [≤60% 1 repetition maximum
-          (1RM)] and high-load training (>60% 1RM); (b) with all sets in the training protocols being
-          performed to momentary muscular failure; (c) at least one method of estimating changes in muscle
-          mass or dynamic, isometric, or isokinetic strength was used; (d) the training protocol lasted
-          for a minimum of 6 weeks; (e) the study involved participants with no known medical conditions
-          or injuries impairing training capacity.'
-        status: approved
+        value: meta_analysis
+        quote: a systematic review of the current body of literature and a meta-analysis to compare changes
+          in strength and hypertrophy between low- vs. high-load resistance training protocols
+        status: corrected
         model_value: systematic_review
         model_quote: 'J Strength Cond Res 31(12): 3508-3523, 2017-The purpose of this article was to conduct
           a systematic review of the current body of literature and a meta-analysis to compare changes
@@ -61,6 +53,7 @@ papers:
         model: qwen2.5:7b
         prompt_version: extract-v2
         reviewed: '2026-12-02'
+        convention_fix: meta-analysis even if also called a systematic review (dev-set design rule, 2026-12-02)
       sample_size:
         value: ''
         quote: ''

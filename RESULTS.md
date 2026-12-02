@@ -376,19 +376,21 @@ in git at `4a2f4d6`.
 T3 is "3–7 reps beats higher reps for size". Its stance rule and empty truth file were committed
 before any T3 run (`c88247a`). Frozen extract-v2 then ran on T3's 5 gold papers in 2.5 min: 2
 meta-analyses and 3 RCTs in trained men. All 5 abstracts were already stored. The owner reviewed
-them with stance blind. An audit then fixed 9 fields, 8 of them values the abstracts state that
-had been approved as not reported. All 5 of the owner's stances are "contradicts" (similar
-hypertrophy across loads).
+them with stance blind. An audit then fixed 9 fields, 7 of them values the abstracts state that
+had been approved as not reported. Two dev-set conventions were then applied (tagged
+`convention_fix`): Schoenfeld 2017's "minimum of 6 weeks" is not a duration, and its design is
+meta_analysis, not the approved systematic_review. All 5 of the owner's stances are
+"contradicts" (similar hypertrophy across loads).
 
 | Field | Dev set, v2 (10 papers) | **T3, held out (5 papers)** |
 |---|---|---|
-| study_design | 9/10 | 5/5 |
+| study_design | 9/10 | 4/5 |
 | sample_size | 6/10 | **0/5** |
 | duration_weeks | 4/10 | **1/5** |
 | training_status | 6/10 | 4/5 |
 | sex | 8/10 | 5/5 |
 | age_range | 9/9 | 5/5 |
-| **structured total** | 42/59 | 20/30 |
+| **structured total** | 42/59 | 19/30 |
 | **stance** | 5/10 | 4/5 |
 | stance with a verbatim quote | 10/10 | 5/5 |
 
@@ -414,6 +416,9 @@ contradicts for 4 and neutral for 1.
     of 6 (the inclusion minimum).
 - **Population fields held up.** Training status was 4/5: Lopez was answered "untrained", but
   its participants were both untrained and trained. Sex and age range were 5/5.
+- **Study design was 4/5, despite the meta-analysis definition.** For Schoenfeld 2017, "a
+  systematic review … and a meta-analysis", the model answered systematic_review. That is the
+  same paper type that moved to meta_analysis on the dev set under the definition.
 
 ## Current limitations
 
@@ -442,7 +447,7 @@ contradicts for 4 and neutral for 1.
    first search change worth developing is better population and volume-vs-frequency judgment.
    Develop it on claims other than N13 and T2, and use both as regression checks.
 2. **Evidence extraction** (roadmap step 3): frozen at extract-v2 and tested held out on T3
-   (see above): stance 4/5, structured 20/30. Sample size and duration are the weakest fields.
+   (see above): stance 4/5, structured 19/30. Sample size and duration are the weakest fields.
    The next held-out claim should have a mix of stances, because T3's are all "contradicts".
 3. **Evidence scoring** for each claim (roadmap step 5), after the human review flow (step 4).
 4. **Public site** (roadmap step 7): one page per approved claim.
