@@ -1,0 +1,90 @@
+# Claim scoring (roadmap step 5): every weight and threshold `liftlab score` uses.
+# Committed before the first scoring run (2026-12-02). Any change is a logged scoring change:
+# bump `version`, re-score every claim, and record it in RESULTS.md.
+#
+# Evidence = the owner's reviewed truth files (evals/extractions/<claim>.yaml), one entry per paper.
+# Paper weight = design × population × size.
+
+version = "score-v1"
+
+# Study design (the reviewed study_design field). A systematic review that doesn't pool data
+# ranks with narrative reviews.
+[design]
+meta_analysis = 3.0
+rct = 2.0
+crossover = 2.0
+cohort = 1.0
+systematic_review = 1.0
+narrative_review = 1.0
+case_control = 1.0
+cross_sectional = 1.0
+other = 0.5
+unknown = 0.5           # empty study_design
+
+# Population relevance (the reviewed training_status field).
+[population]
+trained = 1.0
+mixed = 0.85
+untrained = 0.7
+unknown = 0.7           # not reported
+
+# Size from participants (sample_size), with diminishing weight on a log scale:
+# factor = base + per_log10 × (log10(n) − 1), clamped to [min, max].
+# n ≤ 10 → 0.75, n = 100 → 1.0, n ≥ 1000 → 1.25. Unknown size is neutral.
+[size]
+base = 0.75
+per_log10 = 0.25
+min = 0.75
+max = 1.25
+unknown = 1.0
+
+# Stance: the share of a paper's weight that goes to supports (S) and contradicts (C).
+[stance]
+supports = [1.0, 0.0]
+contradicts = [0.0, 1.0]
+mixed = [0.5, 0.5]
+neutral = [0.0, 0.0]
+
+# Beta model: α = prior + pseudo_count_per_weight × S, β = prior + pseudo_count_per_weight × C.
+# P = α / (α + β); the interval is the Beta's central credible interval.
+[beta]
+prior = 1.0             # flat prior: Beta(1, 1)
+pseudo_count_per_weight = 1.0
+interval = 0.90
+
+# Verdict from P: the first threshold P reaches (checked top to bottom).
+[[verdict]]
+name = "supported"
+min_p = 0.80
+[[verdict]]
+name = "leaning_supported"
+min_p = 0.60
+[[verdict]]
+name = "mixed"
+min_p = 0.40
+[[verdict]]
+name = "leaning_contradicted"
+min_p = 0.20
+[[verdict]]
+name = "contradicted"
+min_p = 0.0
+
+# Confidence from interval width and agreement = max(S, C) / (S + C). First level met wins;
+# with no directional evidence (S + C = 0), confidence is low.
+[[confidence]]
+name = "high"
+max_width = 0.35
+min_agreement = 0.85
+[[confidence]]
+name = "medium"
+max_width = 0.50
+min_agreement = 0.65
+[[confidence]]
+name = "low"
+max_width = 1.0
+min_agreement = 0.0
+
+# Sensitivity: re-score with these weightings; flag a claim if its verdict changes.
+#   equal: every paper weighs 1.  design_only: design weight only (population and size = 1).
+[sensitivity]
+modes = ["equal", "design_only"]
