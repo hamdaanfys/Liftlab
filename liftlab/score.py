@@ -14,12 +14,15 @@ import math
 import tomllib
 from datetime import datetime, timezone
 
+import yaml
+
 from liftlab.db import connect
 from liftlab.evals import ROOT, _git_state
 from liftlab.extract import load_truth, truth_path
 
 CONFIG_PATH = ROOT / "data" / "scoring.toml"
 OUT_DIR = ROOT / "site" / "data" / "claims"
+OVERRIDES_PATH = ROOT / "data" / "paper_overrides.yaml"  # manual metadata fixes (data, not scoring)
 MODES = ("full", "equal", "design_only")
 
 
@@ -133,8 +136,13 @@ def paper_url(doi: str | None, pmid: str | None) -> str | None:
     return f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/" if pmid else None
 
 
+def load_overrides() -> dict:
+    return (yaml.safe_load(OVERRIDES_PATH.read_text()) or {}) if OVERRIDES_PATH.exists() else {}
+
+
 def load_evidence(conn, claim_id: str) -> list[dict]:
-    """Reviewed papers with a stance, joined to their DB metadata."""
+    """Reviewed papers with a stance, joined to their DB metadata (with data/paper_overrides.yaml applied)."""
+    overrides = load_overrides()
     out = []
     for key, entry in load_truth(claim_id)["papers"].items():
         fields = entry.get("fields", {})
@@ -147,9 +155,12 @@ def load_evidence(conn, claim_id: str) -> list[dict]:
             """SELECT p.title, p.year, p.journal, lower(p.doi) AS doi, p.pmid FROM papers p
                JOIN claim_papers cp ON cp.paper_id = p.id AND cp.claim_id = %s
                WHERE lower(p.doi) = %s OR p.pmid = %s LIMIT 1""", (claim_id, doi, pmid)).fetchone() or {}
+        fixed = {k: v for k, v in (overrides.get(key) or {}).items() if k in ("title", "year", "journal")}
+        meta = {**meta, **fixed}
         out.append({"key": key, "stance": stance, "fields": fields, "title": meta.get("title") or entry.get("title"),
                     "year": meta.get("year"), "journal": meta.get("journal"),
-                    "url": paper_url(meta.get("doi") or doi, meta.get("pmid") or pmid)})
+                    "url": paper_url(meta.get("doi") or doi, meta.get("pmid") or pmid),
+                    "metadata_corrected": sorted(fixed)})
     return out
 
 
@@ -165,6 +176,7 @@ def score_claim(conn, claim_id: str, cfg: dict, write: bool = True) -> dict:
         "training_status": value(p, "training_status"), "stance": p["stance"],
         "stance_quote": (p["fields"].get("stance") or {}).get("quote", ""),
         "weight": paper_weight(p["fields"], cfg),
+        **({"metadata_corrected": p["metadata_corrected"]} if p["metadata_corrected"] else {}),
     } for p in papers]
     evidence.sort(key=lambda e: -e["weight"]["total"])
     sens = {m: {k: results[m][k] for k in ("verdict", "probability", "interval")} for m in cfg["sensitivity"]["modes"]}

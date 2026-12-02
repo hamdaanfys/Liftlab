@@ -1,0 +1,6 @@
+# Manual corrections to paper metadata from OpenAlex/PubMed, keyed like the truth files (DOI, or
+# "pmid:<id>" for papers without one). Applied when building claim output (`liftlab score`);
+# the papers table is left as fetched. A correction here is a data fix, not a scoring change.
+pmid:27928218:
+  journal: Journal of Sports Science & Medicine
+  note: OpenAlex lists the host as "Europe PMC (PubMed Central)"; the paper is J Sports Sci Med 15(4), 2016 (PMC5131226).
