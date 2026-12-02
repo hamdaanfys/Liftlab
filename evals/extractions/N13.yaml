@@ -280,14 +280,15 @@ papers:
         prompt_version: extract-v1
         reviewed: '2026-11-30'
       duration_weeks:
-        value: '3'
-        quote: ≥3 weeks
-        status: approved
+        value: ''
+        quote: ''
+        status: corrected
         model_value: '3'
         model_quote: ≥3 weeks
         model: qwen2.5:7b
         prompt_version: extract-v1
         reviewed: '2026-11-30'
+        convention_fix: meta-analysis inclusion minimum is not a duration (2026-12-02)
       training_status:
         value: ''
         quote: ''

@@ -11,9 +11,754 @@ stance_rule:
   claim: '"3-7 reps beats higher reps for size"'
   outcome: muscle hypertrophy, not strength
   supports: Heavier/lower-rep training produces more hypertrophy than lighter/higher-rep training.
-  contradicts: >-
-    Similar hypertrophy across loads (when sets go to or near failure), or lighter/moderate-load
+  contradicts: Similar hypertrophy across loads (when sets go to or near failure), or lighter/moderate-load
     training produces more hypertrophy.
   mixed: Depends on muscle, measure or population.
   neutral: Doesn't compare loads for hypertrophy, or is inconclusive.
-papers: {}
+papers:
+  10.1519/jsc.0000000000002200:
+    title: 'Strength and Hypertrophy Adaptations Between Low- vs. High-Load Resistance Training: A Systematic
+      Review and Meta-analysis'
+    fields:
+      stance:
+        value: contradicts
+        quote: Changes in measures of muscle hypertrophy were similar between conditions
+        status: approved
+        model_value: contradicts
+        model_quote: Gains in 1RM strength were significantly greater in favor of high- vs. low-load training,
+          whereas no significant differences were found for isometric strength between conditions. Changes
+          in measures of muscle hypertrophy were similar between conditions. The findings indicate that
+          maximal strength benefits are obtained from the use of heavy loads while muscle hypertrophy
+          can be equally achieved across a spectrum of loading ranges.
+        blind: true
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+      study_design:
+        value: systematic_review
+        quote: 'J Strength Cond Res 31(12): 3508-3523, 2017-The purpose of this article was to conduct
+          a systematic review of the current body of literature and a meta-analysis to compare changes
+          in strength and hypertrophy between low- vs. high-load resistance training protocols. Searches
+          of PubMed/MEDLINE, Cochrane Library, and Scopus were conducted for studies that met the following
+          criteria: (a) an experimental trial involving both low-load training [≤60% 1 repetition maximum
+          (1RM)] and high-load training (>60% 1RM); (b) with all sets in the training protocols being
+          performed to momentary muscular failure; (c) at least one method of estimating changes in muscle
+          mass or dynamic, isometric, or isokinetic strength was used; (d) the training protocol lasted
+          for a minimum of 6 weeks; (e) the study involved participants with no known medical conditions
+          or injuries impairing training capacity.'
+        status: approved
+        model_value: systematic_review
+        model_quote: 'J Strength Cond Res 31(12): 3508-3523, 2017-The purpose of this article was to conduct
+          a systematic review of the current body of literature and a meta-analysis to compare changes
+          in strength and hypertrophy between low- vs. high-load resistance training protocols. Searches
+          of PubMed/MEDLINE, Cochrane Library, and Scopus were conducted for studies that met the following
+          criteria: (a) an experimental trial involving both low-load training [≤60% 1 repetition maximum
+          (1RM)] and high-load training (>60% 1RM); (b) with all sets in the training protocols being
+          performed to momentary muscular failure; (c) at least one method of estimating changes in muscle
+          mass or dynamic, isometric, or isokinetic strength was used; (d) the training protocol lasted
+          for a minimum of 6 weeks; (e) the study involved participants with no known medical conditions
+          or injuries impairing training capacity.'
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+      sample_size:
+        value: ''
+        quote: ''
+        status: corrected
+        model_value: '21'
+        model_quote: A total of 21 studies were ultimately included for analysis.
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+        audit_fix: 1
+      duration_weeks:
+        value: ''
+        quote: ''
+        status: corrected
+        model_value: '6'
+        model_quote: 'Searches of PubMed/MEDLINE, Cochrane Library, and Scopus were conducted for studies
+          that met the following criteria: (a) an experimental trial involving both low-load training
+          [≤60% 1 repetition maximum (1RM)] and high-load training (>60% 1RM); (b) with all sets in the
+          training protocols being performed to momentary muscular failure; (c) at least one method of
+          estimating changes in muscle mass or dynamic, isometric, or isokinetic strength was used; (d)
+          the training protocol lasted for a minimum of 6 weeks; (e) the study involved participants with
+          no known medical conditions or injuries impairing training capacity.'
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+        convention_fix: meta-analysis inclusion minimum is not a duration (2026-12-02)
+      training_status:
+        value: mixed
+        quote: 'Searches of PubMed/MEDLINE, Cochrane Library, and Scopus were conducted for studies that
+          met the following criteria: (a) an experimental trial involving both low-load training [≤60%
+          1 repetition maximum (1RM)] and high-load training (>60% 1RM); (b) with all sets in the training
+          protocols being performed to momentary muscular failure; (c) at least one method of estimating
+          changes in muscle mass or dynamic, isometric, or isokinetic strength was used; (d) the training
+          protocol lasted for a minimum of 6 weeks; (e) the study involved participants with no known
+          medical conditions or injuries impairing training capacity.'
+        status: approved
+        model_value: mixed
+        model_quote: 'Searches of PubMed/MEDLINE, Cochrane Library, and Scopus were conducted for studies
+          that met the following criteria: (a) an experimental trial involving both low-load training
+          [≤60% 1 repetition maximum (1RM)] and high-load training (>60% 1RM); (b) with all sets in the
+          training protocols being performed to momentary muscular failure; (c) at least one method of
+          estimating changes in muscle mass or dynamic, isometric, or isokinetic strength was used; (d)
+          the training protocol lasted for a minimum of 6 weeks; (e) the study involved participants with
+          no known medical conditions or injuries impairing training capacity.'
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+      sex:
+        value: mixed
+        quote: 'Searches of PubMed/MEDLINE, Cochrane Library, and Scopus were conducted for studies that
+          met the following criteria: (a) an experimental trial involving both low-load training [≤60%
+          1 repetition maximum (1RM)] and high-load training (>60% 1RM); (b) with all sets in the training
+          protocols being performed to momentary muscular failure; (c) at least one method of estimating
+          changes in muscle mass or dynamic, isometric, or isokinetic strength was used; (d) the training
+          protocol lasted for a minimum of 6 weeks; (e) the study involved participants with no known
+          medical conditions or injuries impairing training capacity.'
+        status: approved
+        model_value: mixed
+        model_quote: 'Searches of PubMed/MEDLINE, Cochrane Library, and Scopus were conducted for studies
+          that met the following criteria: (a) an experimental trial involving both low-load training
+          [≤60% 1 repetition maximum (1RM)] and high-load training (>60% 1RM); (b) with all sets in the
+          training protocols being performed to momentary muscular failure; (c) at least one method of
+          estimating changes in muscle mass or dynamic, isometric, or isokinetic strength was used; (d)
+          the training protocol lasted for a minimum of 6 weeks; (e) the study involved participants with
+          no known medical conditions or injuries impairing training capacity.'
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+      age_range:
+        value: ''
+        quote: ''
+        status: approved
+        model_value: ''
+        model_quote: ''
+        model_dropped: no_quote
+        model_raw: '[]'
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+      conditions_compared:
+        value: low-load training [≤60% 1RM] and high-load training (>60% 1RM)
+        quote: 'Searches of PubMed/MEDLINE, Cochrane Library, and Scopus were conducted for studies that
+          met the following criteria: (a) an experimental trial involving both low-load training [≤60%
+          1 repetition maximum (1RM)] and high-load training (>60% 1RM); (b) with all sets in the training
+          protocols being performed to momentary muscular failure; (c) at least one method of estimating
+          changes in muscle mass or dynamic, isometric, or isokinetic strength was used; (d) the training
+          protocol lasted for a minimum of 6 weeks; (e) the study involved participants with no known
+          medical conditions or injuries impairing training capacity.'
+        status: approved
+        model_value: low-load training [≤60% 1RM] and high-load training (>60% 1RM)
+        model_quote: 'Searches of PubMed/MEDLINE, Cochrane Library, and Scopus were conducted for studies
+          that met the following criteria: (a) an experimental trial involving both low-load training
+          [≤60% 1 repetition maximum (1RM)] and high-load training (>60% 1RM); (b) with all sets in the
+          training protocols being performed to momentary muscular failure; (c) at least one method of
+          estimating changes in muscle mass or dynamic, isometric, or isokinetic strength was used; (d)
+          the training protocol lasted for a minimum of 6 weeks; (e) the study involved participants with
+          no known medical conditions or injuries impairing training capacity.'
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+      outcome_measure:
+        value: 1RM strength and measures of muscle hypertrophy
+        quote: Gains in 1RM strength were significantly greater in favor of high- vs. low-load training,
+          whereas no significant differences were found for isometric strength between conditions. Changes
+          in measures of muscle hypertrophy were similar between conditions.
+        status: approved
+        model_value: 1RM strength and measures of muscle hypertrophy
+        model_quote: Gains in 1RM strength were significantly greater in favor of high- vs. low-load training,
+          whereas no significant differences were found for isometric strength between conditions. Changes
+          in measures of muscle hypertrophy were similar between conditions.
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+      main_finding:
+        value: Changes in measures of muscle hypertrophy were similar between low- and high-load training
+          conditions.
+        quote: Changes in measures of muscle hypertrophy were similar between conditions.
+        status: approved
+        model_value: Changes in measures of muscle hypertrophy were similar between low- and high-load
+          training conditions.
+        model_quote: Changes in measures of muscle hypertrophy were similar between conditions.
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+  10.1152/japplphysiol.00154.2016:
+    title: Neither load nor systemic hormones determine resistance training-mediated hypertrophy or strength
+      gains in resistance-trained young men
+    fields:
+      stance:
+        value: contradicts
+        quote: Our data show that in resistance-trained individuals, load, when exercises are performed
+          to volitional failure, does not dictate hypertrophy or, for the most part, strength gains.
+        status: approved
+        model_value: contradicts
+        model_quote: Our data show that in resistance-trained individuals, load, when exercises are performed
+          to volitional failure, does not dictate hypertrophy or, for the most part, strength gains.
+        blind: true
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+      study_design:
+        value: rct
+        quote: Here we aimed to determine whether the same was true in men with previous RT experience
+          using a whole-body RT program and whether postexercise systemic hormone concentrations were
+          related to changes in hypertrophy and strength.
+        status: approved
+        model_value: rct
+        model_quote: Here we aimed to determine whether the same was true in men with previous RT experience
+          using a whole-body RT program and whether postexercise systemic hormone concentrations were
+          related to changes in hypertrophy and strength.
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+      sample_size:
+        value: '49'
+        quote: Forty-nine resistance-trained men
+        status: corrected
+        model_value: ''
+        model_quote: ''
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+        audit_fix: 4
+      duration_weeks:
+        value: '12'
+        quote: performed 12 wk of whole-body RT
+        status: corrected
+        model_value: ''
+        model_quote: ''
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+        audit_fix: 5
+      training_status:
+        value: trained
+        quote: Here we aimed to determine whether the same was true in men with previous RT experience
+          using a whole-body RT program and whether postexercise systemic hormone concentrations were
+          related to changes in hypertrophy and strength. ... In congruence with our previous work, acute
+          postexercise systemic hormonal rises are not related to or in any way indicative of RT-mediated
+          gains in muscle mass or strength. Our data show that in resistance-trained individuals, load,
+          when exercises are performed to volitional failure, does not dictate hypertrophy or, for the
+          most part, strength gains.
+        status: approved
+        model_value: trained
+        model_quote: Here we aimed to determine whether the same was true in men with previous RT experience
+          using a whole-body RT program and whether postexercise systemic hormone concentrations were
+          related to changes in hypertrophy and strength. ... In congruence with our previous work, acute
+          postexercise systemic hormonal rises are not related to or in any way indicative of RT-mediated
+          gains in muscle mass or strength. Our data show that in resistance-trained individuals, load,
+          when exercises are performed to volitional failure, does not dictate hypertrophy or, for the
+          most part, strength gains.
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+      sex:
+        value: male
+        quote: Forty-nine resistance-trained men (23 ± 1 yr, mean ± SE) performed 12 wk of whole-body
+          RT. Subjects were randomly allocated into a higher-repetition (HR) group who lifted loads of
+          ∼30-50% of their maximal strength (1RM) for 20-25 repetitions/set (n = 24) or a lower-repetition
+          (LR) group (∼75-90% 1RM, 8-12 repetitions/set, n = 25), with all sets being performed to volitional
+          failure.
+        status: approved
+        model_value: male
+        model_quote: Forty-nine resistance-trained men (23 ± 1 yr, mean ± SE) performed 12 wk of whole-body
+          RT. Subjects were randomly allocated into a higher-repetition (HR) group who lifted loads of
+          ∼30-50% of their maximal strength (1RM) for 20-25 repetitions/set (n = 24) or a lower-repetition
+          (LR) group (∼75-90% 1RM, 8-12 repetitions/set, n = 25), with all sets being performed to volitional
+          failure.
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+      age_range:
+        value: 23 ± 1 yr
+        quote: Forty-nine resistance-trained men (23 ± 1 yr, mean ± SE) performed 12 wk of whole-body
+          RT.
+        status: approved
+        model_value: 23 ± 1 yr
+        model_quote: Forty-nine resistance-trained men (23 ± 1 yr, mean ± SE) performed 12 wk of whole-body
+          RT.
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+      conditions_compared:
+        value: higher-repetition (HR) group vs lower-repetition (LR) group
+        quote: Subjects were randomly allocated into a higher-repetition (HR) group who lifted loads of
+          ∼30-50% of their maximal strength (1RM) for 20-25 repetitions/set (n = 24) or a lower-repetition
+          (LR) group (∼75-90% 1RM, 8-12 repetitions/set, n = 25), with all sets being performed to volitional
+          failure.
+        status: approved
+        model_value: higher-repetition (HR) group vs lower-repetition (LR) group
+        model_quote: Subjects were randomly allocated into a higher-repetition (HR) group who lifted loads
+          of ∼30-50% of their maximal strength (1RM) for 20-25 repetitions/set (n = 24) or a lower-repetition
+          (LR) group (∼75-90% 1RM, 8-12 repetitions/set, n = 25), with all sets being performed to volitional
+          failure.
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+      outcome_measure:
+        value: type I and type II muscle fiber cross-sectional area increased following training (P <
+          0.01)
+        quote: Fat- and bone-free (lean) body mass and type I and type II muscle fiber cross-sectional
+          area increased following training (P < 0.01) with no significant differences between groups.
+        status: approved
+        model_value: type I and type II muscle fiber cross-sectional area increased following training
+          (P < 0.01)
+        model_quote: Fat- and bone-free (lean) body mass and type I and type II muscle fiber cross-sectional
+          area increased following training (P < 0.01) with no significant differences between groups.
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+      main_finding:
+        value: Fat- and bone-free (lean) body mass and type I and type II muscle fiber cross-sectional
+          area increased following training with no significant differences between groups performing
+          different numbers of repetitions.
+        quote: Fat- and bone-free (lean) body mass and type I and type II muscle fiber cross-sectional
+          area increased following training (P < 0.01) with no significant differences between groups.
+        status: approved
+        model_value: Fat- and bone-free (lean) body mass and type I and type II muscle fiber cross-sectional
+          area increased following training with no significant differences between groups performing
+          different numbers of repetitions.
+        model_quote: Fat- and bone-free (lean) body mass and type I and type II muscle fiber cross-sectional
+          area increased following training (P < 0.01) with no significant differences between groups.
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+  10.1249/mss.0000000000002585:
+    title: 'Resistance Training Load Effects on Muscle Hypertrophy and Strength Gain: Systematic Review
+      and Network Meta-analysis'
+    fields:
+      stance:
+        value: contradicts
+        quote: muscle hypertrophy improvements seem to be load independent
+        status: corrected
+        model_value: neutral
+        model_quote: 'Muscle strength improvement was superior for both high-load and moderate-load compared
+          with low-load RT in overall and subgroup analysis (SMD, 0.60-0.63 and 0.34-0.35, respectively;
+          P < 0.001-0.003), with a nonsignificant but superior effect for high compared with moderate
+          load (SMD, 0.26-0.28, P = 0.068). CONCLUSIONS: Although muscle hypertrophy improvements seem
+          to be load independent, increases in muscle strength are superior in high-load RT programs.'
+        blind: true
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+      study_design:
+        value: meta_analysis
+        quote: 'PURPOSE: This study aimed to analyze the effect of resistance training (RT) performed
+          until volitional failure with low, moderate, and high loads on muscle hypertrophy and muscle
+          strength in healthy adults and to assess the possible participant-, design-, and training-related
+          covariates that may affect the adaptations. ... Network meta-analysis was undertaken to calculate
+          the standardized mean difference (SMD) between RT loads in overall and subgroup analyses involving
+          studies deemed of high quality. Associations between participant-, design-, and training-related
+          covariates with SMD were assessed by univariate and multivariate network meta-regression analyses.'
+        status: approved
+        model_value: meta_analysis
+        model_quote: 'PURPOSE: This study aimed to analyze the effect of resistance training (RT) performed
+          until volitional failure with low, moderate, and high loads on muscle hypertrophy and muscle
+          strength in healthy adults and to assess the possible participant-, design-, and training-related
+          covariates that may affect the adaptations. ... Network meta-analysis was undertaken to calculate
+          the standardized mean difference (SMD) between RT loads in overall and subgroup analyses involving
+          studies deemed of high quality. Associations between participant-, design-, and training-related
+          covariates with SMD were assessed by univariate and multivariate network meta-regression analyses.'
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+      sample_size:
+        value: '747'
+        quote: 747 healthy adults
+        status: corrected
+        model_value: ''
+        model_quote: ''
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+        audit_fix: 2
+      duration_weeks:
+        value: ''
+        quote: ''
+        status: approved
+        model_value: ''
+        model_quote: ''
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+      training_status:
+        value: mixed
+        quote: greater effects were observed in untrained participants (P = 0.033) and participants with
+          some training background
+        status: corrected
+        model_value: untrained
+        model_quote: 'RESULTS: Twenty-eight studies involving 747 healthy adults were included. ... Untrained
+          participants exhibit greater muscle hypertrophy, whereas undertaking more RT sessions provides
+          superior gains in those with previous training experience.'
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+        audit_fix: 3
+      sex:
+        value: ''
+        quote: ''
+        status: approved
+        model_value: ''
+        model_quote: ''
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+      age_range:
+        value: ''
+        quote: ''
+        status: approved
+        model_value: ''
+        model_quote: ''
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+      conditions_compared:
+        value: low-, moderate-, and high-load resistance training
+        quote: Including only studies that performed sets to volitional failure, the effects of low- (>15
+          repetitions maximum (RM)), moderate- (9-15 RM), and high-load (≤8 RM) RTs were examined in healthy
+          adults.
+        status: approved
+        model_value: low-, moderate-, and high-load resistance training
+        model_quote: Including only studies that performed sets to volitional failure, the effects of
+          low- (>15 repetitions maximum (RM)), moderate- (9-15 RM), and high-load (≤8 RM) RTs were examined
+          in healthy adults.
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+      outcome_measure:
+        value: standardized mean difference (SMD) in muscle hypertrophy and strength gain
+        quote: 'RESULTS: Twenty-eight studies involving 747 healthy adults were included. Although no
+          differences in muscle hypertrophy between RT loads were found in overall (P = 0.113-0.469) or
+          subgroup analysis (P = 0.871-0.995), greater effects were observed in untrained participants
+          (P = 0.033) and participants with some training background who undertook more RT sessions (P
+          = 0.031-0.045). Muscle strength improvement was superior for both high-load and moderate-load
+          compared with low-load RT in overall and subgroup analysis (SMD, 0.60-0.63 and 0.34-0.35, respectively;
+          P < 0.001-0.003), with a nonsignificant but superior effect for high compared with moderate
+          load (SMD, 0.26-0.28, P = 0.068). CONCLUSIONS: Although muscle hypertrophy improvements seem
+          to be load independent, increases in muscle strength are superior in high-load RT programs.'
+        status: approved
+        model_value: standardized mean difference (SMD) in muscle hypertrophy and strength gain
+        model_quote: 'RESULTS: Twenty-eight studies involving 747 healthy adults were included. Although
+          no differences in muscle hypertrophy between RT loads were found in overall (P = 0.113-0.469)
+          or subgroup analysis (P = 0.871-0.995), greater effects were observed in untrained participants
+          (P = 0.033) and participants with some training background who undertook more RT sessions (P
+          = 0.031-0.045). Muscle strength improvement was superior for both high-load and moderate-load
+          compared with low-load RT in overall and subgroup analysis (SMD, 0.60-0.63 and 0.34-0.35, respectively;
+          P < 0.001-0.003), with a nonsignificant but superior effect for high compared with moderate
+          load (SMD, 0.26-0.28, P = 0.068). CONCLUSIONS: Although muscle hypertrophy improvements seem
+          to be load independent, increases in muscle strength are superior in high-load RT programs.'
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+      main_finding:
+        value: The study found no significant differences in muscle hypertrophy between low-, moderate-,
+          and high-load resistance training in overall and subgroup analyses, but untrained participants
+          showed greater muscle hypertrophy with low-load training.
+        quote: 'RESULTS: Twenty-eight studies involving 747 healthy adults were included. Although no
+          differences in muscle hypertrophy between RT loads were found in overall (P = 0.113-0.469) or
+          subgroup analysis (P = 0.871-0.995), greater effects were observed in untrained participants
+          (P = 0.033) and participants with some training background who undertook more RT sessions (P
+          = 0.031-0.045).'
+        status: approved
+        model_value: The study found no significant differences in muscle hypertrophy between low-, moderate-,
+          and high-load resistance training in overall and subgroup analyses, but untrained participants
+          showed greater muscle hypertrophy with low-load training.
+        model_quote: 'RESULTS: Twenty-eight studies involving 747 healthy adults were included. Although
+          no differences in muscle hypertrophy between RT loads were found in overall (P = 0.113-0.469)
+          or subgroup analysis (P = 0.871-0.995), greater effects were observed in untrained participants
+          (P = 0.033) and participants with some training background who undertook more RT sessions (P
+          = 0.031-0.045).'
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+  10.1519/jsc.0000000000000958:
+    title: Effects of Low- vs. High-Load Resistance Training on Muscle Strength and Hypertrophy in Well-Trained
+      Men
+    fields:
+      stance:
+        value: contradicts
+        quote: with no significant differences noted between groups
+        status: approved
+        model_value: contradicts
+        model_quote: Both HL and LL conditions produced significant increases in thickness of the elbow
+          flexors (5.3 vs. 8.6%, respectively), elbow extensors (6.0 vs. 5.2%, respectively), and quadriceps
+          femoris (9.3 vs. 9.5%, respectively), with no significant differences noted between groups.
+          Improvements in back squat strength were significantly greater for HL compared with LL (19.6
+          vs. 8.8%, respectively), and there was a trend for greater increases in 1 repetition maximum
+          (1RM) bench press (6.5 vs. 2.0%, respectively). ... These findings indicate that both HL and
+          LL training to failure can elicit significant increases in muscle hypertrophy among well-trained
+          young men; however, HL training is superior for maximizing strength adaptations.
+        blind: true
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+      study_design:
+        value: rct
+        quote: The purpose of this study was to compare the effect of low- versus high-load resistance
+          training (RT) on muscular adaptations in well-trained subjects.
+        status: approved
+        model_value: rct
+        model_quote: The purpose of this study was to compare the effect of low- versus high-load resistance
+          training (RT) on muscular adaptations in well-trained subjects.
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+      sample_size:
+        value: '18'
+        quote: Eighteen young men experienced in RT
+        status: corrected
+        model_value: ''
+        model_quote: ''
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+        audit_fix: 6
+      duration_weeks:
+        value: '8'
+        quote: for a total of 8 weeks
+        status: corrected
+        model_value: ''
+        model_quote: ''
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+        audit_fix: 7
+      training_status:
+        value: trained
+        quote: The purpose of this study was to compare the effect of low- versus high-load resistance
+          training (RT) on muscular adaptations in well-trained subjects.
+        status: approved
+        model_value: trained
+        model_quote: The purpose of this study was to compare the effect of low- versus high-load resistance
+          training (RT) on muscular adaptations in well-trained subjects.
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+      sex:
+        value: male
+        quote: 'Eighteen young men experienced in RT were matched according to baseline strength and then
+          randomly assigned to 1 of 2 experimental groups: a low-load RT routine (LL) where 25-35 repetitions
+          were performed per set per exercise (n = 9) or a high-load RT routine (HL) where 8-12 repetitions
+          were performed per set per exercise (n = 9). During each session, subjects in both groups performed
+          3 sets of 7 different exercises representing all major muscles. ... Improvements in back squat
+          strength were significantly greater for HL compared with LL (19.6 vs. 8.8%, respectively), and
+          there was a trend for greater increases in 1 repetition maximum (1RM) bench press (6.5 vs. 2.0%,
+          respectively). Upper body muscle endurance (assessed by the bench press at 50% 1RM to failure)
+          improved to a greater extent in LL compared with HL (16.6 vs. -1.2%, respectively).'
+        status: approved
+        model_value: male
+        model_quote: 'Eighteen young men experienced in RT were matched according to baseline strength
+          and then randomly assigned to 1 of 2 experimental groups: a low-load RT routine (LL) where 25-35
+          repetitions were performed per set per exercise (n = 9) or a high-load RT routine (HL) where
+          8-12 repetitions were performed per set per exercise (n = 9). During each session, subjects
+          in both groups performed 3 sets of 7 different exercises representing all major muscles. ...
+          Improvements in back squat strength were significantly greater for HL compared with LL (19.6
+          vs. 8.8%, respectively), and there was a trend for greater increases in 1 repetition maximum
+          (1RM) bench press (6.5 vs. 2.0%, respectively). Upper body muscle endurance (assessed by the
+          bench press at 50% 1RM to failure) improved to a greater extent in LL compared with HL (16.6
+          vs. -1.2%, respectively).'
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+      age_range:
+        value: ''
+        quote: ''
+        status: approved
+        model_value: ''
+        model_quote: ''
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+      conditions_compared:
+        value: low-load RT routine (LL) vs. high-load RT routine (HL)
+        quote: 'Eighteen young men experienced in RT were matched according to baseline strength and then
+          randomly assigned to 1 of 2 experimental groups: a low-load RT routine (LL) where 25-35 repetitions
+          were performed per set per exercise (n = 9) or a high-load RT routine (HL) where 8-12 repetitions
+          were performed per set per exercise (n = 9).'
+        status: approved
+        model_value: low-load RT routine (LL) vs. high-load RT routine (HL)
+        model_quote: 'Eighteen young men experienced in RT were matched according to baseline strength
+          and then randomly assigned to 1 of 2 experimental groups: a low-load RT routine (LL) where 25-35
+          repetitions were performed per set per exercise (n = 9) or a high-load RT routine (HL) where
+          8-12 repetitions were performed per set per exercise (n = 9).'
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+      outcome_measure:
+        value: muscle thickness
+        quote: Both HL and LL conditions produced significant increases in thickness of the elbow flexors
+          (5.3 vs. 8.6%, respectively), elbow extensors (6.0 vs. 5.2%, respectively), and quadriceps femoris
+          (9.3 vs. 9.5%, respectively), with no significant differences noted between groups. Improvements
+          in back squat strength were significantly greater for HL compared with LL (19.6 vs. 8.8%, respectively),
+          and there was a trend for greater increases in 1 repetition maximum (1RM) bench press (6.5 vs.
+          2.0%, respectively). Upper body muscle endurance (assessed by the bench press at 50% 1RM to
+          failure) improved to a greater extent in LL compared with HL (16.6 vs. -1.2%, respectively).
+        status: approved
+        model_value: muscle thickness
+        model_quote: Both HL and LL conditions produced significant increases in thickness of the elbow
+          flexors (5.3 vs. 8.6%, respectively), elbow extensors (6.0 vs. 5.2%, respectively), and quadriceps
+          femoris (9.3 vs. 9.5%, respectively), with no significant differences noted between groups.
+          Improvements in back squat strength were significantly greater for HL compared with LL (19.6
+          vs. 8.8%, respectively), and there was a trend for greater increases in 1 repetition maximum
+          (1RM) bench press (6.5 vs. 2.0%, respectively). Upper body muscle endurance (assessed by the
+          bench press at 50% 1RM to failure) improved to a greater extent in LL compared with HL (16.6
+          vs. -1.2%, respectively).
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+      main_finding:
+        value: Both low-load and high-load training produced significant increases in muscle hypertrophy
+          among well-trained young men, but there were no significant differences between the groups.
+        quote: Both HL and LL conditions produced significant increases in thickness of the elbow flexors
+          (5.3 vs. 8.6%, respectively), elbow extensors (6.0 vs. 5.2%, respectively), and quadriceps femoris
+          (9.3 vs. 9.5%, respectively), with no significant differences noted between groups.
+        status: approved
+        model_value: Both low-load and high-load training produced significant increases in muscle hypertrophy
+          among well-trained young men, but there were no significant differences between the groups.
+        model_quote: Both HL and LL conditions produced significant increases in thickness of the elbow
+          flexors (5.3 vs. 8.6%, respectively), elbow extensors (6.0 vs. 5.2%, respectively), and quadriceps
+          femoris (9.3 vs. 9.5%, respectively), with no significant differences noted between groups.
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+  pmid:27928218:
+    title: Differential Effects of Heavy Versus Moderate Loads on Measures of Strength and Hypertrophy
+      in Resistance-Trained Men.
+    fields:
+      stance:
+        value: contradicts
+        quote: moderate load training is more suited to hypertrophy-related goals
+        status: approved
+        model_value: contradicts
+        model_quote: Results showed statistically greater increases in 1RM squat strength favoring HEAVY
+          compared to MODERATE. Alternatively, statistically greater increases in lateral thigh muscle
+          thickness were noted for MODERATE versus HEAVY.
+        blind: true
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+      study_design:
+        value: rct
+        quote: The purpose of the present study was to evaluate muscular adaptations between heavy- and
+          moderate-load resistance training (RT) with all other variables controlled between conditions.
+        status: approved
+        model_value: rct
+        model_quote: The purpose of the present study was to evaluate muscular adaptations between heavy-
+          and moderate-load resistance training (RT) with all other variables controlled between conditions.
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+      sample_size:
+        value: '19'
+        quote: Nineteen resistance-trained men
+        status: corrected
+        model_value: ''
+        model_quote: ''
+        model_dropped: invalid_value
+        model_raw: goes here
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+        audit_fix: 8
+      duration_weeks:
+        value: '8'
+        quote: Training was carried out 3 days a week for 8 weeks
+        status: corrected
+        model_value: ''
+        model_quote: ''
+        model_dropped: invalid_value
+        model_raw: /8=10
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+        audit_fix: 9
+      training_status:
+        value: trained
+        quote: Nineteen resistance-trained men were randomly assigned to either a strength-type RT routine
+          (HEAVY) that trained in a loading range of 2-4 repetitions per set (n = 10) or a hypertrophy-type
+          RT routine (MODERATE) that trained in a loading range of 8-12 repetitions per set (n = 9).
+        status: approved
+        model_value: trained
+        model_quote: Nineteen resistance-trained men were randomly assigned to either a strength-type
+          RT routine (HEAVY) that trained in a loading range of 2-4 repetitions per set (n = 10) or a
+          hypertrophy-type RT routine (MODERATE) that trained in a loading range of 8-12 repetitions per
+          set (n = 9).
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+      sex:
+        value: male
+        quote: Nineteen resistance-trained men were randomly assigned to either a strength-type RT routine
+          (HEAVY) that trained in a loading range of 2-4 repetitions per set (n = 10) or a hypertrophy-type
+          RT routine (MODERATE) that trained in a loading range of 8-12 repetitions per set (n = 9).
+        status: approved
+        model_value: male
+        model_quote: Nineteen resistance-trained men were randomly assigned to either a strength-type
+          RT routine (HEAVY) that trained in a loading range of 2-4 repetitions per set (n = 10) or a
+          hypertrophy-type RT routine (MODERATE) that trained in a loading range of 8-12 repetitions per
+          set (n = 9).
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+      age_range:
+        value: ''
+        quote: ''
+        status: approved
+        model_value: ''
+        model_quote: ''
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+      conditions_compared:
+        value: strength-type RT routine (HEAVY) vs hypertrophy-type RT routine (MODERATE)
+        quote: Nineteen resistance-trained men were randomly assigned to either a strength-type RT routine
+          (HEAVY) that trained in a loading range of 2-4 repetitions per set (n = 10) or a hypertrophy-type
+          RT routine (MODERATE) that trained in a loading range of 8-12 repetitions per set (n = 9).
+        status: approved
+        model_value: strength-type RT routine (HEAVY) vs hypertrophy-type RT routine (MODERATE)
+        model_quote: Nineteen resistance-trained men were randomly assigned to either a strength-type
+          RT routine (HEAVY) that trained in a loading range of 2-4 repetitions per set (n = 10) or a
+          hypertrophy-type RT routine (MODERATE) that trained in a loading range of 8-12 repetitions per
+          set (n = 9).
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+      outcome_measure:
+        value: 1 repetition maximum (RM) strength in the bench press and squat, muscle thickness of the
+          elbow flexors, elbow extensors, and lateral thigh
+        quote: 'Subjects were tested pre- and post-study for: 1 repetition maximum (RM) strength in the
+          bench press and squat, upper body muscle endurance, and muscle thickness of the elbow flexors,
+          elbow extensors, and lateral thigh. ... Alternatively, statistically greater increases in lateral
+          thigh muscle thickness were noted for MODERATE versus HEAVY.'
+        status: approved
+        model_value: 1 repetition maximum (RM) strength in the bench press and squat, muscle thickness
+          of the elbow flexors, elbow extensors, and lateral thigh
+        model_quote: 'Subjects were tested pre- and post-study for: 1 repetition maximum (RM) strength
+          in the bench press and squat, upper body muscle endurance, and muscle thickness of the elbow
+          flexors, elbow extensors, and lateral thigh. ... Alternatively, statistically greater increases
+          in lateral thigh muscle thickness were noted for MODERATE versus HEAVY.'
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
+      main_finding:
+        value: The study found that heavy load training resulted in greater increases in 1RM squat strength,
+          while moderate load training led to greater increases in lateral thigh muscle thickness, suggesting
+          that heavy load training is more effective for maximal strength, whereas moderate load training
+          is better for hypertrophy.
+        quote: Results showed statistically greater increases in 1RM squat strength favoring HEAVY compared
+          to MODERATE. Alternatively, statistically greater increases in lateral thigh muscle thickness
+          were noted for MODERATE versus HEAVY.
+        status: approved
+        model_value: The study found that heavy load training resulted in greater increases in 1RM squat
+          strength, while moderate load training led to greater increases in lateral thigh muscle thickness,
+          suggesting that heavy load training is more effective for maximal strength, whereas moderate
+          load training is better for hypertrophy.
+        model_quote: Results showed statistically greater increases in 1RM squat strength favoring HEAVY
+          compared to MODERATE. Alternatively, statistically greater increases in lateral thigh muscle
+          thickness were noted for MODERATE versus HEAVY.
+        model: qwen2.5:7b
+        prompt_version: extract-v2
+        reviewed: '2026-12-02'
