@@ -30,6 +30,10 @@ Nothing AI-produced is treated as final until a human approves it.
   Writes `site/data/claims/<claim>.json` for the website. `eval verdicts` compares the verdicts with
   the owner's expected ones in `evals/verdicts.yaml`.
 - `data/paper_overrides.yaml`: manual paper-metadata fixes (title/year/journal) applied to claim output.
+- `site/`: the public website (Next.js, static export; Vercel project with Root Directory = `site`).
+  Reads `site/data/claims/*.json` (from `score`) and `site/data/diary/<ID>.md` (the owner's "My take")
+  at build time. Methods-page numbers live in `site/content/results.ts`, copied from RESULTS.md: keep in sync.
+  `cd site && npm run build` must pass before pushing site changes.
 - `liftlab/cli.py`: argparse entry point (`python -m liftlab <command>`).
 
 ## Data model
@@ -52,7 +56,7 @@ Nothing AI-produced is treated as final until a human approves it.
 4. Human review flow (approve/reject links, approve claims).
 5. (score-v1 on the gold papers) Evidence scoring per claim (`python -m liftlab score <id>`).
 6. Weekly watcher for new papers on existing claims.
-7. Public website, one page per approved claim.
+7. (first version in `site/`) Public website, one page per approved claim.
 
 ## Known issues
 - qwen2.5:7b relevance scores cluster near rubric anchors and over-rate topical but
